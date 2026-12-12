@@ -1,12 +1,14 @@
-import './App.css';
+import { MotionConfig } from 'framer-motion';
+import { ToastProvider } from 'context/ToastContext';
+import { DesignSystemPreview } from 'dev/DesignSystemPreview';
 
 function App() {
   return (
-    <div >
-          <h1 className="text-red-600">
-      Hello world!
-      </h1>
-    </div>
+    <MotionConfig reducedMotion="user">
+      <ToastProvider>
+        <DesignSystemPreview />
+      </ToastProvider>
+    </MotionConfig>
   );
 }
 

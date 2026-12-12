@@ -1,47 +1,85 @@
 ---
 name: soukpro-design-system
-description: SoukPro's visual language — color tokens, typography, spacing, radii, shadows and base component styles. Use whenever creating or restyling any SoukPro UI so it stays consistent with tailwind.config.js.
+description: SoukPro's B2B design system — color, typography, spacing, radius, shadow and motion tokens, and the UI kit in src/components/ui (Button, Input, Select, Badge, Card, Modal, Dropdown, SearchBar, Pagination, LoadingSpinner, Skeleton, EmptyState, Toast). Use whenever creating or restyling any SoukPro UI.
 ---
 
 # SoukPro design system
 
-The source of truth is `tailwind.config.js`. Use its tokens through Tailwind classes; never hard-code hex values in components. If a needed token is missing, add it to the config first.
+Professional B2B marketplace: modern, clean, premium but simple. Strong hierarchy, generous whitespace, one primary action per view.
 
-## Mood
+## Where things live
 
-Warm, crafted, trustworthy: Moroccan souk materials (terracotta clay, saffron, zellige tile blue/green, sand) on calm neutral backgrounds. Ornament is a restrained accent, never wallpaper.
+- **Tokens**: `src/styles/tokens.css` (CSS variables, the source of truth). Change values there only.
+- **Tailwind mapping**: `tailwind.config.js` exposes every token as a class.
+- **Shared CSS**: `src/index.css` has the body base, `.focus-ring` and `.container-page`.
+- **UI kit**: `src/components/ui/`. Import from `'components/ui'`.
+- **Toasts**: `ToastProvider` / `useToast` in `src/context/ToastContext.jsx`.
+- **Motion values**: `src/utils/motion.js`, which mirrors the transition tokens for Framer Motion.
+- **Live preview**: `src/dev/DesignSystemPreview.jsx` (run `npm start`).
 
-## Color tokens
+Never hard-code hex values, pixel font sizes or ad-hoc shadows in components. If a token is missing, add it to `tokens.css` and map it in `tailwind.config.js`.
 
-| Token        | Use |
-|--------------|-----|
-| `terracotta` | Primary brand color: main buttons, active states, links |
-| `saffron`    | Highlights: badges, promotions, ratings |
-| `zellige`    | Secondary accent: info, secondary buttons, category chips |
-| `sand`       | Backgrounds and surfaces (`sand-50` page, `sand-100` cards/sections) |
-| `ink`        | Text and borders (`ink-900` headings, `ink-700` body, `ink-500` muted, `ink-200` borders) |
+## Colors
 
-Each scale runs 50–900; 500 is the base, 600 for hover, 700 for pressed.
-Status: use Tailwind's `emerald` (success), `amber` (warning), `rose` (error).
-Body text on `sand-50` must be `ink-700` or darker (WCAG AA 4.5:1).
+| Class | Value | Use |
+|---|---|---|
+| `primary` (600) | #4F46E5 indigo | Main buttons, links, active states, focus. Hover `primary-700`, pressed `primary-800`. Full 50–950 scale. |
+| `accent` (500) | #F97316 orange | Highlights only: promo badges, small emphasis. Not for body text. White text on accent needs `accent-700`. |
+| `navy` / `navy-light` / `navy-lighter` / `navy-muted` | #0F172A… | Sidebar background, hover/active item, dividers, secondary text. |
+| `surface` / `surface-raised` / `surface-muted` | #F8FAFC / #FFF / #F1F5F9 | Page / cards, inputs, modals / hover, wells. |
+| `line` / `line-strong` | #E2E8F0 / #CBD5E1 | Borders / input borders. |
+| `content` / `-secondary` / `-muted` / `-inverse` | #0F172A / #475569 / #64748B / #FFF | Headings and body / descriptions / metadata, placeholders / on dark. |
+| `success` `warning` `danger` `info` | #16A34A #EAB308 #DC2626 #2563EB | Status. Each also has 50, 100, 200 (tints) and 700 (text on tints). |
 
-## Typography
+Opacity works: `bg-primary/10`, `ring-danger/20`.
 
-- Headings: `font-display` (serif, e.g. "Playfair Display"), weights 600–700
-- Body/UI: `font-sans` (e.g. "Inter"), weights 400–600
-- Scale: `text-sm` meta, `text-base` body, `text-lg` lead, `text-2xl`/`text-3xl` section titles, `text-4xl`–`text-6xl` hero
-- Prices: `font-sans font-semibold tabular-nums`
+## Typography (Inter)
 
-## Spacing, radius, elevation
+| Class | Role | Size (mobile → desktop) |
+|---|---|---|
+| `text-display` | Hero / display headings | 36 → 48 → 56px, bold |
+| `text-h1` | Page heading | 28 → 32 → 36px, bold |
+| `text-h2` | Section heading | 22 → 24px, semibold |
+| `text-h3` | Card / subsection heading | 18px, semibold |
+| `text-body-lg` | Lead paragraph | 18px |
+| `text-body` | Body text (default) | 16px |
+| `text-small` | Secondary text | 14px |
+| `text-label` | Form labels, buttons | 14px, medium |
+| `text-meta` | Metadata, badges | 12px, medium |
 
-- 4px grid (Tailwind default). Section padding `py-16 md:py-24`; container `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`
-- Radius: `rounded-lg` controls, `rounded-2xl` cards, `rounded-full` chips/avatars
-- Shadows: `shadow-soft` cards at rest, `shadow-lift` on hover. No hard black shadows.
+Sizes respond through the tokens, so no `md:text-…` is needed. Each class sets its own weight; override with `font-*` if needed.
 
-## Base components
+## Spacing, layout, shape
 
-- **Primary button**: `bg-terracotta-500 hover:bg-terracotta-600 active:bg-terracotta-700 text-white rounded-lg px-5 py-2.5 font-medium focus-visible:ring-2 focus-visible:ring-terracotta-300`
-- **Secondary button**: `border border-ink-200 text-ink-900 hover:bg-sand-100`
-- **Card**: `bg-white rounded-2xl shadow-soft hover:shadow-lift transition-shadow`
-- **Badge**: `bg-saffron-100 text-saffron-800 text-xs font-semibold rounded-full px-2.5 py-0.5`
-- **Input**: `border border-ink-200 rounded-lg px-3 py-2 focus:border-terracotta-500 focus:ring-2 focus:ring-terracotta-100`
+- 4px grid (Tailwind default scale) plus semantic tokens: `px-gutter` (page side padding), `py-section` (between sections), `p-card`.
+- Page width: `.container-page` (max 1280px, centered, gutter padding). Forms: `max-w-container-narrow`.
+- Breakpoints: `sm` 640, `md` 768 (tablet), `lg` 1024 (desktop), `xl` 1280, `2xl` 1536.
+- Radius: `rounded-control` (8px) buttons/inputs, `rounded-card` (12px) cards/menus/toasts, `rounded-modal` (16px), `rounded-full` badges.
+- Shadows: `shadow-control`, `shadow-card`, `shadow-card-hover`, `shadow-overlay` (menus, toasts), `shadow-modal`.
+- Layers: `z-dropdown`, `z-sticky`, `z-modal`, `z-toast`.
+- Transitions: `duration-fast|base|slow`, `ease-standard|emphasized`.
+
+## Components (src/components/ui)
+
+- **Button**: `variant` primary | secondary | outline | ghost | danger; `size` sm | md | lg (md = 44px touch target, sm for dense desktop only); `loading`, `disabled`, `fullWidth`, `leftIcon`, `rightIcon`, `iconOnly` (requires `aria-label`).
+- **Input / Select**: `label`, `hint`, `error`, `required`, `disabled`; label, hint and error are wired with `aria-describedby` / `aria-invalid`. Select is native; `options=[{value,label}]`, `placeholder`.
+- **Badge**: `variant` neutral | primary | accent | success | warning | danger | info; `dot`.
+- **Card** (+ `CardHeader`, `CardFooter`): `padding` none | sm | md | lg; `interactive` adds the hover lift (use with `as="a"` or `as="button"`).
+- **Modal**: `open`, `onClose`, `title`, `description`, `footer`, `size` sm | md | lg. Traps focus, closes on Escape and overlay click, locks scroll, and is a bottom sheet on mobile.
+- **Dropdown**: `label`, `items=[{label,onSelect,icon,danger,disabled}|{separator:true}]`, `align`. Full keyboard support.
+- **SearchBar**: `value`/`onChange(value)` or uncontrolled, `onSearch(query)`, `showSubmit`.
+- **Pagination**: `page`, `totalPages`, `onPageChange`. Numbers from `sm` up, "Page X sur Y" on mobile.
+- **LoadingSpinner**: `size`; announced via `label` (pass `null` when the parent is already busy).
+- **Skeleton**: `variant` text | circle | rect, `lines`; mark the loading region `aria-busy="true"`.
+- **EmptyState**: `icon`, `title`, `description`, `action`.
+- **Toast**: `const toast = useToast(); toast.success(title, { description, duration })`, plus `.warning`, `.danger`, `.info`.
+- **Icons**: `SearchIcon`, `XIcon`, `Chevron*Icon`, `CheckCircleIcon`, `AlertTriangleIcon`, `AlertCircleIcon`, `InfoIcon`, `InboxIcon`, `PlusIcon`.
+
+Default UI copy (aria labels, "Précédent", "Fermer"…) is French, matching `<html lang="fr">`.
+
+## Rules
+
+- Compose from the kit before writing new markup; extend a component with a new variant rather than restyling it with `className`.
+- Every interactive element gets `.focus-ring` (the kit already does).
+- Text contrast ≥ 4.5:1: body text uses `content` or `content-secondary`. `content-muted` is for metadata only.
+- New components go in `src/components/ui/`, are exported from `index.js`, get a test next to them and an example in the preview.

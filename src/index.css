@@ -4,10 +4,18 @@
 
 @layer base {
   body {
-    @apply bg-sand-50 font-sans text-ink-700 antialiased;
+    @apply bg-surface font-sans text-body text-content antialiased;
+  }
+}
+
+@layer components {
+  /* Shared keyboard focus style for every interactive element. */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised;
   }
 
-  h1, h2, h3 {
-    @apply font-display text-ink-900;
+  /* Centered page width with responsive side padding. */
+  .container-page {
+    @apply mx-auto w-full max-w-container px-gutter;
   }
 }

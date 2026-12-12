@@ -11,8 +11,8 @@ Pair this with `soukpro-design-system` for the visual tokens.
 
 1. **Product first**: images and prices are the content; chrome stays quiet.
 2. **Trust signals visible**: seller name, ratings, delivery estimate and return policy near the buy button.
-3. **One primary action per view**: a single terracotta button; everything else secondary.
-4. **Mobile first**: most shoppers browse on phones. Design 360px wide first.
+3. **One primary action per view**: a single `primary` button; everything else secondary, outline or ghost.
+4. **Mobile first**: design 360px wide first, then tablet (`md`) and desktop (`lg`). B2B buyers also work on desktop: dense tables and the navy sidebar appear from `lg`.
 
 ## Page patterns
 

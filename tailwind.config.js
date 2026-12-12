@@ -1,46 +1,124 @@
-/** @type {import('tailwindcss').Config} */
+/**
+ * Every value here points at a CSS variable defined in src/styles/tokens.css.
+ * Change design values there, not here.
+ *
+ * @type {import('tailwindcss').Config}
+ */
+
+const color = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
+const scale = (name, steps) =>
+  Object.fromEntries(steps.map((step) => [step, color(`${name}-${step}`)]));
+
+const BRAND_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const status = (name) => ({
+  ...scale(name, [50, 100, 200, 700]),
+  DEFAULT: color(name),
+});
+
+const textStyle = (name, { weight, tracking } = {}) => [
+  `var(--font-size-${name})`,
+  {
+    lineHeight: `var(--line-height-${name})`,
+    ...(weight && { fontWeight: `var(--font-weight-${weight})` }),
+    ...(tracking && { letterSpacing: `var(--tracking-${name})` }),
+  },
+];
+
 module.exports = {
-  content: [
-    "./src/**/*.{js,jsx,ts,tsx}",
-  ],
+  content: ['./src/**/*.{js,jsx,ts,tsx}'],
   theme: {
+    // Keep in sync with the breakpoint comment in tokens.css.
+    screens: {
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px',
+      '2xl': '1536px',
+    },
     extend: {
       colors: {
-        terracotta: {
-          50: '#fdf4ef', 100: '#fbe5d8', 200: '#f5c7ae', 300: '#eea17c',
-          400: '#e57a4f', 500: '#c8552b', 600: '#ad4422', 700: '#8c361d',
-          800: '#6f2d1b', 900: '#5a2618',
+        primary: { ...scale('primary', BRAND_STEPS), DEFAULT: color('primary-600') },
+        accent: { ...scale('accent', BRAND_STEPS), DEFAULT: color('accent-500') },
+        navy: {
+          DEFAULT: color('navy'),
+          light: color('navy-light'),
+          lighter: color('navy-lighter'),
+          muted: color('navy-muted'),
         },
-        saffron: {
-          50: '#fffaeb', 100: '#fef0c7', 200: '#fddf8a', 300: '#fcc94d',
-          400: '#fbb424', 500: '#e8960b', 600: '#c47006', 700: '#9c4f09',
-          800: '#803e0f', 900: '#6a3410',
+        surface: {
+          DEFAULT: color('surface'),
+          raised: color('surface-raised'),
+          muted: color('surface-muted'),
         },
-        zellige: {
-          50: '#effaf8', 100: '#d7f2ed', 200: '#b0e4db', 300: '#7ecfc3',
-          400: '#4cb3a6', 500: '#1f7a72', 600: '#1a665f', 700: '#18524d',
-          800: '#164340', 900: '#143936',
+        line: { DEFAULT: color('line'), strong: color('line-strong') },
+        content: {
+          DEFAULT: color('content'),
+          secondary: color('content-secondary'),
+          muted: color('content-muted'),
+          inverse: color('content-inverse'),
         },
-        sand: {
-          50: '#fbf8f3', 100: '#f5efe4', 200: '#eadfcb', 300: '#dccaa8',
-          400: '#cbb084', 500: '#bc9967', 600: '#a8805a', 700: '#8c674c',
-          800: '#735543', 900: '#5e4638',
-        },
-        ink: {
-          50: '#f6f6f5', 100: '#e7e6e3', 200: '#d1cfc9', 300: '#b2aea5',
-          400: '#8e897e', 500: '#736e63', 600: '#5e5a51', 700: '#4d4a43',
-          800: '#33312d', 900: '#1f1e1b',
-        },
+        success: status('success'),
+        warning: status('warning'),
+        danger: status('danger'),
+        info: status('info'),
       },
       fontFamily: {
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: 'var(--font-sans)',
+      },
+      fontSize: {
+        display: textStyle('display', { weight: 'bold', tracking: true }),
+        h1: textStyle('h1', { weight: 'bold', tracking: true }),
+        h2: textStyle('h2', { weight: 'semibold', tracking: true }),
+        h3: textStyle('h3', { weight: 'semibold' }),
+        'body-lg': textStyle('body-lg'),
+        body: textStyle('body'),
+        small: textStyle('small'),
+        label: textStyle('label', { weight: 'medium' }),
+        meta: textStyle('meta', { weight: 'medium', tracking: true }),
+      },
+      fontWeight: {
+        normal: 'var(--font-weight-regular)',
+        medium: 'var(--font-weight-medium)',
+        semibold: 'var(--font-weight-semibold)',
+        bold: 'var(--font-weight-bold)',
+      },
+      spacing: {
+        gutter: 'var(--space-gutter)',
+        section: 'var(--space-section)',
+        card: 'var(--space-card)',
+      },
+      borderRadius: {
+        control: 'var(--radius-control)',
+        card: 'var(--radius-card)',
+        modal: 'var(--radius-modal)',
       },
       boxShadow: {
-        soft: '0 1px 2px rgba(31,30,27,0.04), 0 4px 12px rgba(31,30,27,0.06)',
-        lift: '0 4px 8px rgba(31,30,27,0.06), 0 12px 28px rgba(31,30,27,0.10)',
+        control: 'var(--shadow-control)',
+        card: 'var(--shadow-card)',
+        'card-hover': 'var(--shadow-card-hover)',
+        overlay: 'var(--shadow-overlay)',
+        modal: 'var(--shadow-modal)',
+      },
+      maxWidth: {
+        container: 'var(--container-max)',
+        'container-narrow': 'var(--container-narrow)',
+      },
+      transitionDuration: {
+        fast: 'var(--duration-fast)',
+        base: 'var(--duration-base)',
+        slow: 'var(--duration-slow)',
+      },
+      transitionTimingFunction: {
+        standard: 'var(--ease-standard)',
+        emphasized: 'var(--ease-emphasized)',
+      },
+      zIndex: {
+        dropdown: 'var(--z-dropdown)',
+        sticky: 'var(--z-sticky)',
+        modal: 'var(--z-modal)',
+        toast: 'var(--z-toast)',
       },
     },
   },
   plugins: [],
-}
+};
