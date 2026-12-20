@@ -44,8 +44,7 @@ test('a submitted product is hidden until the admin publishes it', async () => {
   const table = await screen.findByRole('table', { name: 'Produits : à valider' }, SLOW);
   await waitFor(() => expect(within(table).getAllByRole('button', { name: /^Actions pour/ })).toHaveLength(3));
 
-  fireEvent.keyDown(within(table).getByRole('button', { name: /Actions pour Huile d’argan/ }), { key: 'Enter' });
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Publier' }));
+  fireEvent.click(within(table).getByRole('button', { name: /^Publier Huile d’argan/ }));
   fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Publier le produit' }));
 
   expect(await screen.findByText('Produit publié')).toBeInTheDocument();
@@ -84,4 +83,13 @@ test('shows the price tiers in the details panel', async () => {
   const tiers = within(sheet).getByRole('table', { name: 'Prix unitaire selon la quantité commandée' });
   expect(within(tiers).getAllByRole('row')).toHaveLength(4);
   expect(within(sheet).getByText('Visible dans le catalogue')).toBeInTheDocument();
+});
+
+test('the Refuser button on the row asks for the reason', async () => {
+  renderPage('/admin/produits?statut=PENDING');
+  const table = await screen.findByRole('table', { name: 'Produits : à valider' }, SLOW);
+  fireEvent.click(await within(table).findByRole('button', { name: /^Refuser Café moulu/ }));
+  const confirm = await screen.findByRole('alertdialog');
+  expect(within(confirm).getByRole('textbox', { name: /Motif du refus/ })).toBeRequired();
+  expect(within(confirm).getByRole('button', { name: 'Refuser le produit' })).toBeDisabled();
 });

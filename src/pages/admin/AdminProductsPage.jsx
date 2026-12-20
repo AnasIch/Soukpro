@@ -7,7 +7,7 @@ import { ProductDecisionDialog } from 'components/admin/ProductDecisionDialog';
 import { ProductDetailsSheet } from 'components/admin/ProductDetailsSheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'components/shadcn/tabs';
 import { STOCK, StockStatus } from 'components/product/StockStatus';
-import { StatusBadge } from 'components/ui';
+import { Button, StatusBadge } from 'components/ui';
 import { PRODUCT_STATUSES, PRODUCT_STATUS_ORDER } from 'data/productStatuses';
 import { ROUTES } from 'data/navigation';
 import { useServiceQuery } from 'hooks/useServiceQuery';
@@ -25,7 +25,7 @@ const URL_FILTERS = { fournisseur: 'supplierId', categorie: 'category', visibili
 
 const byFrench = (key) => (a, b) => a.original[key].localeCompare(b.original[key], 'fr');
 
-const columns = [
+const baseColumns = [
   {
     accessorKey: 'name',
     header: 'Produit',
@@ -108,6 +108,37 @@ const columns = [
   },
 ];
 
+/** Visible decision buttons on each product waiting for validation. */
+const decisionColumn = (onDecide) => ({
+  id: 'decision',
+  header: 'Décision',
+  enableSorting: false,
+  cell: ({ row }) =>
+    row.original.status === 'PENDING' ? (
+      // The buttons must not open the row's details.
+      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+      <div className="flex flex-wrap gap-2" onClick={(event) => event.stopPropagation()}>
+        <Button
+          size="sm"
+          leftIcon={<BadgeCheck className="h-4 w-4" />}
+          aria-label={`Publier ${row.original.name}`}
+          onClick={() => onDecide(row.original, 'approve')}
+        >
+          Publier
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          leftIcon={<CircleX className="h-4 w-4" />}
+          aria-label={`Refuser ${row.original.name}`}
+          onClick={() => onDecide(row.original, 'reject')}
+        >
+          Refuser
+        </Button>
+      </div>
+    ) : null,
+});
+
 const uniqueOptions = (items, getValue, getLabel) =>
   [...new Map(items.map((item) => [getValue(item), getLabel(item)])).entries()]
     .map(([value, label]) => ({ value, label }))
@@ -145,6 +176,12 @@ export default function AdminProductsPage() {
       },
       { replace: true },
     );
+
+  const columns = useMemo(() => {
+    const decide = (product, action) => setDecision({ product, action });
+    // Shown only where products can be waiting (not in Publiés / Refusés).
+    return status === 'PENDING' || status === ALL ? [...baseColumns, decisionColumn(decide)] : baseColumns;
+  }, [status]);
 
   const filters = useMemo(() => {
     const products = data ?? [];
