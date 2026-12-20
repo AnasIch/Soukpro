@@ -1,15 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Button, Dropdown, SearchBar, BellIcon, CartIcon, CheckIcon } from 'components/ui';
+import { Button, Dropdown, SearchBar, BellIcon, CartIcon, CheckIcon, ChevronDownIcon } from 'components/ui';
 import { useAuth } from 'context/AuthContext';
 import { useCart } from 'context/CartContext';
 import { ROUTES, mainNav, utilityMessages } from 'data/navigation';
+import { useClickOutside } from 'hooks/useClickOutside';
 import { useMediaQuery } from 'hooks/useMediaQuery';
 import { usePrefersReducedMotion } from 'hooks/usePrefersReducedMotion';
 import { useScrolled } from 'hooks/useScrollFrame';
 import { cn } from 'utils/cn';
 import { duration, ease } from 'utils/motion';
+import { CategoriesMenu } from './CategoriesMenu';
 import { Logo } from './Logo';
 
 // Product pages belong to the catalogue section.
@@ -112,6 +114,29 @@ export function Navbar() {
   const headerRef = useRef(null);
   const toggleRef = useRef(null);
   const firstMenuLinkRef = useRef(null);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const categoriesId = useId();
+  const categoriesToggleRef = useRef(null);
+  const categoriesPanelRef = useRef(null);
+
+  // Categories panel: closes on navigation, outside click and Escape.
+  useEffect(() => setCategoriesOpen(false), [pathname, search]);
+  useClickOutside(
+    categoriesPanelRef,
+    (event) => !categoriesToggleRef.current?.contains(event.target) && setCategoriesOpen(false),
+    categoriesOpen
+  );
+  useEffect(() => {
+    if (!categoriesOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setCategoriesOpen(false);
+        categoriesToggleRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [categoriesOpen]);
 
   // Close on navigation, and when the window grows to desktop width.
   useEffect(() => setMenuOpen(false), [pathname, search]);
@@ -180,7 +205,7 @@ export function Navbar() {
               {mainNav.map((item) => {
                 const active = isActive(item, pathname);
                 return (
-                  <li key={item.label}>
+                  <li key={item.label} className="flex items-center">
                     <Link
                       to={item.to}
                       aria-current={active ? 'page' : undefined}
@@ -199,6 +224,21 @@ export function Navbar() {
                         />
                       )}
                     </Link>
+                    {item.to === ROUTES.categories && (
+                      <button
+                        ref={categoriesToggleRef}
+                        type="button"
+                        onClick={() => setCategoriesOpen((open) => !open)}
+                        aria-expanded={categoriesOpen}
+                        aria-controls={categoriesId}
+                        aria-label="Afficher les familles de catégories"
+                        className="focus-ring -ms-2 flex h-10 w-8 items-center justify-center rounded-control text-content-secondary transition-colors duration-fast hover:bg-surface-muted hover:text-content"
+                      >
+                        <ChevronDownIcon
+                          className={cn('h-4 w-4 transition-transform duration-base', categoriesOpen && 'rotate-180')}
+                        />
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -272,6 +312,11 @@ export function Navbar() {
               </span>
             </Button>
           </div>
+          <AnimatePresence>
+            {categoriesOpen && isDesktop && (
+              <CategoriesMenu ref={categoriesPanelRef} id={categoriesId} onNavigate={() => setCategoriesOpen(false)} />
+            )}
+          </AnimatePresence>
         </div>
 
         {menuMounted && (

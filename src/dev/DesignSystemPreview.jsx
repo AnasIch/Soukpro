@@ -26,6 +26,9 @@ import { Sidebar } from 'components/layout/Sidebar';
 import { useToast } from 'context/ToastContext';
 import { adminNavigation } from 'data/dashboard';
 import { ORDER_STATUS_ORDER } from 'data/orderStatuses';
+import { CategoryCard, CategoryCardSkeleton } from 'components/category/CategoryCard';
+import { FamilyHeader } from 'components/category/FamilyHeader';
+import { categoryFamilies } from 'data/selectors';
 import { DashboardPreview } from './DashboardPreview';
 import { MotionPreview } from './MotionPreview';
 
@@ -342,6 +345,33 @@ export function DesignSystemPreview() {
               />
             </Card>
           </div>
+        </Section>
+
+        <Section
+          title="Catégories"
+          description="FamilyHeader et CategoryCard (sans photo) : variante par défaut (page /categories), compacte (accueil, menu de la navbar) et squelette."
+        >
+          <FamilyHeader family={categoryFamilies[0]} as="h3" />
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {categoryFamilies[0].categories.slice(0, 3).map((category) => (
+              <li key={category.slug}>
+                <CategoryCard category={category} />
+              </li>
+            ))}
+            <li>
+              <CategoryCardSkeleton />
+            </li>
+          </ul>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {categoryFamilies.slice(1).map((family) => (
+              <li key={family.id}>
+                <CategoryCard category={family.categories[0]} variant="compact" />
+              </li>
+            ))}
+            <li>
+              <CategoryCardSkeleton variant="compact" />
+            </li>
+          </ul>
         </Section>
 
         <Section title="Tableau de bord" description="StatCard (compteur), DataTable (lignes en cascade, tri, chargement, vide, erreur), DashboardTopbar (glass).">

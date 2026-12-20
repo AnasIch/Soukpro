@@ -4,7 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from 'context/AuthContext';
 import { CartProvider } from 'context/CartContext';
 import { ToastProvider } from 'context/ToastContext';
-import { catalogueProducts, categoriesWithCounts, suppliersWithCounts } from 'data/selectors';
+import { catalogueProducts, categoriesWithCounts, categoryFamilies, suppliersWithCounts } from 'data/selectors';
 import { AppRoutes } from './AppRoutes';
 
 const renderAt = async (path) => {
@@ -42,16 +42,48 @@ test('navbar navigates between the separate pages', async () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Annuaire des fournisseurs' })).toBeInTheDocument();
 });
 
-test('categories page lists every category with its product count', async () => {
+test('categories page groups every category by family, with its product count', async () => {
   await renderAt('/categories');
-  expect(screen.getAllByRole('article')).toHaveLength(categoriesWithCounts.length);
-  const drinks = categoriesWithCounts.find((category) => category.slug === 'boissons');
-  const card = screen.getAllByRole('article').find((article) => within(article).queryByRole('link', { name: drinks.name }));
-  expect(card).toHaveTextContent(`${drinks.productCount} produits disponibles`);
+  expect(await screen.findByRole('heading', { level: 1, name: 'Toutes les catégories' })).toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole('link', { name: drinks.name }));
+  // One section with an h2 per family, one chip per family, every category once.
+  const familyHeadings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+  categoryFamilies.forEach((family) => expect(familyHeadings).toContain(family.label));
+  const chips = within(screen.getByRole('navigation', { name: 'Familles de catégories' })).getAllByRole('link');
+  expect(chips.map((chip) => chip.getAttribute('href'))).toEqual(categoryFamilies.map((family) => `#famille-${family.id}`));
+  expect(screen.getAllByRole('article')).toHaveLength(categoriesWithCounts.length);
+
+  const drinks = categoriesWithCounts.find((category) => category.slug === 'boissons');
+  const section = screen.getByRole('region', { name: 'Boissons' });
+  const card = within(section).getAllByRole('article').find((article) => within(article).queryByRole('link', { name: drinks.name }));
+  expect(card).toHaveTextContent(`${drinks.productCount} offres`);
+  expect(card).toHaveTextContent(drinks.shortDescription);
+
+  fireEvent.click(within(card).getByRole('link', { name: drinks.name }));
   await act(() => Promise.resolve());
   expect(screen.getByRole('heading', { level: 1, name: 'Boissons' })).toBeInTheDocument();
+});
+
+test('navbar categories menu lists every family and closes on Escape', async () => {
+  const original = window.matchMedia;
+  // Desktop width (the menu is desktop-only), still with reduced motion.
+  window.matchMedia = (query) => ({ ...original(query), matches: query.includes('reduce') || query.includes('min-width') });
+  try {
+    await renderAt('/');
+    const toggle = screen.getByRole('button', { name: 'Afficher les familles de catégories' });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const panel = document.getElementById(toggle.getAttribute('aria-controls'));
+    categoryFamilies.forEach((family) => expect(within(panel).getAllByText(family.label).length).toBeGreaterThan(0));
+    expect(within(panel).getByRole('link', { name: 'Boissons' })).toHaveAttribute('href', '/categories/boissons');
+    expect(within(panel).getByRole('link', { name: 'Voir toutes les catégories' })).toHaveAttribute('href', '/categories');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveFocus();
+  } finally {
+    window.matchMedia = original;
+  }
 });
 
 test('category page shows only its products, without the category filter', async () => {

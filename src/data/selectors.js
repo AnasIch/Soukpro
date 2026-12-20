@@ -1,7 +1,7 @@
 // Read-only views over the mock data: joins products with their category
 // and supplier, and derives counts. Components import from here instead of
 // combining the raw files themselves.
-import { categories, getCategory, POPULAR_CATEGORY_SLUGS } from './categories';
+import { CATEGORY_GROUPS, categories, getCategory, getCategoryGroup, POPULAR_CATEGORY_SLUGS } from './categories';
 import { products } from './products';
 import { getSupplier, suppliers } from './suppliers';
 
@@ -36,10 +36,31 @@ const countBy = (key) =>
 const productCountByCategory = countBy('category');
 const productCountBySupplier = countBy('supplierId');
 
-export const categoriesWithCounts = categories.map((category) => ({
-  ...category,
-  productCount: productCountByCategory[category.slug] ?? 0,
-}));
+/** Every category with its `productCount` and a `family` summary (id, label, tone). */
+export const categoriesWithCounts = categories.map((category) => {
+  const group = getCategoryGroup(category.groupe);
+  return {
+    ...category,
+    productCount: productCountByCategory[category.slug] ?? 0,
+    family: group ? { id: group.id, label: group.label, tone: group.tone } : null,
+  };
+});
+
+/**
+ * Families in display order, each with its categories and total product
+ * count. Families without categories are left out.
+ */
+export const categoryFamilies = [...CATEGORY_GROUPS]
+  .sort((a, b) => a.order - b.order)
+  .map((group) => {
+    const members = categoriesWithCounts.filter((category) => category.groupe === group.id);
+    return {
+      ...group,
+      categories: members,
+      productCount: members.reduce((sum, category) => sum + category.productCount, 0),
+    };
+  })
+  .filter((family) => family.categories.length > 0);
 
 export const popularCategories = POPULAR_CATEGORY_SLUGS.map((slug) =>
   categoriesWithCounts.find((category) => category.slug === slug)

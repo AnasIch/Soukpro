@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CategoryTile } from 'components/category/CategoryTile';
+import { CategoryCard } from 'components/category/CategoryCard';
 import { Stagger, StaggerItem } from 'components/motion';
 import { Button, ArrowRightIcon } from 'components/ui';
 import { ROUTES } from 'data/navigation';
@@ -25,7 +25,7 @@ export function CategoriesSection() {
         <Stagger as="ul" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
           {popularCategories.map((category) => (
             <StaggerItem as="li" key={category.slug}>
-              <CategoryTile category={category} />
+              <CategoryCard category={category} variant="compact" />
             </StaggerItem>
           ))}
         </Stagger>
