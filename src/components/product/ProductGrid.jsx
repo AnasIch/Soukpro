@@ -14,18 +14,16 @@ const columns = {
  * Product cards that appear one after another. Change `animationKey`
  * (e.g. page + filters) to replay the entrance when the results change.
  */
-export function ProductGrid({ products, layout = 'wide', trigger = 'view', animationKey, className }) {
+export function ProductGrid({ products, layout = 'wide', animationKey, className }) {
   const addToCart = useAddToCart();
   return (
     <Stagger
       key={animationKey}
       as="ul"
-      step={0.04}
-      trigger={trigger}
       className={cn('grid grid-cols-1 gap-4 lg:gap-5', columns[layout], className)}
     >
       {products.map((product) => (
-        <StaggerItem as="li" key={product.id} preset="fadeUpSmall">
+        <StaggerItem as="li" key={product.id}>
           <ProductCard product={product} onAddToCart={addToCart} />
         </StaggerItem>
       ))}

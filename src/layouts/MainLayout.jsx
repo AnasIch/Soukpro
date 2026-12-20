@@ -1,11 +1,9 @@
 import { useEffect } from 'react';
 import { useLocation, useOutlet } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Footer } from 'components/layout/Footer';
 import { Navbar } from 'components/layout/Navbar';
-import { pageTransition } from 'utils/motion';
 
-/** Public site shell: skip link, navbar, page content (fades in on route change), footer. */
+/** Public site shell: skip link, navbar, page content (fades in on route change, styles/motion.css), footer. */
 export function MainLayout() {
   const { pathname, hash } = useLocation();
   const outlet = useOutlet();
@@ -25,9 +23,9 @@ export function MainLayout() {
       </a>
       <Navbar />
       {/* Keyed by path only: filter and page changes (?query) do not replay it. */}
-      <motion.main key={pathname} id="contenu" className="flex-1" {...pageTransition}>
+      <main key={pathname} id="contenu" className="page-enter flex-1">
         {outlet}
-      </motion.main>
+      </main>
       <Footer />
     </div>
   );

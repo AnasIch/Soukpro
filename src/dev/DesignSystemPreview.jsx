@@ -20,6 +20,7 @@ import {
   Skeleton,
 } from 'components/ui';
 import { useToast } from 'context/ToastContext';
+import { MotionPreview } from './MotionPreview';
 
 const swatches = [
   { group: 'Primaire (indigo)', items: [
@@ -308,6 +309,13 @@ export function DesignSystemPreview() {
               />
             </Card>
           </div>
+        </Section>
+
+        <Section
+          title="Animations"
+          description="styles/motion.css + components/motion. Avec « réduire les animations » activé, tout est visible et statique."
+        >
+          <MotionPreview />
         </Section>
       </main>
     </div>

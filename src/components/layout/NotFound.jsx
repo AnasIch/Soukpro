@@ -6,7 +6,7 @@ export function NotFound({ title, description, action }) {
   return (
     <div className="container-page flex min-h-[60vh] items-center justify-center py-section">
       <title>{`${title} · SoukPro`}</title>
-      <Reveal preset="fadeUpSmall" trigger="mount">
+      <Reveal>
         <EmptyState titleAs="h1" icon={<SearchIcon className="h-6 w-6" />} title={title} description={description} action={action} />
       </Reveal>
     </div>

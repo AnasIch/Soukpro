@@ -26,11 +26,12 @@ export function AppRoutes() {
         <Route path="*" element={<ComingSoonPage />} />
       </Route>
       {/* Authentication: one shell for every auth URL, so screens animate
-          into each other instead of remounting (see layouts/AuthLayout.jsx). */}
+          into each other instead of remounting (see layouts/AuthLayout.jsx).
+          The layout renders the screen itself, so the leaves render nothing. */}
       <Route element={<AuthLayout />}>
-        <Route path="connexion" />
-        <Route path="inscription" />
-        <Route path="mot-de-passe-oublie" />
+        <Route path="connexion" element={null} />
+        <Route path="inscription" element={null} />
+        <Route path="mot-de-passe-oublie" element={null} />
       </Route>
       {/* Development-only UI kit preview */}
       <Route path="/design-system" element={<DesignSystemPreview />} />

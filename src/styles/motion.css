@@ -1,0 +1,438 @@
+/*
+ * SoukPro motion system (CSS half; the JavaScript half is in src/hooks/ and
+ * src/components/motion/). Rules:
+ *  - Only opacity, transform, filter and clip-path animate (SVG meters also
+ *    animate stroke-dashoffset, which is paint-only).
+ *  - Hidden starting states exist only under `html.js` (set in src/index.js)
+ *    AND prefers-reduced-motion: no-preference. Without JavaScript, or with
+ *    reduced motion, every element is visible and static.
+ *  - JS adds `.is-revealed` when an element enters the viewport, then
+ *    `.reveal-done` once it has settled, which hands transitions back to the
+ *    element's own classes (hover lifts, color changes).
+ * Colors, radii and shadows come from tokens.css.
+ */
+
+:root {
+  --reveal-duration: 1.1s;
+  --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-distance: 28px;
+  --reveal-blur: 8px;
+  --reveal-step: 90ms;
+  --split-duration: 1.2s;
+  --split-step: 70ms;
+  --lift-distance: -6px;
+  --nav-height: 4.5rem;
+  --nav-shrink: 0.5rem;
+}
+
+/* Anchor targets land below the sticky navbar. */
+html {
+  scroll-padding-top: calc(var(--nav-height) + 1rem);
+}
+
+/* ── Reveal ─────────────────────────────────────────────────────────────
+ * <Reveal> sets data-reveal="up|scale|fade|image|draw-x" on itself.
+ * <Stagger> sets data-reveal-group; its <StaggerItem> children get
+ * data-reveal-item and reveal together when the group enters the viewport.
+ * Delay = var(--d) * 90ms + var(--base).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal]:not(.is-revealed),
+  html.js [data-reveal-group]:not(.is-revealed) > [data-reveal-item] {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-distance), 0);
+    filter: blur(var(--reveal-blur));
+  }
+
+  html.js [data-reveal='scale']:not(.is-revealed),
+  html.js [data-reveal-group]:not(.is-revealed) > [data-reveal-item='scale'] {
+    transform: translate3d(0, var(--reveal-distance), 0) scale(0.96);
+  }
+
+  html.js [data-reveal='fade']:not(.is-revealed),
+  html.js [data-reveal-group]:not(.is-revealed) > [data-reveal-item='fade'] {
+    transform: none;
+  }
+
+  /* Image: unmasks from the bottom while settling from a slight zoom. */
+  html.js [data-reveal='image']:not(.is-revealed) {
+    filter: none;
+    transform: scale(1.06);
+    clip-path: inset(12% 0 0 0 round var(--radius-card));
+  }
+
+  /* Progress rule drawn from the start edge. */
+  html.js [data-reveal='draw-x']:not(.is-revealed) {
+    opacity: 1;
+    filter: none;
+    transform: scaleX(0);
+  }
+
+  [data-reveal]:not(.reveal-done),
+  [data-reveal-group]:not(.reveal-done) > [data-reveal-item] {
+    transition-property: opacity, transform, filter, clip-path;
+    transition-duration: var(--reveal-duration);
+    transition-timing-function: var(--reveal-ease);
+    transition-delay: calc(var(--d, 0) * var(--reveal-step) + var(--base, 0ms));
+  }
+}
+
+[data-reveal='image'] {
+  clip-path: inset(0 0 0 0 round var(--radius-card));
+}
+
+[data-reveal='draw-x'] {
+  transform-origin: left center;
+}
+
+[dir='rtl'] [data-reveal='draw-x'] {
+  transform-origin: right center;
+}
+
+/* ── Split heading ──────────────────────────────────────────────────────
+ * Each word sits in an overflow-hidden mask and rises into place. The
+ * padding/margin pair keeps accents and descenders inside the mask without
+ * changing the line box.
+ */
+.split-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.1em 0.14em;
+  margin-block: -0.1em -0.14em;
+}
+
+.split-word {
+  display: inline-block;
+  transform-origin: 0 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .split-heading:not(.is-revealed) .split-word {
+    transform: translate3d(0, 110%, 0) rotate(4deg);
+  }
+
+  .split-heading:not(.reveal-done) .split-word {
+    transition: transform var(--split-duration) var(--reveal-ease);
+    transition-delay: calc(var(--w, 0) * var(--split-step) + var(--base, 0ms));
+  }
+}
+
+/* ── SVG meters (Gauge, RingMeter) ──────────────────────────────────── */
+.meter-arc {
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: var(--meter-to, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .meter:not(.is-revealed) .meter-arc {
+    stroke-dashoffset: 100;
+  }
+
+  .meter:not(.reveal-done) .meter-arc {
+    transition: stroke-dashoffset 2s var(--reveal-ease) var(--base, 0ms);
+  }
+}
+
+/* ── Parallax media: useParallax({ cssVar: true }) writes --parallax; the
+ * slight overscale keeps the frame's edges covered while it moves. */
+.parallax-media {
+  transform: translate3d(0, var(--parallax, 0px), 0) scale(var(--parallax-scale, 1.08));
+}
+
+/* ── Ambient motion ─────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* Slow zoom on background images. */
+  .ken-burns {
+    transform-origin: 60% 40%;
+    animation: ken-burns 24s ease-in-out infinite alternate;
+  }
+
+  /* Small floating chips over images and cards. */
+  .float-chip {
+    animation: float-chip 6s ease-in-out infinite;
+  }
+
+  .float-chip-delayed {
+    animation: float-chip 6s ease-in-out -3s infinite;
+  }
+
+  /* Route change: short fade and rise of the new page. */
+  .page-enter {
+    animation: page-enter 0.45s var(--reveal-ease) backwards;
+  }
+}
+
+@keyframes ken-burns {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+@keyframes float-chip {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+/* ── Hover lift: the card rises 6px; its larger shadow fades in on a
+ * pseudo-element so box-shadow itself never animates. */
+.hover-lift {
+  position: relative;
+  isolation: isolate;
+  transition: transform 0.45s var(--reveal-ease);
+}
+
+.hover-lift::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: var(--shadow-card-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s var(--reveal-ease);
+}
+
+.hover-lift:hover::after,
+.hover-lift:focus-within::after {
+  opacity: 1;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hover-lift:hover {
+    transform: translate3d(0, var(--lift-distance), 0);
+  }
+}
+
+/* ── Button sheen: a diagonal highlight sweeps across on hover/focus. */
+.sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgb(var(--color-content-inverse) / 0.35) 50%,
+    transparent 70%
+  );
+  transform: translate3d(-120%, 0, 0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheen::before {
+    transition: transform 0.75s var(--reveal-ease);
+  }
+
+  .sheen:hover::before,
+  .sheen:focus-visible::before {
+    transform: translate3d(120%, 0, 0);
+  }
+}
+
+/* ── Typing indicator (simulated chat) ──────────────────────────────── */
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.typing-dots > span {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .typing-dots > span {
+    animation: typing-dot 1s ease-in-out infinite;
+  }
+
+  .typing-dots > span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .typing-dots > span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes typing-dot {
+  0%,
+  80%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.35;
+  }
+  40% {
+    transform: translate3d(0, -4px, 0);
+    opacity: 1;
+  }
+}
+
+/* ── Navbar ─────────────────────────────────────────────────────────────
+ * Transparent at the top. After 20px of scroll a frosted surface fades in
+ * and is clipped 8px shorter (clip-path, no layout change), and the row
+ * moves up to stay centred in it. The header box keeps its height, so the
+ * page never jumps; its unused bottom strip lets clicks through.
+ */
+.site-header {
+  height: var(--nav-height);
+  pointer-events: none;
+}
+
+.site-header__row,
+.site-header__menu {
+  pointer-events: auto;
+}
+
+.site-header__surface {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--color-surface-raised) / 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  opacity: 0;
+  clip-path: inset(0 0 0 0);
+  transition:
+    opacity 0.3s var(--ease-standard),
+    clip-path 0.45s var(--reveal-ease);
+}
+
+.site-header__surface::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--nav-shrink);
+  height: 1px;
+  background: rgb(var(--color-line));
+}
+
+.site-header[data-scrolled='true'] .site-header__surface,
+.site-header[data-menu-open='true'] .site-header__surface {
+  opacity: 1;
+  clip-path: inset(0 0 var(--nav-shrink) 0);
+}
+
+.site-header__row {
+  height: var(--nav-height);
+  transition: transform 0.45s var(--reveal-ease);
+}
+
+.site-header[data-scrolled='true'] .site-header__row,
+.site-header[data-menu-open='true'] .site-header__row {
+  transform: translate3d(0, calc(var(--nav-shrink) / -2), 0);
+}
+
+/* Full-screen mobile menu: wipes down, links stagger in. */
+.site-header__menu {
+  padding-top: var(--nav-height);
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.55s var(--reveal-ease);
+}
+
+.site-header__menu[data-open='true'] {
+  clip-path: inset(0 0 0 0);
+}
+
+.site-header__menu-item {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 0.4s var(--ease-standard),
+    transform 0.55s var(--reveal-ease);
+  transition-delay: calc(var(--d, 0) * 55ms + 120ms);
+}
+
+.site-header__menu[data-open='true'] .site-header__menu-item {
+  opacity: 1;
+  transform: none;
+}
+
+/* Burger: three bars that morph into an X. */
+.burger {
+  position: relative;
+  display: block;
+  width: 1.25rem;
+  height: 0.875rem;
+}
+
+.burger > span {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.35s var(--reveal-ease),
+    opacity 0.2s var(--ease-standard);
+}
+
+.burger > span:nth-child(1) {
+  top: 0;
+}
+
+.burger > span:nth-child(2) {
+  top: calc(50% - 1px);
+}
+
+.burger > span:nth-child(3) {
+  bottom: 0;
+}
+
+[aria-expanded='true'] > .burger > span:nth-child(1) {
+  transform: translate3d(0, 0.375rem, 0) rotate(45deg);
+}
+
+[aria-expanded='true'] > .burger > span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+
+[aria-expanded='true'] > .burger > span:nth-child(3) {
+  transform: translate3d(0, -0.375rem, 0) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header__surface,
+  .site-header__row,
+  .site-header__menu,
+  .site-header__menu-item,
+  .burger > span {
+    transition: none;
+  }
+
+  .site-header__menu {
+    clip-path: none;
+  }
+
+  .site-header__menu-item {
+    opacity: 1;
+    transform: none;
+  }
+}

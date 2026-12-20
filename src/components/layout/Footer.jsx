@@ -9,7 +9,7 @@ const linkClass =
 export function Footer() {
   return (
     <footer className="bg-navy text-navy-muted">
-      <Reveal preset="fadeIn" className="container-page py-14 lg:py-16">
+      <Reveal variant="fade" className="container-page py-14 lg:py-16">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div className="max-w-xs">
             <Logo tone="light" />

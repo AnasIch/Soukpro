@@ -52,7 +52,7 @@ export default function SupplierPage() {
       <header className="border-b border-line bg-surface-raised">
         <div className="container-page py-6 lg:py-8">
           <Breadcrumbs items={[{ label: 'Accueil', to: ROUTES.home }, { label: 'Fournisseurs', to: ROUTES.suppliers }, { label: supplier.name }]} />
-          <Reveal preset="fadeUpSmall" trigger="mount" className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <Reveal className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
               <SupplierLogo supplier={supplier} size="xl" />
               <div className="min-w-0">

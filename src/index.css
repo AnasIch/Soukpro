@@ -24,4 +24,12 @@
   .container-page {
     @apply mx-auto w-full max-w-container px-gutter;
   }
+
+  /* Brand gradient text. On a <SplitHeading>, put it on a nested span: the
+     class is moved onto each word so every word gets the gradient. */
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary-700 via-primary-600 to-accent-600 bg-clip-text text-transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
 }

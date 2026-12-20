@@ -4,8 +4,9 @@
 // learn more: https://github.com/testing-library/jest-dom
 import '@testing-library/jest-dom';
 
-// jsdom has no matchMedia; Framer Motion reads it for reduced-motion support.
-// Tests run as a reduced-motion user, so animations settle immediately.
+// jsdom has no matchMedia; the motion system (utils/motion.js) and Framer
+// Motion read it for reduced-motion support. Tests run as a reduced-motion
+// user, so every reveal, count-up and typed text is final immediately.
 if (!window.matchMedia) {
   window.matchMedia = (query) => ({
     matches: query.includes('prefers-reduced-motion: reduce'),
@@ -19,8 +20,7 @@ if (!window.matchMedia) {
   });
 }
 
-// jsdom has no IntersectionObserver (used by Framer Motion's whileInView and
-// useInView). This stub reports every element as visible, asynchronously
+// jsdom has no IntersectionObserver (used by hooks/useReveal.js). This stub reports every element as visible, asynchronously
 // like a real browser.
 if (!window.IntersectionObserver) {
   window.IntersectionObserver = class {

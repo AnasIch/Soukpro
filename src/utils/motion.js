@@ -1,71 +1,48 @@
-// Framer Motion values. Durations and easings mirror the transition tokens in
-// src/styles/tokens.css (Framer Motion needs numbers, not CSS variables).
-// With <MotionConfig reducedMotion="user"> (App.js), movement (x, y, scale)
-// is skipped for users who ask for reduced motion; fades still play.
+// Motion values shared by JavaScript.
+//
+// Scroll reveals, split headings, count-ups, parallax and hover effects are
+// CSS + IntersectionObserver (src/styles/motion.css, src/hooks/useReveal.js,
+// src/components/motion/). Framer Motion is kept only for the AuthLayout
+// panels, AnimatePresence (enter/exit of mounted elements) and layoutId; the
+// Framer values below serve those. Durations and easings mirror the
+// transition tokens in src/styles/tokens.css.
 
-export const duration = { fast: 0.15, base: 0.2, slow: 0.3, reveal: 0.6 };
+export const duration = { fast: 0.15, base: 0.2, slow: 0.3 };
 
 export const ease = {
   standard: [0.2, 0, 0, 1],
   emphasized: [0.22, 1, 0.36, 1],
 };
 
-const reveal = { duration: duration.reveal, ease: ease.emphasized };
-
-// Entrance presets, used by <Reveal> and <StaggerItem> via `preset="…"`.
-export const presets = {
-  fadeUp: {
-    hidden: { opacity: 0, y: 24 },
-    visible: { opacity: 1, y: 0, transition: reveal },
-  },
-  // Short rise for dense grids (product cards) and list items.
-  fadeUpSmall: {
-    hidden: { opacity: 0, y: 12 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: ease.emphasized } },
-  },
-  fadeIn: {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { duration: 0.8, ease: ease.standard } },
-  },
-  scaleIn: {
-    hidden: { opacity: 0, scale: 0.94 },
-    visible: { opacity: 1, scale: 1, transition: reveal },
-  },
-  slideLeft: {
-    hidden: { opacity: 0, x: -40 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.7, ease: ease.emphasized } },
-  },
-  slideRight: {
-    hidden: { opacity: 0, x: 40 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.7, ease: ease.emphasized } },
-  },
-  // Image reveal: unmasks from the bottom while settling from a slight zoom.
-  imageReveal: {
-    hidden: { opacity: 0, clipPath: 'inset(12% 0% 0% 0% round 16px)', scale: 1.06 },
-    visible: {
-      opacity: 1,
-      clipPath: 'inset(0% 0% 0% 0% round 16px)',
-      scale: 1,
-      transition: { duration: 1, ease: ease.emphasized },
-    },
-  },
+// Mirrors the variables at the top of src/styles/motion.css (milliseconds).
+export const REVEAL = {
+  duration: 1100, // --reveal-duration
+  step: 90, // --reveal-step: delay between staggered items
+  maxSteps: 8, // long grids stop adding delay after this many items
 };
 
-export const fadeUp = presets.fadeUp;
+export const SPLIT = {
+  duration: 1200, // --split-duration
+  step: 70, // --split-step: delay between words
+};
 
-export const stagger = (step = 0.08, delayChildren = 0) => ({
-  hidden: {},
-  visible: { transition: { staggerChildren: step, delayChildren } },
+export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+/** True when the user asks for reduced motion (false where matchMedia is missing). */
+export const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && Boolean(window.matchMedia?.(REDUCED_MOTION_QUERY).matches);
+
+/** easeOutQuart, for count-ups. */
+export const easeOutQuart = (t) => 1 - (1 - t) ** 4;
+
+/** Inline CSS variables for a staggered element: `--d` (step index) and `--base` (ms). */
+export const revealDelayStyle = (delay = 0, base = 0) => ({
+  ...(delay ? { '--d': delay } : null),
+  ...(base ? { '--base': `${base}ms` } : null),
 });
 
-// Page enter: a short fade and rise when the route changes.
-export const pageTransition = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.3, ease: ease.emphasized },
-};
-
-export const viewportOnce = { once: true, margin: '0px 0px -10% 0px' };
+/** How long a reveal takes to finish, so transitions can be handed back to the element. */
+export const revealEndsAfter = (maxDelay = 0, base = 0) => REVEAL.duration + maxDelay * REVEAL.step + base + 50;
 
 // ── Authentication split screen (layouts/AuthLayout.jsx) ────────────────
 // The promo and form panels trade sides with a slow ease-in-out "travel";

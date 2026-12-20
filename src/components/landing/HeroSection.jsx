@@ -1,12 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { Reveal, Stagger, StaggerItem } from 'components/motion';
+import { Reveal, SplitHeading, Stagger, StaggerItem } from 'components/motion';
 import { StockStatus } from 'components/product/StockStatus';
 import { Button, SearchBar, BadgeCheckIcon, CheckIcon, ShieldCheckIcon } from 'components/ui';
 import { PHOTOS } from 'data/images';
 import { heroHighlights, popularSearches } from 'data/landing';
 import { ROUTES } from 'data/navigation';
 import { featuredProducts } from 'data/selectors';
+import { useParallax } from 'hooks/useParallax';
 import { formatPrice, formatQuantity, getPriceTiers } from 'utils/format';
 import { unsplash } from 'utils/images';
 import { Eyebrow } from './SectionHeader';
@@ -55,30 +55,28 @@ function OfferCard() {
 
 export function HeroSection() {
   const navigate = useNavigate();
-  const reduceMotion = useReducedMotion();
-  const { scrollY } = useScroll();
   // Subtle parallax on the photo while scrolling past the hero.
-  const imageY = useTransform(scrollY, [0, 600], [0, reduceMotion ? 0 : 32]);
+  const imageRef = useParallax({ speed: 0.08, max: 32, cssVar: true });
 
   return (
     <section aria-labelledby="hero-title" className="border-b border-line bg-surface-raised">
       <div className="container-page grid grid-cols-1 items-center gap-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16 lg:py-20">
-        <Stagger trigger="mount" step={0.08}>
-          <StaggerItem preset="fadeUpSmall">
+        <Stagger>
+          <StaggerItem>
             <Eyebrow className="flex items-center gap-2">
               <span className="h-px w-6 bg-primary" aria-hidden="true" />
               Marketplace B2B · Approvisionnement en gros
             </Eyebrow>
           </StaggerItem>
-          <StaggerItem as="h1" preset="fadeUpSmall" id="hero-title" className="mt-5 max-w-2xl text-display text-content">
+          <SplitHeading as="h1" base={120} id="hero-title" className="mt-5 max-w-2xl text-display text-content">
             Achetez en gros auprès des <span className="text-primary">meilleurs fournisseurs</span> du Maroc
-          </StaggerItem>
-          <StaggerItem as="p" preset="fadeUpSmall" className="mt-5 max-w-xl text-body-lg text-content-secondary">
+          </SplitHeading>
+          <StaggerItem as="p" className="mt-5 max-w-xl text-body-lg text-content-secondary">
             SoukPro connecte épiceries, supérettes et commerçants aux grossistes vérifiés. Comparez les prix,
             commandez en quelques clics et faites-vous livrer partout au Maroc.
           </StaggerItem>
 
-          <StaggerItem preset="fadeUpSmall" className="mt-8 max-w-xl">
+          <StaggerItem className="mt-8 max-w-xl">
             <SearchBar
               onSearch={(query) => navigate(query ? ROUTES.search(query) : ROUTES.catalogue)}
               placeholder="Huile, thé, farine, produits d’entretien…"
@@ -97,7 +95,7 @@ export function HeroSection() {
             </div>
           </StaggerItem>
 
-          <StaggerItem preset="fadeUpSmall" className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <StaggerItem className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button as={Link} to={ROUTES.registerMerchant} size="lg">
               Créer un compte commerçant
             </Button>
@@ -106,7 +104,7 @@ export function HeroSection() {
             </Button>
           </StaggerItem>
 
-          <StaggerItem as="ul" preset="fadeUpSmall" className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+          <StaggerItem as="ul" className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
             {heroHighlights.map((item) => (
               <li key={item} className="flex items-center gap-2 text-small text-content-secondary">
                 <CheckIcon className="h-4 w-4 text-success" />
@@ -117,26 +115,25 @@ export function HeroSection() {
         </Stagger>
 
         <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
-          <Reveal preset="imageReveal" trigger="mount" delay={0.15} className="overflow-hidden rounded-card bg-surface-muted">
-            <motion.img
-              style={{ y: imageY, scale: 1.08 }}
+          <Reveal variant="image" base={150} className="overflow-hidden rounded-card bg-surface-muted">
+            <img
+              ref={imageRef}
               src={heroImage.src}
               srcSet={heroImage.srcSet}
               alt="Allée d'un entrepôt de distribution avec des rayonnages remplis de marchandises"
               width="640"
               height="760"
               fetchPriority="high"
-              className="aspect-[4/3] w-full object-cover lg:aspect-[6/7]"
+              className="parallax-media aspect-[4/3] w-full object-cover lg:aspect-[6/7]"
             />
           </Reveal>
 
-          <Reveal preset="fadeUpSmall" trigger="mount" delay={0.6} className="absolute -bottom-6 start-4 hidden sm:block lg:-start-10 lg:bottom-10">
+          <Reveal base={600} className="absolute -bottom-6 start-4 hidden sm:block lg:-start-10 lg:bottom-10">
             <OfferCard />
           </Reveal>
           <Reveal
-            preset="fadeUpSmall"
-            trigger="mount"
-            delay={0.75}
+           
+            base={750}
             className="absolute end-4 top-4 flex items-center gap-2 rounded-full border border-line bg-surface-raised py-1.5 pe-4 ps-1.5 shadow-overlay"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-50 text-primary">

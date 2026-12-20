@@ -8,7 +8,6 @@ export function CtaSection() {
     <section aria-labelledby="cta-title" className="pb-section">
       <div className="container-page">
         <Reveal
-          preset="fadeUpSmall"
           className="grid gap-8 rounded-card bg-primary-700 px-6 py-10 sm:px-10 lg:grid-cols-[minmax(0,1.4fr)_auto] lg:items-center lg:gap-12 lg:px-14 lg:py-14"
         >
           <div>

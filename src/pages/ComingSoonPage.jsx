@@ -8,7 +8,7 @@ export default function ComingSoonPage() {
   return (
     <div className="container-page flex min-h-[60vh] items-center justify-center py-section">
       <title>Bientôt disponible · SoukPro</title>
-      <Reveal preset="scaleIn">
+      <Reveal scale>
         <EmptyState
           titleAs="h1"
           icon={<ClockIcon className="h-6 w-6" />}

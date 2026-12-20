@@ -1,7 +1,5 @@
-import { motion } from 'framer-motion';
-import { Stagger, StaggerItem } from 'components/motion';
+import { Reveal, Stagger, StaggerItem } from 'components/motion';
 import { steps } from 'data/landing';
-import { ease, viewportOnce } from 'utils/motion';
 import { featureIcons } from './featureIcons';
 import { SectionHeader } from './SectionHeader';
 
@@ -16,20 +14,19 @@ export function HowItWorksSection() {
           description="Une seule plateforme pour trouver, comparer et commander auprès de fournisseurs de confiance."
         />
 
-        <Stagger as="ol" step={0.15} className="mt-10 grid gap-8 md:mt-12 md:grid-cols-3 md:gap-8">
+        <Stagger as="ol" className="mt-10 grid gap-8 md:mt-12 md:grid-cols-3 md:gap-8">
           {steps.map((step, index) => {
             const Icon = featureIcons[step.icon];
             return (
-              <StaggerItem as="li" key={step.number} preset="fadeUpSmall" className="relative pt-6">
+              <StaggerItem as="li" key={step.number} className="relative pt-6">
                 {/* Progress rule: grey track, primary fill drawn in on scroll */}
                 <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-line" />
-                <motion.span
+                <Reveal
+                  as="span"
+                  variant="draw-x"
+                  base={200 + index * 250}
                   aria-hidden="true"
-                  initial={{ scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={viewportOnce}
-                  transition={{ duration: 0.8, delay: 0.2 + index * 0.25, ease: ease.emphasized }}
-                  className="absolute inset-x-0 top-0 h-0.5 origin-left bg-primary rtl:origin-right"
+                  className="absolute inset-x-0 top-0 h-0.5 bg-primary"
                 />
                 <div className="flex items-center justify-between">
                   <span className="text-meta font-semibold tabular-nums tracking-eyebrow text-primary-700">

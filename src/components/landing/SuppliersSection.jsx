@@ -21,9 +21,9 @@ export function SuppliersSection() {
             </Button>
           }
         />
-        <Stagger as="ul" step={0.08} className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+        <Stagger as="ul" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
           {recommendedSuppliers.map((supplier) => (
-            <StaggerItem as="li" key={supplier.id} preset="fadeUpSmall">
+            <StaggerItem as="li" key={supplier.id}>
               <SupplierCard supplier={supplier} />
             </StaggerItem>
           ))}

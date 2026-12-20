@@ -1,33 +1,27 @@
-import { motion } from 'framer-motion';
-import { presets, viewportOnce } from 'utils/motion';
+import { useReveal } from 'hooks/useReveal';
+import { revealDelayStyle, revealEndsAfter } from 'utils/motion';
 
 /**
- * Animates its children once, when scrolled into view (`trigger="view"`,
- * default) or as soon as it mounts (`trigger="mount"`, for above-the-fold
- * content). `preset`: fadeUp | fadeIn | scaleIn | slideLeft | slideRight |
- * imageReveal (see utils/motion.js).
+ * Reveals its content once, when scrolled into view: fades in, rises 28px
+ * and un-blurs (CSS in styles/motion.css). Hidden only once JavaScript has
+ * run, and never with reduced motion.
+ *
+ * - `delay`: stagger step index (delay = delay × 90ms + base)
+ * - `base`: extra delay in ms
+ * - `scale`: also grows from 96%
+ * - `variant`: 'up' (default) | 'scale' | 'fade' (no movement) |
+ *   'image' (unmasks from the bottom while settling from a slight zoom) |
+ *   'draw-x' (a rule drawn from the start edge)
  */
-export function Reveal({
-  as = 'div',
-  preset = 'fadeUp',
-  delay = 0,
-  trigger = 'view',
-  className,
-  children,
-  ...props
-}) {
-  const Tag = motion[as] ?? motion.div;
-  const base = presets[preset];
-  const variants = delay
-    ? { ...base, visible: { ...base.visible, transition: { ...base.visible.transition, delay } } }
-    : base;
-  const triggerProps =
-    trigger === 'mount'
-      ? { animate: 'visible' }
-      : { whileInView: 'visible', viewport: viewportOnce };
-
+export function Reveal({ as: Tag = 'div', delay = 0, base = 0, scale = false, variant, style, children, ...props }) {
+  const [ref] = useReveal({ endsAfter: revealEndsAfter(delay, base) });
   return (
-    <Tag className={className} variants={variants} initial="hidden" {...triggerProps} {...props}>
+    <Tag
+      ref={ref}
+      data-reveal={variant ?? (scale ? 'scale' : 'up')}
+      style={{ ...revealDelayStyle(delay, base), ...style }}
+      {...props}
+    >
       {children}
     </Tag>
   );

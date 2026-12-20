@@ -6,7 +6,7 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 
 - React 19, bootstrapped with Create React App (`react-scripts` 5)
 - Tailwind CSS 3 (`tailwind.config.js`, directives in `src/index.css`)
-- Framer Motion 15 for animation (see the `scroll-animations` skill)
+- Motion: a CSS + IntersectionObserver system for reveals, split headings, count-ups, meters, parallax and hover effects (`src/styles/motion.css`, `src/hooks/`, `src/components/motion/`; see the `scroll-animations` skill). Framer Motion 15 is kept only for the AuthLayout panels and auth screens, `AnimatePresence` (enter/exit) and `layoutId`. No smooth-scroll library: native scrolling
 - Lucide React (`lucide-react`) for icons, alongside the older hand-drawn set in `components/ui/icons.jsx`
 - Auth is mock-only: `services/authService.js` (localStorage) behind `context/AuthContext`; screens in `components/auth/`, shell in `layouts/AuthLayout.jsx`
 - Plain JavaScript (`.js` / `.jsx`), no TypeScript
@@ -52,4 +52,4 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 - `soukpro-design-system`: tokens and the UI kit
 - `frontend-development`: code structure and React patterns
 - `ui-ux-design`: layout, accessibility, marketplace UX
-- `scroll-animations`: Framer Motion scroll and entrance animations
+- `scroll-animations`: the CSS + IntersectionObserver motion system (reveals, split headings, count-ups, parallax, navbar)

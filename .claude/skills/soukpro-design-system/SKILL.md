@@ -14,7 +14,7 @@ Professional B2B marketplace: modern, clean, premium but simple. Strong hierarch
 - **Shared CSS**: `src/index.css` has the body base, `.focus-ring` and `.container-page`.
 - **UI kit**: `src/components/ui/`. Import from `'components/ui'`.
 - **Toasts**: `ToastProvider` / `useToast` in `src/context/ToastContext.jsx`.
-- **Motion values**: `src/utils/motion.js`, which mirrors the transition tokens for Framer Motion.
+- **Motion values**: transition tokens in `tokens.css`; reveal/split/parallax variables at the top of `src/styles/motion.css`, mirrored for JavaScript in `src/utils/motion.js` (see the `scroll-animations` skill).
 - **Live preview**: `src/dev/DesignSystemPreview.jsx` (run `npm start`).
 
 Never hard-code hex values, pixel font sizes or ad-hoc shadows in components. If a token is missing, add it to `tokens.css` and map it in `tailwind.config.js`.

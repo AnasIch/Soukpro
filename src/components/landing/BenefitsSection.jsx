@@ -8,11 +8,11 @@ import { Eyebrow } from './SectionHeader';
 
 function BenefitList({ benefits, divided }) {
   return (
-    <Stagger as="ul" step={0.1} className={cn('mt-8', divided ? 'divide-y divide-line border-y border-line' : 'space-y-6')}>
+    <Stagger as="ul" className={cn('mt-8', divided ? 'divide-y divide-line border-y border-line' : 'space-y-6')}>
       {benefits.map((benefit) => {
         const Icon = featureIcons[benefit.icon];
         return (
-          <StaggerItem as="li" key={benefit.title} preset="fadeUpSmall" className={cn('flex gap-4', divided && 'py-5')}>
+          <StaggerItem as="li" key={benefit.title} className={cn('flex gap-4', divided && 'py-5')}>
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-line bg-surface-raised text-primary">
               <Icon className="h-5 w-5" />
             </span>
@@ -39,7 +39,7 @@ export function BenefitsSection({ id, eyebrow, title, description, benefits, pho
 
   const text = (
     <div className={cn(panel && 'p-6 sm:p-8 lg:p-12')}>
-      <Reveal preset="fadeUpSmall">
+      <Reveal>
         <Eyebrow>{eyebrow}</Eyebrow>
         <h2 id={titleId} className="mt-2 text-h2 text-content">
           {title}
@@ -48,7 +48,7 @@ export function BenefitsSection({ id, eyebrow, title, description, benefits, pho
       </Reveal>
       <BenefitList benefits={benefits} divided={panel} />
       {cta && (
-        <Reveal preset="fadeUpSmall" delay={0.3} className="mt-8">
+        <Reveal base={300} className="mt-8">
           <Button as={Link} to={cta.to} size="lg" rightIcon={<ArrowRightIcon className="h-4 w-4 rtl:rotate-180" />}>
             {cta.label}
           </Button>
@@ -76,13 +76,13 @@ export function BenefitsSection({ id, eyebrow, title, description, benefits, pho
         {panel ? (
           <div className="grid overflow-hidden rounded-card border border-line bg-surface-raised lg:grid-cols-2">
             {text}
-            <Reveal preset="fadeIn" className="order-first min-h-full lg:order-last">
+            <Reveal variant="fade" className="order-first min-h-full lg:order-last">
               {img}
             </Reveal>
           </div>
         ) : (
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <Reveal preset="imageReveal">{img}</Reveal>
+            <Reveal variant="image">{img}</Reveal>
             {text}
           </div>
         )}

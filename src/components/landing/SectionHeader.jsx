@@ -12,7 +12,6 @@ export function Eyebrow({ className, children }) {
 export function SectionHeader({ id, eyebrow, title, description, action, className }) {
   return (
     <Reveal
-      preset="fadeUpSmall"
       className={cn('flex flex-col gap-5 md:flex-row md:items-end md:justify-between', className)}
     >
       <div className="max-w-2xl">

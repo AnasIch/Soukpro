@@ -12,8 +12,6 @@ export function PageHeader({ breadcrumbs, title, description, aside, children, c
       <div className="container-page py-6 lg:py-8">
         {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
         <Reveal
-          trigger="mount"
-          preset="fadeUpSmall"
           className="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10"
         >
           <div className="max-w-2xl">

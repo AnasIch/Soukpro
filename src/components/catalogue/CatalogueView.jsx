@@ -60,7 +60,7 @@ export function CatalogueView({ products, breadcrumbs, title, description, hideC
       />
 
       <div className="container-page grid gap-8 py-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:py-10 xl:gap-10">
-        <Reveal as="aside" trigger="mount" preset="slideLeft" aria-label="Filtres" className="hidden lg:block">
+        <Reveal as="aside" aria-label="Filtres" className="hidden lg:block">
           <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pe-2">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h2 className="flex items-center gap-2 text-label text-content">
@@ -124,7 +124,7 @@ export function CatalogueView({ products, breadcrumbs, title, description, hideC
           )}
 
           {total === 0 ? (
-            <Reveal preset="fadeUpSmall" trigger="mount" className="mt-6 rounded-card border border-dashed border-line-strong bg-surface-raised">
+            <Reveal className="mt-6 rounded-card border border-dashed border-line-strong bg-surface-raised">
               <EmptyState
                 icon={<SearchIcon className="h-6 w-6" />}
                 title="Aucun produit ne correspond à votre recherche"
@@ -133,7 +133,7 @@ export function CatalogueView({ products, breadcrumbs, title, description, hideC
               />
             </Reveal>
           ) : (
-            <ProductGrid products={page.items} layout="catalogue" trigger="mount" animationKey={search} className="mt-6" />
+            <ProductGrid products={page.items} layout="catalogue" animationKey={search} className="mt-6" />
           )}
 
           <Pagination page={page.page} totalPages={page.totalPages} onPageChange={goToPage} className="mt-10 flex justify-center" />

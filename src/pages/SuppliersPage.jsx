@@ -100,9 +100,9 @@ export default function SuppliersPage() {
         </p>
 
         {results.length ? (
-          <Stagger key={`${JSON.stringify(filters)}-${sort}`} as="ul" step={0.04} trigger="mount" className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+          <Stagger key={`${JSON.stringify(filters)}-${sort}`} as="ul" className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
             {results.map((supplier) => (
-              <StaggerItem as="li" key={supplier.id} preset="fadeUpSmall">
+              <StaggerItem as="li" key={supplier.id}>
                 <SupplierCard supplier={supplier} headingLevel="h2" />
               </StaggerItem>
             ))}

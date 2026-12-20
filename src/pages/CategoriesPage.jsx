@@ -15,9 +15,9 @@ export default function CategoriesPage() {
         description={`${categoriesWithCounts.length} rayons de gros et ${formatNumber(catalogueProducts.length)} offres, de l'épicerie aux fournitures.`}
       />
       <div className="container-page py-8 lg:py-10">
-        <Stagger as="ul" step={0.05} trigger="mount" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+        <Stagger as="ul" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
           {categoriesWithCounts.map((category) => (
-            <StaggerItem as="li" key={category.slug} preset="fadeUpSmall">
+            <StaggerItem as="li" key={category.slug}>
               <CategoryCard category={category} />
             </StaggerItem>
           ))}

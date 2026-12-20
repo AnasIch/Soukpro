@@ -66,7 +66,7 @@ export default function ProductPage() {
       </div>
 
       <div className="container-page grid gap-8 py-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12 lg:py-12">
-        <Reveal preset="fadeIn" trigger="mount">
+        <Reveal variant="fade">
           <div className="overflow-hidden rounded-card border border-line bg-surface-muted lg:sticky lg:top-24">
             <img
               src={image.src}
@@ -80,7 +80,7 @@ export default function ProductPage() {
           </div>
         </Reveal>
 
-        <Reveal preset="fadeUpSmall" trigger="mount" delay={0.1}>
+        <Reveal base={100}>
           <Link
             to={ROUTES.category(product.category)}
             className="focus-ring rounded-sm text-meta font-semibold uppercase tracking-eyebrow text-primary-700 hover:text-primary-800"

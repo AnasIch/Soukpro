@@ -22,9 +22,9 @@ export function CategoriesSection() {
             </Button>
           }
         />
-        <Stagger as="ul" step={0.06} className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+        <Stagger as="ul" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
           {popularCategories.map((category) => (
-            <StaggerItem as="li" key={category.slug} preset="fadeUpSmall">
+            <StaggerItem as="li" key={category.slug}>
               <CategoryTile category={category} />
             </StaggerItem>
           ))}

@@ -1,10 +1,13 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
-import { Button, Dropdown, SearchBar, BellIcon, CartIcon, MenuIcon, XIcon } from 'components/ui';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Button, Dropdown, SearchBar, BellIcon, CartIcon } from 'components/ui';
 import { useAuth } from 'context/AuthContext';
 import { useCart } from 'context/CartContext';
 import { ROUTES, mainNav } from 'data/navigation';
+import { useMediaQuery } from 'hooks/useMediaQuery';
+import { usePrefersReducedMotion } from 'hooks/usePrefersReducedMotion';
+import { useScrolled } from 'hooks/useScrollFrame';
 import { cn } from 'utils/cn';
 import { duration, ease } from 'utils/motion';
 import { Logo } from './Logo';
@@ -24,6 +27,9 @@ const initials = (name = '') =>
     .map((part) => part[0])
     .join('')
     .toUpperCase();
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const MENU_EXIT_MS = 600; // matches the .site-header__menu transition
 
 /** Signed-in user menu (mock session from AuthContext). */
 function AccountMenu({ user, onLogout }) {
@@ -50,44 +56,125 @@ function AccountMenu({ user, onLogout }) {
   );
 }
 
+/**
+ * Keeps the mobile menu mounted while it animates out. Returns
+ * { mounted, shown }: `shown` flips one frame after mounting so the
+ * opening transition has a closed state to start from.
+ */
+function useMenuPresence(open) {
+  const reduceMotion = usePrefersReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      let inner;
+      const outer = window.requestAnimationFrame(() => {
+        inner = window.requestAnimationFrame(() => setShown(true));
+      });
+      return () => {
+        window.cancelAnimationFrame(outer);
+        window.cancelAnimationFrame(inner);
+      };
+    }
+    setShown(false);
+    if (reduceMotion) {
+      setMounted(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setMounted(false), MENU_EXIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, reduceMotion]);
+
+  return { mounted, shown };
+}
+
 const navLinkClass =
   'focus-ring relative flex h-10 items-center rounded-control px-3 text-label transition-colors duration-fast';
 
+/**
+ * Site header. Transparent at the top of the page; after 20px of scroll a
+ * frosted surface fades in and the bar tightens (styles/motion.css, no
+ * layout change). Below `lg` the burger morphs into an X and opens a
+ * full-screen menu whose links stagger in; Tab stays inside the header
+ * while it is open and Escape closes it.
+ */
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const scrolled = useScrolled(20);
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const { mounted: menuMounted, shown: menuShown } = useMenuPresence(menuOpen);
   const { lineCount } = useCart();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const menuId = useId();
-  const { scrollY } = useScroll();
+  const headerRef = useRef(null);
+  const toggleRef = useRef(null);
+  const firstMenuLinkRef = useRef(null);
 
-  useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 8));
-
-  // Close the mobile menu on navigation and on Escape.
+  // Close on navigation, and when the window grows to desktop width.
   useEffect(() => setMenuOpen(false), [pathname, search]);
   useEffect(() => {
+    if (isDesktop) setMenuOpen(false);
+  }, [isDesktop]);
+
+  // While open: lock page scroll, focus the first link, trap Tab, Escape closes.
+  useEffect(() => {
     if (!menuOpen) return undefined;
-    const onKeyDown = (event) => event.key === 'Escape' && setMenuOpen(false);
+    const header = headerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    firstMenuLinkRef.current?.focus();
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (event.key !== 'Tab' || !header) return;
+      const focusables = Array.from(header.querySelectorAll(FOCUSABLE)).filter((el) => el.getClientRects().length > 0);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [menuOpen]);
 
   const runSearch = (query) => navigate(query ? ROUTES.search(query) : ROUTES.catalogue);
 
   const cartLabel = lineCount ? `Panier, ${lineCount} produit${lineCount > 1 ? 's' : ''}` : 'Panier, vide';
 
+  let menuStep = 0;
+  const nextStep = () => {
+    menuStep += 1;
+    return { '--d': menuStep };
+  };
+
   return (
     <>
       <UtilityBar />
       <header
-        className={cn(
-          'sticky top-0 z-sticky border-b bg-surface-raised/95 backdrop-blur-md transition-shadow duration-base',
-          scrolled ? 'border-line shadow-card' : 'border-line'
-        )}
+        ref={headerRef}
+        className="site-header sticky top-0 z-sticky"
+        data-scrolled={scrolled}
+        data-menu-open={menuOpen}
       >
-        <div className="container-page flex h-16 items-center gap-3 lg:gap-8">
+        <div className="site-header__surface" aria-hidden="true" />
+        <div className="site-header__row container-page relative flex items-center gap-3 lg:gap-8">
           <Logo />
 
           <nav aria-label="Navigation principale" className="hidden lg:block">
@@ -109,7 +196,7 @@ export function Navbar() {
                         <motion.span
                           layoutId="navbar-active"
                           transition={{ duration: duration.slow, ease: ease.emphasized }}
-                          className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-primary"
+                          className="absolute inset-x-3 -bottom-3 h-0.5 rounded-full bg-primary"
                           aria-hidden="true"
                         />
                       )}
@@ -165,6 +252,7 @@ export function Navbar() {
               </Button>
             )}
             <Button
+              ref={toggleRef}
               variant="ghost"
               iconOnly
               onClick={() => setMenuOpen((open) => !open)}
@@ -173,69 +261,75 @@ export function Navbar() {
               aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
               className="lg:hidden"
             >
-              {menuOpen ? <XIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+              <span className="burger" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
             </Button>
           </div>
         </div>
 
-        <AnimatePresence initial={false}>
-          {menuOpen && (
-            <motion.div
-              id={menuId}
-              key="mobile-menu"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: duration.slow, ease: ease.standard }}
-              className="overflow-hidden border-t border-line lg:hidden"
-            >
-              <div className="container-page flex flex-col gap-4 py-4">
-                <SearchBar onSearch={runSearch} placeholder="Rechercher un produit…" className="md:hidden" />
-                <nav aria-label="Navigation mobile">
-                  <ul className="flex flex-col">
-                    {mainNav.map((item) => {
-                      const active = isActive(item, pathname);
-                      return (
-                        <li key={item.label}>
-                          <Link
-                            to={item.to}
-                            aria-current={active ? 'page' : undefined}
-                            className={cn(
-                              navLinkClass,
-                              'h-12 text-body',
-                              active ? 'bg-primary-50 text-primary-700' : 'text-content-secondary hover:bg-surface-muted'
-                            )}
-                          >
-                            {item.label}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                    <li className="sm:hidden">
-                      <Link to={ROUTES.notifications} className={cn(navLinkClass, 'h-12 text-body text-content-secondary')}>
-                        Notifications
-                      </Link>
-                    </li>
-                  </ul>
-                </nav>
+        {menuMounted && (
+          <div
+            id={menuId}
+            data-open={menuShown}
+            className="site-header__menu fixed inset-0 -z-10 overflow-y-auto bg-surface-raised lg:hidden"
+          >
+            <div className="container-page flex min-h-full flex-col gap-8 pb-10 pt-6">
+              <div className="site-header__menu-item md:hidden" style={{ '--d': 0 }}>
+                <SearchBar onSearch={runSearch} placeholder="Rechercher un produit…" />
+              </div>
+              <nav aria-label="Navigation mobile">
+                <ul className="flex flex-col">
+                  {mainNav.map((item, index) => {
+                    const active = isActive(item, pathname);
+                    return (
+                      <li key={item.label} className="site-header__menu-item border-b border-line" style={nextStep()}>
+                        <Link
+                          ref={index === 0 ? firstMenuLinkRef : undefined}
+                          to={item.to}
+                          aria-current={active ? 'page' : undefined}
+                          className={cn(
+                            'focus-ring flex min-h-16 items-center justify-between rounded-control text-h2 transition-colors duration-fast',
+                            active ? 'text-primary-700' : 'text-content hover:text-primary-700'
+                          )}
+                        >
+                          {item.label}
+                          {active && <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                  <li className="site-header__menu-item border-b border-line sm:hidden" style={nextStep()}>
+                    <Link
+                      to={ROUTES.notifications}
+                      className="focus-ring flex min-h-16 items-center rounded-control text-h2 text-content hover:text-primary-700"
+                    >
+                      Notifications
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+              <div className="site-header__menu-item mt-auto" style={nextStep()}>
                 {user ? (
-                  <Button variant="outline" fullWidth onClick={logout}>
+                  <Button variant="outline" size="lg" fullWidth onClick={logout}>
                     Se déconnecter ({user.name})
                   </Button>
                 ) : (
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <Button as={Link} to={ROUTES.login} variant="outline" fullWidth>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Button as={Link} to={ROUTES.login} variant="outline" size="lg" fullWidth>
                       Se connecter
                     </Button>
-                    <Button as={Link} to={ROUTES.register} fullWidth>
+                    <Button as={Link} to={ROUTES.register} size="lg" fullWidth>
                       Créer un compte
                     </Button>
                   </div>
                 )}
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+          </div>
+        )}
       </header>
     </>
   );
