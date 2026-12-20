@@ -93,7 +93,7 @@ export function PendingRequestsCard({ suppliers, loading, error, onRetry, limit 
           </p>
         </div>
         {suppliers?.length > limit && (
-          <Button as={Link} to={ADMIN_ROUTES.suppliers} variant="ghost" size="sm">
+          <Button as={Link} to={`${ADMIN_ROUTES.suppliers}?statut=PENDING`} variant="ghost" size="sm">
             Tout voir
           </Button>
         )}

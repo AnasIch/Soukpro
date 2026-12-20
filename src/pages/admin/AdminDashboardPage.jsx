@@ -24,7 +24,7 @@ const KPIS = [
   { key: 'merchants', label: 'Commerçants', icon: Users, tone: 'info', to: ADMIN_ROUTES.users },
   { key: 'products', label: 'Produits', icon: Package, tone: 'accent', to: ADMIN_ROUTES.products },
   { key: 'orders', label: 'Commandes', icon: Receipt, tone: 'success', to: ADMIN_ROUTES.orders },
-  { key: 'pendingRequests', label: 'Demandes en attente', icon: Clock, tone: 'navy', to: ADMIN_ROUTES.suppliers },
+  { key: 'pendingRequests', label: 'Demandes en attente', icon: Clock, tone: 'navy', to: `${ADMIN_ROUTES.suppliers}?statut=PENDING` },
 ];
 
 const orderColumns = [

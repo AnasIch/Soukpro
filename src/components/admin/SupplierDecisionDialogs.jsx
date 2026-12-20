@@ -1,15 +1,59 @@
 import { useState } from 'react';
 import { Textarea } from 'components/ui';
 import { useToast } from 'context/ToastContext';
-import { approveSupplier, rejectSupplier } from 'services/supplierService';
+import { approveSupplier, reactivateSupplier, rejectSupplier, suspendSupplier } from 'services/supplierService';
 import { ConfirmDialog } from './ConfirmDialog';
 
 const MIN_REASON = 10;
 
+const COPY = {
+  approve: {
+    tone: 'primary',
+    title: (s) => `Approuver ${s.name} ?`,
+    description: () => 'Son compte sera validé et ses produits pourront apparaître dans le catalogue.',
+    confirm: 'Approuver',
+    done: 'Fournisseur approuvé',
+    doneDescription: (s) => `${s.name} peut maintenant publier ses produits.`,
+    failed: 'Approbation impossible',
+    run: (s) => approveSupplier(s.id),
+  },
+  reject: {
+    tone: 'danger',
+    title: (s) => `Rejeter la demande de ${s.name} ?`,
+    description: () => 'Le fournisseur recevra ce motif. Il ne pourra pas vendre sur SoukPro.',
+    confirm: 'Rejeter la demande',
+    done: 'Demande rejetée',
+    doneDescription: (s) => `${s.name} a été prévenu du motif.`,
+    failed: 'Rejet impossible',
+    run: (s, reason) => rejectSupplier(s.id, reason),
+  },
+  suspend: {
+    tone: 'danger',
+    title: (s) => `Suspendre ${s.name} ?`,
+    description: (s) =>
+      `Ses ${s.productCount} produits disparaîtront du catalogue public et son compte ne pourra plus se connecter. Ses commandes restent dans l’historique.`,
+    confirm: 'Suspendre le fournisseur',
+    done: 'Fournisseur suspendu',
+    doneDescription: (s) => `Les produits de ${s.name} ne sont plus visibles.`,
+    failed: 'Suspension impossible',
+    run: (s) => suspendSupplier(s.id),
+  },
+  reactivate: {
+    tone: 'primary',
+    title: (s) => `Réactiver ${s.name} ?`,
+    description: () => 'Son compte et ses produits redeviendront visibles dans le catalogue.',
+    confirm: 'Réactiver le fournisseur',
+    done: 'Fournisseur réactivé',
+    doneDescription: (s) => `Les produits de ${s.name} sont de nouveau visibles.`,
+    failed: 'Réactivation impossible',
+    run: (s) => reactivateSupplier(s.id),
+  },
+};
+
 /**
- * Approve or reject a supplier request, with the confirmation, the toast
- * and (for a rejection) the required reason. `decision`: { supplier,
- * action: 'approve' | 'reject' } or null; `onClose()`.
+ * Confirms a decision on a supplier, then shows a toast. `decision`:
+ * { supplier, action: 'approve' | 'reject' | 'suspend' | 'reactivate' }
+ * or null; a rejection needs a reason (10+ characters). `onClose()`.
  */
 export function SupplierDecisionDialog({ decision, onClose }) {
   const toast = useToast();
@@ -18,28 +62,22 @@ export function SupplierDecisionDialog({ decision, onClose }) {
   if (!decision) return null;
 
   const { supplier, action } = decision;
+  const copy = COPY[action];
   const reject = action === 'reject';
   const reasonError = reason.trim().length < MIN_REASON ? `Le motif doit contenir au moins ${MIN_REASON} caractères.` : '';
 
-  const close = () => {
+  const reset = () => {
     setReason('');
     setTouched(false);
-    onClose();
   };
 
   const confirm = async () => {
     try {
-      if (reject) {
-        await rejectSupplier(supplier.id, reason.trim());
-        toast.info('Demande rejetée', { description: `${supplier.name} a été prévenu du motif.` });
-      } else {
-        await approveSupplier(supplier.id);
-        toast.success('Fournisseur approuvé', { description: `${supplier.name} peut maintenant publier ses produits.` });
-      }
-      setReason('');
-      setTouched(false);
+      await copy.run(supplier, reason.trim());
+      (action === 'reject' ? toast.info : toast.success)(copy.done, { description: copy.doneDescription(supplier) });
+      reset();
     } catch (error) {
-      toast.danger(reject ? 'Rejet impossible' : 'Approbation impossible', { description: error.message });
+      toast.danger(copy.failed, { description: error.message });
       throw error;
     }
   };
@@ -47,15 +85,16 @@ export function SupplierDecisionDialog({ decision, onClose }) {
   return (
     <ConfirmDialog
       open
-      onOpenChange={(open) => !open && close()}
-      tone={reject ? 'danger' : 'primary'}
-      title={reject ? `Rejeter la demande de ${supplier.name} ?` : `Approuver ${supplier.name} ?`}
-      description={
-        reject
-          ? 'Le fournisseur recevra ce motif. Il ne pourra pas vendre sur SoukPro.'
-          : 'Son compte sera validé et ses produits pourront apparaître dans le catalogue.'
-      }
-      confirmLabel={reject ? 'Rejeter la demande' : 'Approuver'}
+      onOpenChange={(open) => {
+        if (!open) {
+          reset();
+          onClose();
+        }
+      }}
+      tone={copy.tone}
+      title={copy.title(supplier)}
+      description={copy.description(supplier)}
+      confirmLabel={copy.confirm}
       confirmDisabled={reject && Boolean(reasonError)}
       onConfirm={confirm}
     >

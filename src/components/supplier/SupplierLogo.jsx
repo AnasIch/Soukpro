@@ -8,6 +8,7 @@ const styles = {
 };
 
 const sizes = {
+  sm: 'h-9 w-9 text-small',
   md: 'h-12 w-12 text-body',
   lg: 'h-16 w-16 text-h3',
   xl: 'h-20 w-20 text-h2',

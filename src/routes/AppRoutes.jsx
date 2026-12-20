@@ -23,6 +23,7 @@ const AdminLayout = lazy(() => import('layouts/AdminLayout').then((module) => ({
 const AdminDashboardPage = lazy(() => import('pages/admin/AdminDashboardPage'));
 const AdminComingSoonPage = lazy(() => import('pages/admin/AdminComingSoonPage'));
 const AdminUsersPage = lazy(() => import('pages/admin/AdminUsersPage'));
+const AdminSuppliersPage = lazy(() => import('pages/admin/AdminSuppliersPage'));
 
 const routeFallback = (
   <div className="flex min-h-screen items-center justify-center">
@@ -65,6 +66,7 @@ export function AppRoutes() {
       >
         <Route index element={<AdminDashboardPage />} />
         <Route path="utilisateurs" element={<AdminUsersPage />} />
+        <Route path="fournisseurs" element={<AdminSuppliersPage />} />
         <Route path="*" element={<AdminComingSoonPage />} />
       </Route>
       {/* Development-only UI kit preview */}
