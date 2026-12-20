@@ -97,3 +97,21 @@ describe('account suspension', () => {
     expect(suspensionBlockReason({ id: 'm2', role: 'commercant' }, merchant)).not.toBe('');
   });
 });
+
+describe('product moderation', () => {
+  const { nextProductStatus, isProductPublic } = require('./rules');
+  const approved = { status: 'APPROVED' };
+
+  test('a pending product is approved or rejected with a reason', () => {
+    expect(nextProductStatus('PENDING', 'approve')).toBe('PUBLISHED');
+    expect(nextProductStatus('PENDING', 'reject', { reason: 'Photo floue' })).toBe('REJECTED');
+    expect(() => nextProductStatus('PENDING', 'reject', { reason: '  ' })).toThrow('Indiquez le motif du refus.');
+    expect(() => nextProductStatus('PUBLISHED', 'reject', { reason: 'x' })).toThrow('Ce produit a déjà été traité.');
+  });
+
+  test('only published products appear on the site', () => {
+    expect(isProductPublic({ status: 'PENDING' }, approved)).toBe(false);
+    expect(isProductPublic({ status: 'REJECTED' }, approved)).toBe(false);
+    expect(isProductPublic({ status: 'PUBLISHED' }, approved)).toBe(true);
+  });
+});

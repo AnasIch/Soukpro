@@ -46,6 +46,8 @@ export function computeKpis(db, now = new Date()) {
 
   const merchants = db.users.filter((user) => user.role === ROLE_KEYS.merchant);
   const approved = db.suppliers.filter((supplier) => supplier.status === 'APPROVED');
+  // Published = approved by an admin; pending submissions are counted apart.
+  const published = db.products.filter((product) => product.status === 'PUBLISHED');
 
   return {
     suppliers: {
@@ -53,7 +55,8 @@ export function computeKpis(db, now = new Date()) {
       trend: trend(created(approved, last30, now), created(approved, previous30, last30)),
     },
     merchants: { value: merchants.length, trend: trend(created(merchants, last30, now), created(merchants, previous30, last30)) },
-    products: { value: db.products.length, trend: trend(created(db.products, last30, now), created(db.products, previous30, last30)) },
+    products: { value: published.length, trend: trend(created(published, last30, now), created(published, previous30, last30)) },
+    pendingProducts: { value: db.products.filter((product) => product.status === 'PENDING').length },
     orders: { value: db.orders.length, trend: trend(created(db.orders, last30, now), created(db.orders, previous30, last30)) },
     pendingRequests: { value: db.suppliers.filter((supplier) => supplier.status === 'PENDING').length },
   };
@@ -181,6 +184,28 @@ export function recentActivity(db, limit = 10) {
       });
     })
   );
+
+  // Product moderation (the catalogue's initial products have no PENDING step).
+  const PRODUCT_EVENTS = {
+    PENDING: ['product-submitted', 'Nouveau produit à valider'],
+    PUBLISHED: ['product-approved', 'Produit publié'],
+    REJECTED: ['product-rejected', 'Produit refusé'],
+  };
+  db.products
+    .filter((product) => product.history?.[0]?.status === 'PENDING')
+    .forEach((product) =>
+      product.history.forEach((step, index) => {
+        const [type, title] = PRODUCT_EVENTS[step.status];
+        events.push({
+          id: `${product.id}-${index}`,
+          type,
+          at: step.at,
+          title,
+          detail: `${product.name}, ${supplierName(product)}`,
+          to: `/admin/produits?produit=${product.id}`,
+        });
+      })
+    );
 
   db.users
     .filter((user) => user.role === ROLE_KEYS.merchant)

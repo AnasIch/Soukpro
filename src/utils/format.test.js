@@ -50,3 +50,13 @@ test('formats relative times in French', () => {
   expect(formatRelativeTime('2026-12-20T11:55:00', now)).toBe('il y a 5 minutes');
   expect(formatRelativeTime('2026-12-19T12:00:00', now)).toBe('hier');
 });
+
+test('formatQuantity uses the French plural of the unit', () => {
+  const { formatQuantity } = require('./format');
+  const plain = (value) => value.replace(/\s/g, ' ');
+  expect(plain(formatQuantity({ unit: 'carton' }, 1))).toBe('1 carton');
+  expect(plain(formatQuantity({ unit: 'carton' }, 12))).toBe('12 cartons');
+  expect(plain(formatQuantity({ unit: 'plateau' }, 3))).toBe('3 plateaux');
+  expect(plain(formatQuantity({ unit: 'colis' }, 2))).toBe('2 colis');
+  expect(plain(formatQuantity({ unit: 'kg' }, 5))).toBe('5 kg');
+});

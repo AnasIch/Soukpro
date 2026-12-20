@@ -13,6 +13,7 @@ import {
 } from 'data/accounts';
 import { categories } from 'data/categories';
 import { products } from 'data/products';
+import { productSubmissions } from 'data/productSubmissions';
 import { suppliers } from 'data/suppliers';
 import { createRandom } from 'utils/random';
 import { unitPriceFor } from 'utils/format';
@@ -188,10 +189,30 @@ export function createSeed(now = new Date()) {
   const supplierList = buildSuppliers(at);
   const users = buildUsers(at, supplierList);
   const categoryList = categories.map(({ icon, slug, ...category }) => ({ ...category, id: slug, slug, createdAt: at(420) }));
-  const productList = products.map((product) => ({ ...product, status: 'PUBLISHED' }));
+  const published = products.map((product) => ({
+    ...product,
+    status: 'PUBLISHED',
+    rejectionReason: null,
+    history: [{ status: 'PUBLISHED', at: new Date(product.createdAt).toISOString() }],
+  }));
+  const submitted = productSubmissions.map(({ daysAgo, decidedDaysAgo, rejectionReason, ...product }) => ({
+    ...product,
+    rating: 0,
+    reviewCount: 0,
+    sales: 0,
+    featured: false,
+    rejectionReason: rejectionReason ?? null,
+    createdAt: at(daysAgo),
+    history: [
+      { status: 'PENDING', at: at(daysAgo) },
+      ...(product.status === 'REJECTED' ? [{ status: 'REJECTED', at: at(decidedDaysAgo), reason: rejectionReason }] : []),
+    ],
+  }));
+  const productList = [...published, ...submitted];
 
   const start = new Date(now.getFullYear(), now.getMonth() - (MONTHS - 1), 1).getTime();
-  const orders = buildOrders({ random, now: nowMs, start, supplierList, users, productList });
+  // Orders only contain products that were on sale.
+  const orders = buildOrders({ random, now: nowMs, start, supplierList, users, productList: published });
 
   const notifications = supplierList
     .filter((supplier) => supplier.status === 'PENDING')
@@ -204,7 +225,22 @@ export function createSeed(now = new Date()) {
       supplierId: supplier.id,
       read: false,
       createdAt: supplier.createdAt,
-    }));
+    }))
+    .concat(
+      submitted
+        .filter((product) => product.status === 'PENDING')
+        .map((product) => ({
+          id: `n-product-${product.id}`,
+          recipient: 'admin',
+          type: 'PRODUCT_REVIEW',
+          title: 'Nouveau produit à valider',
+          message: `${supplierList.find((supplier) => supplier.id === product.supplierId).name} propose « ${product.name} ».`,
+          productId: product.id,
+          read: false,
+          createdAt: product.createdAt,
+        }))
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return {
     seededAt: now.toISOString(),

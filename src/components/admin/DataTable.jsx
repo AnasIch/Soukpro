@@ -72,7 +72,9 @@ const defaultRowLabel = (row) => row.name ?? row.id;
  *   keyboard users
  * - `loading`, `error` + `onRetry`, `emptyState`: { title, description,
  *   action, icon }
- * - `initialSorting`: [{ id, desc }], `pageSize` (10), `toolbar`: extra
+ * - `initialSorting`: [{ id, desc }], `initialFilters`: [{ id, value }]
+ *   (e.g. from the address; change the table's `key` to apply new ones),
+ *   `pageSize` (10), `toolbar`: extra
  *   controls at the end of the toolbar
  */
 export function DataTable({
@@ -91,13 +93,14 @@ export function DataTable({
   onRetry,
   emptyState,
   initialSorting = [],
+  initialFilters = [],
   pageSize = 10,
   toolbar,
   className,
 }) {
   const [query, setQuery] = useState('');
   const [sorting, setSorting] = useState(initialSorting);
-  const [columnFilters, setColumnFilters] = useState([]);
+  const [columnFilters, setColumnFilters] = useState(initialFilters);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize });
 
   const rows = useMemo(() => {

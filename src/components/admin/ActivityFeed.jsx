@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BadgeCheck, CircleX, PackageCheck, PauseCircle, PlayCircle, Receipt, Store, UserPlus, XCircle } from 'lucide-react';
+import { BadgeCheck, CircleX, PackageCheck, PackagePlus, PackageX, PauseCircle, PlayCircle, Receipt, Store, UserPlus, XCircle } from 'lucide-react';
 import { Button, Card, EmptyState, Skeleton } from 'components/ui';
 import { cn } from 'lib/utils';
 import { formatDateTime, formatRelativeTime } from 'utils/format';
@@ -16,6 +16,9 @@ const TYPES = {
   'supplier-reactivated': { icon: PlayCircle, tone: 'bg-success-50 text-success-700' },
   'account-suspended': { icon: PauseCircle, tone: 'bg-muted text-content-secondary' },
   'account-reactivated': { icon: PlayCircle, tone: 'bg-success-50 text-success-700' },
+  'product-submitted': { icon: PackagePlus, tone: 'bg-accent-100 text-accent-800' },
+  'product-approved': { icon: PackageCheck, tone: 'bg-success-50 text-success-700' },
+  'product-rejected': { icon: PackageX, tone: 'bg-danger-50 text-danger-700' },
 };
 
 /** Recent platform events (from services/statistics recentActivity), newest first. */

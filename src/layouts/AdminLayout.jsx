@@ -22,6 +22,7 @@ import {
 import { LoadingSpinner } from 'components/ui';
 import { adminNavigation } from 'data/adminNavigation';
 import { useServiceQuery } from 'hooks/useServiceQuery';
+import { countPendingProducts } from 'services/productService';
 import { countPendingSuppliers } from 'services/supplierService';
 
 /**
@@ -69,7 +70,8 @@ export function AdminLayout() {
 function AdminSidebar() {
   const { isMobile, setOpenMobile } = useSidebar();
   const { data: pendingRequests } = useServiceQuery(countPendingSuppliers);
-  const badges = { pendingRequests };
+  const { data: pendingProducts } = useServiceQuery(countPendingProducts);
+  const badges = { pendingRequests, pendingProducts };
   const closeOnMobile = () => isMobile && setOpenMobile(false);
 
   return (

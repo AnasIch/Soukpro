@@ -16,7 +16,11 @@ import { listNotifications, markAllNotificationsRead, markNotificationRead } fro
 import { formatRelativeTime } from 'utils/format';
 
 const linkFor = (notification) =>
-  notification.supplierId ? `${ADMIN_ROUTES.suppliers}?fournisseur=${notification.supplierId}` : ADMIN_ROUTES.dashboard;
+  notification.productId
+    ? `${ADMIN_ROUTES.products}?produit=${notification.productId}`
+    : notification.supplierId
+      ? `${ADMIN_ROUTES.suppliers}?fournisseur=${notification.supplierId}`
+      : ADMIN_ROUTES.dashboard;
 
 /**
  * Topbar bell: unread count, the latest notifications (new supplier

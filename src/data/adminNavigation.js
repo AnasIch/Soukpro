@@ -32,7 +32,7 @@ export const adminNavigation = [
     title: 'Catalogue et ventes',
     items: [
       { label: 'Catégories', to: ADMIN_ROUTES.categories, icon: Tags },
-      { label: 'Produits', to: ADMIN_ROUTES.products, icon: Package },
+      { label: 'Produits', to: ADMIN_ROUTES.products, icon: Package, badge: 'pendingProducts' },
       { label: 'Commandes', to: ADMIN_ROUTES.orders, icon: Receipt },
     ],
   },

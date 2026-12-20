@@ -22,7 +22,7 @@ import { formatDate, formatNumber, formatPriceRounded } from 'utils/format';
 const KPIS = [
   { key: 'suppliers', label: 'Fournisseurs approuvés', icon: Store, tone: 'primary', to: ADMIN_ROUTES.suppliers },
   { key: 'merchants', label: 'Commerçants', icon: Users, tone: 'info', to: ADMIN_ROUTES.users },
-  { key: 'products', label: 'Produits', icon: Package, tone: 'accent', to: ADMIN_ROUTES.products },
+  { key: 'products', label: 'Produits publiés', icon: Package, tone: 'accent', to: ADMIN_ROUTES.products },
   { key: 'orders', label: 'Commandes', icon: Receipt, tone: 'success', to: ADMIN_ROUTES.orders },
   { key: 'pendingRequests', label: 'Demandes en attente', icon: Clock, tone: 'navy', to: `${ADMIN_ROUTES.suppliers}?statut=PENDING` },
 ];
@@ -85,7 +85,13 @@ export default function AdminDashboardPage() {
               value={data?.kpis[key].value ?? 0}
               trend={data?.kpis[key].trend ?? undefined}
               trendLabel="sur 30 jours"
-              hint={key === 'pendingRequests' ? 'À valider' : undefined}
+              hint={
+                key === 'pendingRequests'
+                  ? 'À valider'
+                  : key === 'products' && data?.kpis.pendingProducts.value
+                    ? `${data.kpis.pendingProducts.value} en attente de validation`
+                    : undefined
+              }
               loading={stats.loading}
               className="h-full"
             />

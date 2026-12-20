@@ -37,7 +37,7 @@ test('shows the dashboard inside the admin layout', async () => {
 
   const kpis = screen.getByRole('list', { name: 'Indicateurs clés' });
   expect(await within(kpis).findByRole('link', { name: /Commerçants/ })).toHaveTextContent('20');
-  expect(await screen.findByRole('button', { name: 'Notifications, 2 non lues' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Notifications, 5 non lues' })).toBeInTheDocument();
   expect(screen.getByText('Données de démonstration')).toBeInTheDocument();
   expect(await screen.findByRole('table', { name: 'Dernières commandes' })).toBeInTheDocument();
   expect(screen.getByRole('region', { name: 'Activité récente' })).toBeInTheDocument();

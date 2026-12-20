@@ -27,12 +27,33 @@ export function nextSupplierStatus(status, action, { reason } = {}) {
   return SUPPLIER_ACTIONS[action].to;
 }
 
+// ── Products (moderation) ────────────────────────────────────────────────
+
+/** PENDING → PUBLISHED (approve) | REJECTED (reject, reason required). */
+export const PRODUCT_ACTIONS = {
+  approve: { from: ['PENDING'], to: 'PUBLISHED' },
+  reject: { from: ['PENDING'], to: 'REJECTED' },
+};
+
+export const canApplyProductAction = (status, action) => Boolean(PRODUCT_ACTIONS[action]?.from.includes(status));
+
+/** The product's next status, or a ServiceError when the action is not allowed. */
+export function nextProductStatus(status, action, { reason } = {}) {
+  if (!canApplyProductAction(status, action)) {
+    throw new ServiceError('invalid_transition', 'Ce produit a déjà été traité.');
+  }
+  if (action === 'reject' && !reason?.trim()) {
+    throw new ServiceError('validation', 'Indiquez le motif du refus.');
+  }
+  return PRODUCT_ACTIONS[action].to;
+}
+
 // ── Public catalogue ─────────────────────────────────────────────────────
 
 /** Only approved suppliers appear on the public site. */
 export const isSupplierPublic = (supplier) => supplier?.status === 'APPROVED';
 
-/** A product is public when it is published and its supplier is approved. */
+/** A product is public when an admin approved it (PUBLISHED) and its supplier is approved. */
 export const isProductPublic = (product, supplier) => product.status === 'PUBLISHED' && isSupplierPublic(supplier);
 
 // ── Orders ───────────────────────────────────────────────────────────────

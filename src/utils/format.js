@@ -57,7 +57,7 @@ export const formatRating = (value) => ratingFormatter.format(value);
 
 /** "1 bidon", "10 bidons", "20 kg": the product's unit of sale for a quantity. */
 export function formatQuantity(product, quantity) {
-  const plural = product.unitPlural ?? (/[sxz]$/.test(product.unit) ? product.unit : `${product.unit}s`);
+  const plural = product.unitPlural ?? pluralUnit(product.unit);
   return `${formatNumber(quantity)} ${quantity > 1 ? plural : product.unit}`;
 }
 
@@ -77,4 +77,11 @@ export function getPriceTiers(product) {
 /** Unit price for a quantity, using the matching tier. */
 export function unitPriceFor(product, quantity) {
   return getPriceTiers(product).reduce((price, tier) => (quantity >= tier.from ? tier.price : price), product.price);
+}
+
+/** French plural of a sales unit: kg stays, -s/-x/-z stay, -eau → -eaux, else +s. */
+export function pluralUnit(unit) {
+  if (unit === 'kg' || /[sxz]$/.test(unit)) return unit;
+  if (unit.endsWith('eau')) return `${unit}x`;
+  return `${unit}s`;
 }

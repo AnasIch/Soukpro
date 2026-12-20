@@ -1,0 +1,71 @@
+import { PHOTOS } from './images';
+
+// DEMO products submitted by approved suppliers and waiting for the
+// admin's decision (plus one already refused), so the moderation can be
+// tried right away. Invented offers. `daysAgo`: when it was submitted.
+const NBSP = '\u00a0';
+
+export const productSubmissions = [
+  {
+    id: 'huile-argan-alimentaire-carton-6',
+    name: `Huile d’argan alimentaire${NBSP}– carton 6${NBSP}×${NBSP}250${NBSP}ml`,
+    category: 'huiles-condiments',
+    brand: 'Argania',
+    supplierId: 'argania-cosmetiques',
+    price: 540,
+    unit: 'carton',
+    minQuantity: 2,
+    stock: 'in_stock',
+    photo: PHOTOS.amberOil,
+    alt: 'Flacon d’huile ambrée',
+    status: 'PENDING',
+    daysAgo: 1,
+  },
+  {
+    id: 'cafe-moulu-espresso-carton-20',
+    name: `Café moulu espresso${NBSP}– carton 20${NBSP}×${NBSP}250${NBSP}g`,
+    category: 'the-cafe-sucre',
+    brand: 'Café Rif',
+    supplierId: 'comptoir-atay',
+    price: 620,
+    unit: 'carton',
+    minQuantity: 2,
+    stock: 'in_stock',
+    photo: PHOTOS.coffeeBag,
+    alt: 'Sachet de café moulu',
+    status: 'PENDING',
+    daysAgo: 2,
+  },
+  {
+    id: 'cahier-96-pages-lot-50',
+    name: `Cahier 96 pages grands carreaux${NBSP}– lot de 50`,
+    category: 'fournitures-scolaires',
+    brand: 'Al Qalam',
+    supplierId: 'papeterie-al-qalam',
+    price: 210,
+    unit: 'lot',
+    minQuantity: 3,
+    stock: 'low',
+    photo: PHOTOS.notebook,
+    alt: 'Cahier ouvert sur un bureau',
+    status: 'PENDING',
+    daysAgo: 4,
+  },
+  {
+    id: 'jus-orange-frais-pack-12',
+    name: `Jus d’orange «${NBSP}100${NBSP}% pur${NBSP}»${NBSP}– pack 12${NBSP}×${NBSP}1${NBSP}L`,
+    category: 'boissons',
+    brand: 'Oasis',
+    supplierId: 'oasis-boissons',
+    price: 156,
+    unit: 'pack',
+    minQuantity: 5,
+    stock: 'in_stock',
+    photo: PHOTOS.orangeJuice,
+    alt: 'Verre de jus d’orange',
+    status: 'REJECTED',
+    daysAgo: 9,
+    decidedDaysAgo: 8,
+    rejectionReason: 'La mention « 100 % pur » doit être justifiée : ajoutez la fiche technique du produit.',
+  },
+];
