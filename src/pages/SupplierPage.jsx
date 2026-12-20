@@ -8,16 +8,17 @@ import { SupplierLogo } from 'components/supplier/SupplierLogo';
 import { VerifiedBadge } from 'components/supplier/VerifiedBadge';
 import { Breadcrumbs, Button, ArrowRightIcon, CalendarIcon, ClockIcon, MapPinIcon } from 'components/ui';
 import { ROUTES } from 'data/navigation';
-import { getSupplierProducts, getSupplierWithCount } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 import { toSearchParams, EMPTY_FILTERS } from 'utils/catalogue';
 import { cn } from 'utils/cn';
 import { formatNumber } from 'utils/format';
 
 export default function SupplierPage() {
   const { id } = useParams();
+  const { getSupplierProducts, getSupplierWithCount } = useCatalogue();
   const supplier = getSupplierWithCount(id);
   const [category, setCategory] = useState('');
-  const products = useMemo(() => (supplier ? getSupplierProducts(supplier.id) : []), [supplier]);
+  const products = useMemo(() => (supplier ? getSupplierProducts(supplier.id) : []), [supplier, getSupplierProducts]);
 
   if (!supplier) {
     return (

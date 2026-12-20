@@ -28,7 +28,7 @@ import { adminNavigation } from 'data/dashboard';
 import { ORDER_STATUS_ORDER } from 'data/orderStatuses';
 import { CategoryCard, CategoryCardSkeleton } from 'components/category/CategoryCard';
 import { FamilyHeader } from 'components/category/FamilyHeader';
-import { categoryFamilies } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 import { AdminPreview } from './AdminPreview';
 import { DashboardPreview } from './DashboardPreview';
 import { MotionPreview } from './MotionPreview';
@@ -82,6 +82,7 @@ function Section({ title, description, children }) {
 }
 
 export function DesignSystemPreview() {
+  const { categoryFamilies } = useCatalogue();
   const toast = useToast();
   const [modalOpen, setModalOpen] = useState(false);
   const [page, setPage] = useState(4);

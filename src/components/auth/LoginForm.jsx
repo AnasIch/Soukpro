@@ -7,7 +7,7 @@ import { useAuth } from 'context/AuthContext';
 import { useToast } from 'context/ToastContext';
 import { AUTH_ROUTES } from 'data/auth';
 import { useForm } from 'hooks/useForm';
-import { DEMO_ACCOUNT } from 'services/authService';
+import { DEMO_ACCOUNT, DEMO_ADMIN, homeForRole } from 'services/authService';
 import { rules } from 'utils/validation';
 import { AuthHeading, BackLink, FormAlert, GoogleButton, OrDivider } from './AuthParts';
 
@@ -37,16 +37,16 @@ export function LoginForm({ focusOnMount }) {
       const user = await login(values);
       setStatus('success');
       toast.success(`Bienvenue, ${user.name.split(' ')[0]} !`, { description: 'Vous êtes connecté à SoukPro.' });
-      setTimeout(() => navigate(location.state?.from ?? '/', { replace: true }), SUCCESS_PAUSE_MS);
+      setTimeout(() => navigate(location.state?.from ?? homeForRole(user.role), { replace: true }), SUCCESS_PAUSE_MS);
     } catch (error) {
       setErrorMessage(error.message);
       setStatus('error');
     }
   };
 
-  const fillDemo = () => {
-    form.setValue('identifier', DEMO_ACCOUNT.email);
-    form.setValue('password', DEMO_ACCOUNT.password);
+  const fillDemo = (account) => {
+    form.setValue('identifier', account.email);
+    form.setValue('password', account.password);
   };
 
   const busy = status === 'loading' || status === 'success';
@@ -112,13 +112,23 @@ export function LoginForm({ focusOnMount }) {
         </p>
       </div>
 
-      <div className="mt-8 rounded-control border border-dashed border-line-strong bg-surface px-4 py-3 text-small text-content-secondary">
-        <p>
-          <span className="font-medium text-content">Démo :</span> {DEMO_ACCOUNT.email} · {DEMO_ACCOUNT.password}
-        </p>
-        <button type="button" onClick={fillDemo} className="focus-ring mt-1 rounded-sm font-medium text-primary-700 hover:underline">
-          Remplir avec le compte de démo
-        </button>
+      <div className="mt-8 grid gap-3 rounded-control border border-dashed border-line-strong bg-surface px-4 py-3 text-small text-content-secondary">
+        <div>
+          <p>
+            <span className="font-medium text-content">Commerçant (démo) :</span> {DEMO_ACCOUNT.email} · {DEMO_ACCOUNT.password}
+          </p>
+          <button type="button" onClick={() => fillDemo(DEMO_ACCOUNT)} className="focus-ring mt-1 rounded-sm font-medium text-primary-700 hover:underline">
+            Remplir avec le compte de démo
+          </button>
+        </div>
+        <div className="border-t border-line pt-3">
+          <p>
+            <span className="font-medium text-content">Administrateur (démo) :</span> {DEMO_ADMIN.email} · {DEMO_ADMIN.password}
+          </p>
+          <button type="button" onClick={() => fillDemo(DEMO_ADMIN)} className="focus-ring mt-1 rounded-sm font-medium text-primary-700 hover:underline">
+            Remplir avec le compte administrateur
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { citiesByRegion } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 import { toggleValue } from 'utils/catalogue';
 import { CheckboxList, FilterGroup, RadioList, ToggleOption } from './FilterControls';
 import { PriceRangeFilter } from './PriceRangeFilter';
@@ -9,6 +9,7 @@ import { PriceRangeFilter } from './PriceRangeFilter';
  * `hideCategories`: on a category page the category is fixed.
  */
 export function FilterSidebar({ filters, facets, onChange, hideCategories = false }) {
+  const { citiesByRegion } = useCatalogue();
   const toggle = (key) => (value) => onChange({ [key]: toggleValue(filters[key], value) });
 
   const changeRegion = (region) => {

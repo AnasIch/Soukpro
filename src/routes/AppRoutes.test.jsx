@@ -4,8 +4,10 @@ import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from 'context/AuthContext';
 import { CartProvider } from 'context/CartContext';
 import { ToastProvider } from 'context/ToastContext';
-import { catalogueProducts, categoriesWithCounts, categoryFamilies, suppliersWithCounts } from 'data/selectors';
+import { getCatalogue } from 'services/catalogueService';
 import { AppRoutes } from './AppRoutes';
+
+const { catalogueProducts, categoriesWithCounts, categoryFamilies, suppliersWithCounts } = getCatalogue();
 
 const renderAt = async (path) => {
   render(

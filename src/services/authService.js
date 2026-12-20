@@ -1,73 +1,115 @@
-// Mock authentication service: no backend yet. Every function returns a
-// Promise shaped like the future API (Spring Boot) so callers will not change
-// when real endpoints replace these mocks. Accounts live in localStorage.
+// Authentication. Every function returns a Promise shaped like the future
+// API (Spring Boot) so callers will not change when real endpoints replace
+// the mocks. Accounts live in the demo store (services/mock/db).
+import { DEMO_PASSWORD, ROLE_KEYS } from 'data/accounts';
+import { request } from './api';
+import { ServiceError } from './errors';
+import { addSupplierRequest } from './mock/mutations';
+import { getDb, updateDb } from './mock/db';
 
-const ACCOUNTS_KEY = 'soukpro.mockAccounts';
-const LATENCY_MS = process.env.NODE_ENV === 'test' ? 0 : 900;
+export const ROLES = ROLE_KEYS;
 
-/** Demo account, shown on the login screen. */
-export const DEMO_ACCOUNT = {
-  email: 'demo@soukpro.ma',
-  username: 'demo',
-  password: 'Demo2026!',
-  role: 'commercant',
-  name: 'Yassine Alaoui',
-  businessName: 'Épicerie Al Baraka',
-};
+/** Demo accounts, shown on the login screen. */
+export const DEMO_ACCOUNT = { email: 'demo@soukpro.ma', password: DEMO_PASSWORD, name: 'Yassine Alaoui' };
+export const DEMO_ADMIN = { email: 'admin@soukpro.ma', password: 'Admin2026!', name: 'Salma Idrissi' };
 
-export class AuthError extends Error {
-  constructor(code, message) {
-    super(message);
-    this.code = code;
-  }
+/** Where each role lands after signing in. */
+export const homeForRole = (role) => (role === ROLES.admin ? '/admin' : '/');
+
+/** Account status as the app sees it: a supplier account follows its supplier. */
+export function accountStatus(db, user) {
+  if (user.role !== ROLES.supplier) return user.status;
+  const supplier = db.suppliers.find((item) => item.id === user.supplierId);
+  return supplier?.status === 'SUSPENDED' ? 'SUSPENDED' : 'ACTIVE';
 }
 
-const wait = (value) => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
-const fail = (code, message) =>
-  new Promise((_, reject) => setTimeout(() => reject(new AuthError(code, message)), LATENCY_MS));
-
-const readAccounts = () => {
-  try {
-    return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) ?? [];
-  } catch {
-    return [];
-  }
-};
-const allAccounts = () => [DEMO_ACCOUNT, ...readAccounts()];
-const publicUser = ({ password, ...user }) => user;
+/** The user as returned to the app: no password, with the supplier status. */
+export function publicUser(db, user) {
+  const { password, ...rest } = user;
+  const supplier = user.supplierId && db.suppliers.find((item) => item.id === user.supplierId);
+  return { ...rest, status: accountStatus(db, user), ...(supplier && { supplierStatus: supplier.status }) };
+}
 
 /** POST /auth/login → { user, token } */
 export function login({ identifier, password }) {
-  const id = identifier.trim().toLowerCase();
-  const account = allAccounts().find(
-    (candidate) => candidate.email.toLowerCase() === id || candidate.username?.toLowerCase() === id
-  );
-  if (!account || account.password !== password) {
-    return fail('invalid_credentials', 'Email, identifiant ou mot de passe incorrect.');
-  }
-  return wait({ user: publicUser(account), token: `mock-${Date.now()}` });
+  return request({
+    method: 'POST',
+    path: '/auth/login',
+    body: { identifier },
+    mock: (db) => {
+      const id = identifier.trim().toLowerCase();
+      const account = db.users.find(
+        (candidate) => candidate.email.toLowerCase() === id || candidate.username?.toLowerCase() === id
+      );
+      if (!account || account.password !== password) {
+        throw new ServiceError('invalid_credentials', 'Email, identifiant ou mot de passe incorrect.');
+      }
+      const user = publicUser(db, account);
+      if (user.status === 'SUSPENDED') {
+        throw new ServiceError('account_suspended', 'Ce compte est suspendu. Contactez le support SoukPro.');
+      }
+      if (user.supplierStatus === 'REJECTED') {
+        throw new ServiceError('account_rejected', 'Votre demande d’inscription fournisseur a été refusée.');
+      }
+      return { user, token: `mock-${Date.now()}` };
+    },
+  });
 }
 
-/** POST /auth/register → { user } */
+/** POST /auth/register → { user }. A supplier registration becomes a pending request for the admins. */
 export function register({ role, values }) {
-  const email = values.email.trim().toLowerCase();
-  if (allAccounts().some((account) => account.email.toLowerCase() === email)) {
-    return fail('email_taken', 'Un compte existe déjà avec cette adresse email.');
-  }
-  const account = {
-    role,
-    email,
-    password: values.password,
-    name: role === 'fournisseur' ? values.contactName : values.fullName,
-    businessName: role === 'fournisseur' ? values.companyName : values.businessName,
-    city: values.city,
-    phone: values.phone,
-  };
-  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...readAccounts(), account]));
-  return wait({ user: publicUser(account) });
+  return request({
+    method: 'POST',
+    path: '/auth/register',
+    body: { role },
+    mock: () => {
+      const email = values.email.trim().toLowerCase();
+      if (getDb().users.some((account) => account.email.toLowerCase() === email)) {
+        throw new ServiceError('email_taken', 'Un compte existe déjà avec cette adresse email.');
+      }
+      if (role === ROLES.supplier) {
+        let created;
+        updateDb((db) => {
+          const result = addSupplierRequest(
+            db,
+            {
+              name: values.companyName,
+              contactName: values.contactName,
+              email,
+              phone: values.phone,
+              address: values.address,
+              city: values.city,
+              businessCategory: values.businessCategory,
+              description: values.description,
+            },
+            values.password
+          );
+          created = result.user;
+          return result.db;
+        });
+        return { user: publicUser(getDb(), created) };
+      }
+      const user = {
+        id: `u-m-${Date.now().toString(36)}`,
+        role: ROLES.merchant,
+        email,
+        password: values.password,
+        name: values.fullName,
+        businessName: values.businessName,
+        businessType: values.businessCategory,
+        city: values.city,
+        phone: values.phone,
+        status: 'ACTIVE',
+        createdAt: new Date().toISOString(),
+        history: [],
+      };
+      updateDb((db) => ({ ...db, users: [...db.users, user] }));
+      return { user: publicUser(getDb(), user) };
+    },
+  });
 }
 
 /** POST /auth/password-reset: always succeeds, so it never reveals which emails exist. */
 export function requestPasswordReset() {
-  return wait({ sent: true });
+  return request({ method: 'POST', path: '/auth/password-reset', mock: () => ({ sent: true }) });
 }

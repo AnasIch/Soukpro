@@ -5,7 +5,7 @@ import { Stagger, StaggerItem } from 'components/motion';
 import { SupplierCard } from 'components/supplier/SupplierCard';
 import { Button, EmptyState, SearchBar, SearchIcon, Select } from 'components/ui';
 import { ROUTES } from 'data/navigation';
-import { categoriesWithCounts, regions, suppliersWithCounts } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 import { normalizeText } from 'utils/catalogue';
 import { formatNumber } from 'utils/format';
 
@@ -18,6 +18,7 @@ const SORTS = {
 };
 
 export default function SuppliersPage() {
+  const { categoriesWithCounts, regions, suppliersWithCounts } = useCatalogue();
   const [filters, setFilters] = useState(EMPTY);
   const [sort, setSort] = useState('rating');
   const update = (patch) => setFilters((current) => ({ ...current, ...patch }));
@@ -36,7 +37,7 @@ export default function SuppliersPage() {
         );
       })
       .sort(SORTS[sort]);
-  }, [filters, sort]);
+  }, [filters, sort, categoriesWithCounts, suppliersWithCounts]);
 
   const filtered = JSON.stringify(filters) !== JSON.stringify(EMPTY);
 

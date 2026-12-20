@@ -5,17 +5,17 @@ import { Button, SearchBar, BadgeCheckIcon, CheckIcon, ShieldCheckIcon } from 'c
 import { PHOTOS } from 'data/images';
 import { heroHighlights, popularSearches } from 'data/landing';
 import { ROUTES } from 'data/navigation';
-import { featuredProducts } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 import { useParallax } from 'hooks/useParallax';
 import { formatPrice, formatQuantity, getPriceTiers } from 'utils/format';
 import { unsplash } from 'utils/images';
 import { Eyebrow } from './SectionHeader';
 
 const heroImage = unsplash(PHOTOS.warehouseAisle, { width: 640, height: 760, quality: 80 });
-const offer = featuredProducts[0];
-
 /** A real offer from the catalogue, shown over the photo: price tiers sell B2B better than slogans. */
 function OfferCard() {
+  const offer = useCatalogue().featuredProducts[0];
+  if (!offer) return null;
   const thumb = unsplash(offer.photo, { width: 56, height: 56 });
   return (
     <Link

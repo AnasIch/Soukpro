@@ -11,6 +11,7 @@ import LandingPage from 'pages/LandingPage';
 import ProductPage from 'pages/ProductPage';
 import SupplierPage from 'pages/SupplierPage';
 import SuppliersPage from 'pages/SuppliersPage';
+import { RequireRole } from './RequireRole';
 
 // Development-only preview, loaded on demand so its charts (Recharts) and
 // demo data stay out of the public bundle.
@@ -35,6 +36,15 @@ export function AppRoutes() {
         <Route path="products/:id" element={<ProductPage />} />
         <Route path="fournisseurs" element={<SuppliersPage />} />
         <Route path="fournisseurs/:id" element={<SupplierPage />} />
+        {/* Administration: admins only (the admin layout comes in Phase 3). */}
+        <Route
+          path="admin/*"
+          element={
+            <RequireRole role="admin">
+              <ComingSoonPage />
+            </RequireRole>
+          }
+        />
         {/* Every page not built yet (cart, orders…) */}
         <Route path="*" element={<ComingSoonPage />} />
       </Route>

@@ -1,0 +1,240 @@
+// Figures for the admin dashboard and the Statistiques page, computed from
+// the demo database. Pure functions of (db, options), tested in
+// statistics.test.js. Business definitions: see services/rules.js.
+import { ROLE_KEYS } from 'data/accounts';
+import { ORDER_STATUS_ORDER, ORDER_STATUSES, REVENUE_STATUSES } from 'data/orderStatuses';
+import { computeRevenue, summarizeOrders } from './rules';
+
+const DAY = 24 * 60 * 60 * 1000;
+const monthLabel = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
+const monthYearLabel = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: '2-digit' });
+
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const monthKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+const round2 = (value) => Math.round(value * 100) / 100;
+/** Local-time month of an ISO date (a UTC slice would shift late-evening dates). */
+const monthOf = (iso) => monthKey(new Date(iso));
+
+/** Month buckets from `from` to `to` (inclusive): [{ key: '2026-07', label: 'Juil.' }]. */
+export function monthsBetween(from, to) {
+  const months = [];
+  const cursor = new Date(from.getFullYear(), from.getMonth(), 1);
+  const spansYears = from.getFullYear() !== to.getFullYear();
+  while (cursor <= to) {
+    months.push({ key: monthKey(cursor), label: capitalize((spansYears ? monthYearLabel : monthLabel).format(cursor)) });
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+  return months;
+}
+
+/** The last `count` months up to `now`, current month included. */
+export const lastMonths = (now, count = 6) => monthsBetween(new Date(now.getFullYear(), now.getMonth() - (count - 1), 1), now);
+
+const inRange = (iso, from, to) => {
+  const time = Date.parse(iso);
+  return (!from || time >= from.getTime()) && (!to || time <= to.getTime());
+};
+
+/** % change from `previous` to `current`, one decimal; null when there is no base. */
+export const trend = (current, previous) => (previous ? Math.round(((current - previous) / previous) * 1000) / 10 : null);
+
+/** Counts and the 30-day trend of the dashboard KPIs. */
+export function computeKpis(db, now = new Date()) {
+  const last30 = new Date(now.getTime() - 30 * DAY);
+  const previous30 = new Date(now.getTime() - 60 * DAY);
+  const created = (list, from, to) => list.filter((item) => inRange(item.createdAt, from, to)).length;
+
+  const merchants = db.users.filter((user) => user.role === ROLE_KEYS.merchant);
+  const approved = db.suppliers.filter((supplier) => supplier.status === 'APPROVED');
+
+  return {
+    suppliers: {
+      value: approved.length,
+      trend: trend(created(approved, last30, now), created(approved, previous30, last30)),
+    },
+    merchants: { value: merchants.length, trend: trend(created(merchants, last30, now), created(merchants, previous30, last30)) },
+    products: { value: db.products.length, trend: trend(created(db.products, last30, now), created(db.products, previous30, last30)) },
+    orders: { value: db.orders.length, trend: trend(created(db.orders, last30, now), created(db.orders, previous30, last30)) },
+    pendingRequests: { value: db.suppliers.filter((supplier) => supplier.status === 'PENDING').length },
+  };
+}
+
+/** Orders per month: [{ month, label, orders, revenue }]; revenue = delivered only. */
+export function ordersPerMonth(orders, months) {
+  return months.map(({ key, label }) => {
+    const inMonth = orders.filter((order) => monthOf(order.createdAt) === key);
+    return { month: key, label, orders: inMonth.length, revenue: computeRevenue(inMonth) };
+  });
+}
+
+/** New merchants and suppliers per month: [{ month, label, merchants, suppliers }]. */
+export function registrationsPerMonth(db, months) {
+  const merchants = db.users.filter((user) => user.role === ROLE_KEYS.merchant);
+  return months.map(({ key, label }) => ({
+    month: key,
+    label,
+    merchants: merchants.filter((user) => monthOf(user.createdAt) === key).length,
+    suppliers: db.suppliers.filter((supplier) => monthOf(supplier.createdAt) === key).length,
+  }));
+}
+
+/** Every order status with its count, in lifecycle order. */
+export const ordersByStatus = (orders) =>
+  ORDER_STATUS_ORDER.map((status) => ({
+    status,
+    label: ORDER_STATUSES[status].label,
+    count: orders.filter((order) => order.status === status).length,
+  }));
+
+/** Suppliers ranked by revenue (delivered orders), then order count. */
+export function topSuppliers(db, orders, limit = 5) {
+  const rows = db.suppliers
+    .map((supplier) => {
+      const own = orders.filter((order) => order.supplierId === supplier.id);
+      return { id: supplier.id, name: supplier.name, orders: own.length, revenue: computeRevenue(own) };
+    })
+    .filter((row) => row.orders > 0);
+  return rows.sort((a, b) => b.revenue - a.revenue || b.orders - a.orders).slice(0, limit);
+}
+
+/** Categories ranked by revenue (delivered order lines). */
+export function topCategories(db, orders, limit = 5) {
+  const productCategory = new Map(db.products.map((product) => [product.id, product.category]));
+  const totals = new Map();
+  orders
+    .filter((order) => REVENUE_STATUSES.includes(order.status))
+    .forEach((order) =>
+      order.lines.forEach((line) => {
+        const id = productCategory.get(line.productId);
+        const current = totals.get(id) ?? { revenue: 0, units: 0 };
+        totals.set(id, { revenue: current.revenue + line.lineTotal, units: current.units + line.quantity });
+      })
+    );
+  return db.categories
+    .filter((category) => totals.has(category.id))
+    .map((category) => ({ id: category.id, name: category.name, revenue: round2(totals.get(category.id).revenue), units: totals.get(category.id).units }))
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, limit);
+}
+
+/** Orders per merchant city, most first. */
+export function ordersByCity(orders, limit = 8) {
+  const counts = orders.reduce((map, order) => map.set(order.city, (map.get(order.city) ?? 0) + 1), new Map());
+  return [...counts.entries()]
+    .map(([city, count]) => ({ city, orders: count }))
+    .sort((a, b) => b.orders - a.orders || a.city.localeCompare(b.city, 'fr'))
+    .slice(0, limit);
+}
+
+/**
+ * Recent platform events, newest first, built from the data itself:
+ * orders placed and closed, registrations, supplier decisions, account
+ * suspensions. [{ id, type, at, title, detail, to }]
+ */
+export function recentActivity(db, limit = 10) {
+  const events = [];
+  const merchantName = (id) => db.users.find((user) => user.id === id)?.businessName ?? 'Un commerçant';
+  const supplierName = (id) => db.suppliers.find((supplier) => supplier.id === id)?.name ?? 'Un fournisseur';
+
+  db.orders.forEach((order) => {
+    events.push({
+      id: `${order.id}-created`,
+      type: 'order',
+      at: order.createdAt,
+      title: `Nouvelle commande ${order.id}`,
+      detail: `${merchantName(order.merchantId)} chez ${supplierName(order.supplierId)}`,
+      to: `/admin/commandes?commande=${order.id}`,
+    });
+    const last = order.history[order.history.length - 1];
+    if (['DELIVERED', 'REFUSED', 'CANCELLED'].includes(last.status)) {
+      events.push({
+        id: `${order.id}-${last.status}`,
+        type: last.status === 'DELIVERED' ? 'order-delivered' : 'order-closed',
+        at: last.at,
+        title: `Commande ${order.id} ${ORDER_STATUSES[last.status].label.toLowerCase()}`,
+        detail: supplierName(order.supplierId),
+        to: `/admin/commandes?commande=${order.id}`,
+      });
+    }
+  });
+
+  const SUPPLIER_EVENTS = {
+    PENDING: ['supplier-request', 'Demande fournisseur'],
+    APPROVED: ['supplier-approved', 'Fournisseur approuvé'],
+    REJECTED: ['supplier-rejected', 'Demande fournisseur rejetée'],
+    SUSPENDED: ['supplier-suspended', 'Fournisseur suspendu'],
+  };
+  db.suppliers.forEach((supplier) =>
+    supplier.history.forEach((step, index) => {
+      const reactivated = step.status === 'APPROVED' && supplier.history[index - 1]?.status === 'SUSPENDED';
+      const [type, title] = reactivated ? ['supplier-reactivated', 'Fournisseur réactivé'] : SUPPLIER_EVENTS[step.status];
+      events.push({
+        id: `${supplier.id}-${index}`,
+        type,
+        at: step.at,
+        title,
+        detail: `${supplier.name} (${supplier.city})`,
+        to: `/admin/fournisseurs?fournisseur=${supplier.id}`,
+      });
+    })
+  );
+
+  db.users
+    .filter((user) => user.role === ROLE_KEYS.merchant)
+    .forEach((user) => {
+      events.push({
+        id: `${user.id}-created`,
+        type: 'merchant',
+        at: user.createdAt,
+        title: 'Nouveau commerçant',
+        detail: `${user.businessName} (${user.city})`,
+        to: `/admin/utilisateurs?compte=${user.id}`,
+      });
+      user.history.forEach((step, index) =>
+        events.push({
+          id: `${user.id}-${index}`,
+          type: step.status === 'SUSPENDED' ? 'account-suspended' : 'account-reactivated',
+          at: step.at,
+          title: step.status === 'SUSPENDED' ? 'Compte suspendu' : 'Compte réactivé',
+          detail: user.businessName,
+          to: `/admin/utilisateurs?compte=${user.id}`,
+        })
+      );
+    });
+
+  return events.sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
+}
+
+/** Everything the dashboard home shows. */
+export function dashboardData(db, now = new Date()) {
+  const months = lastMonths(now, 6);
+  return {
+    kpis: computeKpis(db, now),
+    summary: summarizeOrders(db.orders),
+    ordersPerMonth: ordersPerMonth(db.orders, months),
+    registrationsPerMonth: registrationsPerMonth(db, months),
+    ordersByStatus: ordersByStatus(db.orders),
+    activity: recentActivity(db, 10),
+  };
+}
+
+/** The Statistiques page for a date range (orders placed between `from` and `to`). */
+export function statisticsData(db, { from, to }) {
+  const orders = db.orders.filter((order) => inRange(order.createdAt, from, to));
+  const months = monthsBetween(from, to);
+  return {
+    range: { from: from.toISOString(), to: to.toISOString() },
+    summary: summarizeOrders(orders),
+    counts: {
+      suppliers: db.suppliers.filter((supplier) => supplier.status === 'APPROVED').length,
+      merchants: db.users.filter((user) => user.role === ROLE_KEYS.merchant).length,
+      products: db.products.length,
+      orders: orders.length,
+    },
+    perMonth: ordersPerMonth(orders, months),
+    topSuppliers: topSuppliers(db, orders),
+    topCategories: topCategories(db, orders),
+    ordersByCity: ordersByCity(orders),
+    ordersByStatus: ordersByStatus(orders),
+  };
+}

@@ -3,10 +3,11 @@ import { CatalogueView } from 'components/catalogue/CatalogueView';
 import { NotFound } from 'components/layout/NotFound';
 import { Button } from 'components/ui';
 import { ROUTES } from 'data/navigation';
-import { catalogueProducts, getCategoryWithCount } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 
 export default function CategoryPage() {
   const { slug } = useParams();
+  const { catalogueProducts, getCategoryWithCount } = useCatalogue();
   const category = getCategoryWithCount(slug);
 
   if (!category) {

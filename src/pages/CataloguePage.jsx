@@ -1,8 +1,9 @@
 import { CatalogueView } from 'components/catalogue/CatalogueView';
 import { ROUTES } from 'data/navigation';
-import { catalogueProducts } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 
 export default function CataloguePage() {
+  const { catalogueProducts } = useCatalogue();
   return (
     <>
       <title>Catalogue de gros · SoukPro</title>

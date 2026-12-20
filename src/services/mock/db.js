@@ -1,0 +1,63 @@
+// In-browser demo database: one object holding every collection, saved in
+// localStorage under a versioned key and seeded on first load. Only the
+// mock services read and write it; components go through services/.
+import { readStorage, removeStorage, writeStorage } from 'utils/storage';
+import { createSeed } from './seed';
+
+// Bump the version when the shape of the seed changes: older saved data is
+// then replaced by a fresh seed.
+export const DB_KEY = 'soukpro.mockDb';
+export const DB_VERSION = 1;
+
+const listeners = new Set();
+let state = null;
+
+function load() {
+  const saved = readStorage(DB_KEY);
+  if (saved?.version === DB_VERSION && saved.data) return saved.data;
+  const seeded = createSeed();
+  writeStorage(DB_KEY, { version: DB_VERSION, data: seeded });
+  return seeded;
+}
+
+const notify = () => listeners.forEach((listener) => listener());
+
+/** The current database (treat as read-only; change it with updateDb). */
+export function getDb() {
+  if (!state) state = load();
+  return state;
+}
+
+/**
+ * Applies `change(db) => nextDb` (return new arrays for the collections you
+ * change), saves and notifies subscribers. Returns the new database.
+ */
+export function updateDb(change) {
+  state = { ...change(getDb()) };
+  writeStorage(DB_KEY, { version: DB_VERSION, data: state });
+  notify();
+  return state;
+}
+
+/** Back to a fresh seed (the "Réinitialiser les données de démonstration" action). */
+export function resetDb(now) {
+  removeStorage(DB_KEY);
+  state = createSeed(now);
+  writeStorage(DB_KEY, { version: DB_VERSION, data: state });
+  notify();
+  return state;
+}
+
+export function subscribeDb(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+// Another tab changed the demo data: reload it here too.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== DB_KEY) return;
+    state = null;
+    notify();
+  });
+}

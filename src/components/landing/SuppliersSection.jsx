@@ -3,10 +3,11 @@ import { Stagger, StaggerItem } from 'components/motion';
 import { SupplierCard } from 'components/supplier/SupplierCard';
 import { Button, ArrowRightIcon } from 'components/ui';
 import { ROUTES } from 'data/navigation';
-import { recommendedSuppliers } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 import { SectionHeader } from './SectionHeader';
 
 export function SuppliersSection() {
+  const { recommendedSuppliers } = useCatalogue();
   return (
     <section id="fournisseurs" aria-labelledby="suppliers-title" className="scroll-mt-20 py-section">
       <div className="container-page">

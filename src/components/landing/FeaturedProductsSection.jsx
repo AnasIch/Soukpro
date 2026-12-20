@@ -2,11 +2,12 @@ import { Link } from 'react-router-dom';
 import { ProductGrid } from 'components/product/ProductGrid';
 import { Button, ArrowRightIcon } from 'components/ui';
 import { ROUTES } from 'data/navigation';
-import { featuredProducts } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 import { SectionHeader } from './SectionHeader';
 
 /** Eight featured offers; the full catalogue lives on /catalogue. */
 export function FeaturedProductsSection() {
+  const { featuredProducts } = useCatalogue();
   return (
     <section id="produits" aria-labelledby="products-title" className="scroll-mt-20 border-y border-line bg-surface-raised py-section">
       <div className="container-page">

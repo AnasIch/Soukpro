@@ -8,7 +8,7 @@ import { SupplierLogo } from 'components/supplier/SupplierLogo';
 import { VerifiedBadge } from 'components/supplier/VerifiedBadge';
 import { Breadcrumbs, Button, ClockIcon, CreditCardIcon, MapPinIcon, ShieldCheckIcon, TruckIcon } from 'components/ui';
 import { ROUTES } from 'data/navigation';
-import { getCatalogueProduct, getRelatedProducts, getSupplierWithCount } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 import { formatNumber, formatQuantity } from 'utils/format';
 import { unsplash } from 'utils/images';
 
@@ -20,6 +20,7 @@ const guarantees = [
 
 export default function ProductPage() {
   const { id } = useParams();
+  const { getCatalogueProduct, getRelatedProducts, getSupplierWithCount } = useCatalogue();
   const product = getCatalogueProduct(id);
 
   if (!product) {

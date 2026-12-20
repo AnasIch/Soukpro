@@ -1,4 +1,4 @@
-import { catalogueProducts } from 'data/selectors';
+import { getCatalogue } from 'services/catalogueService';
 import {
   EMPTY_FILTERS,
   countActiveFilters,
@@ -9,6 +9,8 @@ import {
   sortProducts,
   toSearchParams,
 } from './catalogue';
+
+const { catalogueProducts } = getCatalogue();
 
 const filter = (patch) => filterProducts(catalogueProducts, { ...EMPTY_FILTERS, ...patch });
 const ids = (products) => products.map((product) => product.id);

@@ -3,11 +3,12 @@ import { CategoryCard } from 'components/category/CategoryCard';
 import { Stagger, StaggerItem } from 'components/motion';
 import { Button, ArrowRightIcon } from 'components/ui';
 import { ROUTES } from 'data/navigation';
-import { popularCategories } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 import { SectionHeader } from './SectionHeader';
 
 /** Preview of six popular categories; the full list lives on /categories. */
 export function CategoriesSection() {
+  const { popularCategories } = useCatalogue();
   return (
     <section id="categories" aria-labelledby="categories-title" className="scroll-mt-20 pb-section">
       <div className="container-page">

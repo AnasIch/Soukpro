@@ -1,0 +1,172 @@
+import { getCatalogue } from './catalogueService';
+import { createCategory, deleteCategory, listCategories, updateCategory } from './categoryService';
+import { getDb, resetDb } from './mock/db';
+import { listNotifications, markAllNotificationsRead } from './notificationService';
+import { getDashboardStats, getStatistics } from './statsService';
+import { approveSupplier, listSuppliers, rejectSupplier, simulateSupplierRequest, suspendSupplier, reactivateSupplier } from './supplierService';
+import { reactivateUser, suspendUser } from './userService';
+import { login, register } from './authService';
+import { clearSession, saveSession } from './session';
+
+const NOW = new Date('2026-12-20T10:00:00');
+const signInAs = (id) => {
+  const user = getDb().users.find((candidate) => candidate.id === id);
+  saveSession({ user: { id: user.id, role: user.role, name: user.name } }, true);
+};
+
+beforeEach(() => {
+  resetDb(NOW);
+  signInAs('u-admin');
+});
+afterEach(clearSession);
+
+describe('demo seed', () => {
+  test('has the expected accounts, suppliers and orders', () => {
+    const db = getDb();
+    const count = (status) => db.suppliers.filter((supplier) => supplier.status === status).length;
+    expect(db.users.filter((user) => user.role === 'admin')).toHaveLength(2);
+    expect(db.users.filter((user) => user.role === 'commercant')).toHaveLength(20);
+    expect([count('PENDING'), count('REJECTED'), count('SUSPENDED')]).toEqual([2, 1, 1]);
+    expect(db.orders).toHaveLength(80);
+    db.orders.forEach((order) => {
+      const lineSum = order.lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0);
+      expect(order.total).toBeCloseTo(lineSum, 2);
+      // One supplier per order: every line comes from the order's supplier.
+      order.lines.forEach((line) => expect(db.products.find((p) => p.id === line.productId).supplierId).toBe(order.supplierId));
+      expect(Date.parse(order.createdAt)).toBeLessThanOrEqual(NOW.getTime());
+    });
+    expect(new Set(db.orders.map((order) => order.status)).size).toBeGreaterThanOrEqual(5);
+  });
+
+  test('the same date gives the same data', () => {
+    const first = JSON.stringify(getDb().orders);
+    resetDb(NOW);
+    expect(JSON.stringify(getDb().orders)).toBe(first);
+  });
+});
+
+describe('public catalogue', () => {
+  test('hides the products of suppliers that are not approved', () => {
+    const { catalogueProducts, suppliersWithCounts } = getCatalogue();
+    const hidden = getDb().suppliers.filter((supplier) => supplier.status !== 'APPROVED').map((supplier) => supplier.id);
+    expect(hidden).toContain('karton-pro');
+    expect(catalogueProducts.some((product) => hidden.includes(product.supplierId))).toBe(false);
+    expect(suppliersWithCounts.some((supplier) => hidden.includes(supplier.id))).toBe(false);
+  });
+
+  test('suspending then reactivating a supplier removes then restores its products', async () => {
+    const owns = () => getCatalogue().catalogueProducts.filter((product) => product.supplierId === 'huilerie-zitoun').length;
+    const before = owns();
+    expect(before).toBeGreaterThan(0);
+    await suspendSupplier('huilerie-zitoun');
+    expect(owns()).toBe(0);
+    await reactivateSupplier('huilerie-zitoun');
+    expect(owns()).toBe(before);
+  });
+});
+
+describe('supplier requests', () => {
+  test('approving a request notifies the supplier', async () => {
+    const approved = await approveSupplier('confiserie-dar-hilal');
+    expect(approved.status).toBe('APPROVED');
+    const inbox = getDb().notifications.filter((n) => n.recipient === 'u-s-confiserie-dar-hilal');
+    expect(inbox[0].title).toBe('Compte fournisseur approuvé');
+  });
+
+  test('a rejection needs a reason and keeps it', async () => {
+    await expect(rejectSupplier('nour-hygiene-pro', '')).rejects.toMatchObject({ code: 'validation' });
+    const rejected = await rejectSupplier('nour-hygiene-pro', 'Documents incomplets');
+    expect(rejected).toMatchObject({ status: 'REJECTED', rejectionReason: 'Documents incomplets' });
+    await expect(approveSupplier('nour-hygiene-pro')).rejects.toMatchObject({ code: 'invalid_transition' });
+  });
+
+  test('a new registration is pending and notifies the admins', async () => {
+    const { unreadCount } = await listNotifications();
+    await register({
+      role: 'fournisseur',
+      values: {
+        companyName: 'Atelier Démo',
+        contactName: 'Test Démo',
+        email: 'atelier@demo.soukpro.ma',
+        phone: '0522000000',
+        address: 'Lot 1',
+        city: 'Rabat',
+        businessCategory: 'boissons',
+        description: 'Démo',
+        password: 'Demo2026!',
+      },
+    });
+    const suppliers = await listSuppliers();
+    expect(suppliers.find((supplier) => supplier.name === 'Atelier Démo').status).toBe('PENDING');
+    expect((await listNotifications()).unreadCount).toBe(unreadCount + 1);
+
+    await simulateSupplierRequest();
+    expect((await listNotifications()).unreadCount).toBe(unreadCount + 2);
+    await markAllNotificationsRead();
+    expect((await listNotifications()).unreadCount).toBe(0);
+  });
+});
+
+describe('categories', () => {
+  test('names must be unique', async () => {
+    await expect(createCategory({ name: 'boissons', groupe: 'boissons' })).rejects.toMatchObject({ code: 'duplicate_name' });
+    const created = await createCategory({ name: 'Surgelés', description: 'Produits surgelés', groupe: 'alimentation' });
+    expect(created).toMatchObject({ id: 'surgeles', productCount: 0, groupeLabel: 'Alimentation' });
+    await expect(updateCategory('surgeles', { name: 'Boissons', groupe: 'boissons' })).rejects.toMatchObject({ code: 'duplicate_name' });
+  });
+
+  test('a category with products cannot be deleted; an empty one can', async () => {
+    await expect(deleteCategory('boissons')).rejects.toMatchObject({ code: 'category_has_products' });
+    await createCategory({ name: 'Surgelés', groupe: 'alimentation' });
+    await deleteCategory('surgeles');
+    expect((await listCategories()).some((category) => category.id === 'surgeles')).toBe(false);
+  });
+});
+
+describe('statistics', () => {
+  test('revenue counts delivered orders only', async () => {
+    const delivered = getDb()
+      .orders.filter((order) => order.status === 'DELIVERED')
+      .reduce((sum, order) => sum + order.total, 0);
+    const { summary, ordersPerMonth } = await getDashboardStats();
+    expect(summary.revenue).toBeCloseTo(delivered, 2);
+    expect(ordersPerMonth.reduce((sum, month) => sum + month.revenue, 0)).toBeCloseTo(delivered, 2);
+    expect(summary.pending + summary.inProgress + summary.delivered + summary.closed).toBe(80);
+  });
+
+  test('a date range keeps only the orders placed in it', async () => {
+    const from = new Date('2026-12-01T00:00:00');
+    const stats = await getStatistics({ from, to: NOW });
+    const expected = getDb().orders.filter((order) => Date.parse(order.createdAt) >= from.getTime()).length;
+    expect(stats.counts.orders).toBe(expected);
+    expect(stats.perMonth).toHaveLength(1);
+  });
+});
+
+describe('accounts', () => {
+  test('an admin cannot suspend themself or another admin', async () => {
+    await expect(suspendUser('u-admin')).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(suspendUser('u-admin-2')).rejects.toMatchObject({ code: 'forbidden' });
+  });
+
+  test('a suspended merchant cannot sign in until reactivated', async () => {
+    await suspendUser('u-m-02');
+    await expect(login({ identifier: 'commercant02@demo.soukpro.ma', password: 'Demo2026!' })).rejects.toMatchObject({
+      code: 'account_suspended',
+    });
+    await reactivateUser('u-m-02');
+    await expect(login({ identifier: 'commercant02@demo.soukpro.ma', password: 'Demo2026!' })).resolves.toHaveProperty('user');
+  });
+
+  test('admin services refuse other roles', async () => {
+    signInAs('u-m-01');
+    await expect(listSuppliers()).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(suspendUser('u-m-02')).rejects.toMatchObject({ code: 'forbidden' });
+  });
+
+  test('the demo admin signs in', async () => {
+    const { user } = await login({ identifier: 'admin@soukpro.ma', password: 'Admin2026!' });
+    expect(user).toMatchObject({ role: 'admin', status: 'ACTIVE' });
+    expect(user).not.toHaveProperty('password');
+  });
+});

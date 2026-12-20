@@ -4,9 +4,11 @@ import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from 'context/AuthContext';
 import { CartProvider } from 'context/CartContext';
 import { ToastProvider } from 'context/ToastContext';
-import { catalogueProducts } from 'data/selectors';
+import { getCatalogue } from 'services/catalogueService';
 import { AppRoutes } from 'routes/AppRoutes';
 import { EMPTY_FILTERS, filterProducts, sortProducts } from 'utils/catalogue';
+
+const { catalogueProducts } = getCatalogue();
 
 // Rendering and re-filtering the full catalogue is slow under parallel test load.
 jest.setTimeout(15000);

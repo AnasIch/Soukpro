@@ -1,10 +1,14 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { categoryFamilies } from 'data/selectors';
-import { fetchCategoryFamilies } from 'services/catalogueService';
+import { fetchCategoryFamilies, getCatalogue } from 'services/catalogueService';
 import CategoriesPage from './CategoriesPage';
 
-jest.mock('services/catalogueService', () => ({ fetchCategoryFamilies: jest.fn() }));
+const { categoryFamilies } = getCatalogue();
+
+jest.mock('services/catalogueService', () => ({
+  ...jest.requireActual('services/catalogueService'),
+  fetchCategoryFamilies: jest.fn(),
+}));
 
 const renderPage = () =>
   render(

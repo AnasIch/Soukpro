@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { MOQ_OPTIONS, PAGE_SIZE, RATING_OPTIONS, STOCK_OPTIONS } from 'data/catalogue';
-import { brands, categoriesWithCounts, cities, citiesByRegion, regions, suppliersWithCounts } from 'data/selectors';
+import { useCatalogue } from './useCatalogue';
 import { countFacet, filterProducts, paginate, sortProducts } from 'utils/catalogue';
 
 const withCounts = (options, counts) => options.map((option) => ({ ...option, count: counts[option.value] ?? 0 }));
@@ -10,6 +10,7 @@ const withCounts = (options, counts) => options.map((option) => ({ ...option, co
  * option lists with how many products each option would give (facets).
  */
 export function useCatalogueResults(products, filters) {
+  const { brands, categoriesWithCounts, cities, citiesByRegion, regions, suppliersWithCounts } = useCatalogue();
   return useMemo(() => {
     const matching = filterProducts(products, filters);
     const sorted = sortProducts(matching, filters.sort);
@@ -56,5 +57,5 @@ export function useCatalogueResults(products, filters) {
     };
 
     return { total: matching.length, page, facets };
-  }, [products, filters]);
+  }, [products, filters, brands, categoriesWithCounts, cities, citiesByRegion, regions, suppliersWithCounts]);
 }

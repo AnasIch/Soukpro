@@ -5,7 +5,7 @@ import { CategoryCard } from 'components/category/CategoryCard';
 import { toneOf } from 'components/category/categoryTones';
 import { ArrowRightIcon } from 'components/ui';
 import { ROUTES } from 'data/navigation';
-import { categoryFamilies } from 'data/selectors';
+import { useCatalogue } from 'hooks/useCatalogue';
 import { cn } from 'utils/cn';
 import { duration, ease } from 'utils/motion';
 
@@ -15,6 +15,7 @@ import { duration, ease } from 'utils/motion';
  * next to the "Catégories" link; rendered inside <AnimatePresence>.
  */
 export const CategoriesMenu = forwardRef(function CategoriesMenu({ id, onNavigate }, ref) {
+  const { categoryFamilies } = useCatalogue();
   return (
     <motion.div
       ref={ref}

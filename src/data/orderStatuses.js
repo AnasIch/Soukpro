@@ -16,3 +16,17 @@ export const ORDER_STATUSES = {
 };
 
 export const ORDER_STATUS_ORDER = ['PENDING', 'ACCEPTED', 'PREPARING', 'SHIPPED', 'DELIVERED', 'REFUSED', 'CANCELLED'];
+
+// Business groups (Statistiques page definitions note):
+// - revenue (chiffre d'affaires) counts DELIVERED orders only
+// - "en cours" = accepted, in preparation or shipped
+// - "en attente" is counted on its own; refused and cancelled orders are
+//   closed and never count as revenue
+export const ORDER_STATUS_GROUPS = {
+  pending: ['PENDING'],
+  inProgress: ['ACCEPTED', 'PREPARING', 'SHIPPED'],
+  delivered: ['DELIVERED'],
+  closed: ['REFUSED', 'CANCELLED'],
+};
+
+export const REVENUE_STATUSES = ORDER_STATUS_GROUPS.delivered;

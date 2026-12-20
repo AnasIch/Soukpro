@@ -5,8 +5,10 @@ import { MainLayout } from 'layouts/MainLayout';
 import { AuthProvider } from 'context/AuthContext';
 import { CartProvider } from 'context/CartContext';
 import { ToastProvider } from 'context/ToastContext';
-import { featuredProducts, popularCategories } from 'data/selectors';
+import { getCatalogue } from 'services/catalogueService';
 import LandingPage from './LandingPage';
+
+const { featuredProducts, popularCategories } = getCatalogue();
 
 function CurrentPath() {
   const location = useLocation();
