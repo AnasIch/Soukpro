@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BadgeCheck, CircleX, Eye, EyeOff, ExternalLink, Star } from 'lucide-react';
+import { BadgeCheck, CircleX, Eye, EyeOff, ExternalLink, Star, Trash2 } from 'lucide-react';
 import { StockStatus } from 'components/product/StockStatus';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from 'components/shadcn/sheet';
 import { Button, StatusBadge } from 'components/ui';
@@ -22,7 +22,7 @@ const linkClass = 'focus-ring rounded-inner font-medium text-primary-700 hover:u
 /**
  * Product details: offer, price tiers, visibility and why, moderation
  * history. The admin does not edit a product; it approves or rejects a
- * submitted one (`onAction('approve' | 'reject')`).
+ * submitted one, or deletes it (`onAction('approve' | 'reject' | 'delete')`).
  */
 export function ProductDetailsSheet({ product, open, onOpenChange, onAction }) {
   const image = product && unsplash(product.photo, { width: 480, height: 300 });
@@ -158,35 +158,45 @@ export function ProductDetailsSheet({ product, open, onOpenChange, onAction }) {
               )}
 
               <p className="mt-6 rounded-control bg-muted px-4 py-3 text-small text-content-secondary">
-                Les fournisseurs gèrent leurs offres. L’administration valide ou refuse les nouveaux produits, sans les modifier.
+                Les fournisseurs gèrent leurs offres. L’administration valide, refuse ou supprime les produits, sans les modifier.
               </p>
             </div>
 
-            {product.status === 'PENDING' && (
-              <SheetFooter className="border-t border-border">
-                <Button variant="outline" leftIcon={<CircleX className="h-4 w-4" />} onClick={() => onAction('reject')}>
-                  Refuser
-                </Button>
-                <Button leftIcon={<BadgeCheck className="h-4 w-4" />} onClick={() => onAction('approve')}>
-                  Publier
-                </Button>
-              </SheetFooter>
-            )}
-            {product.visible && (
-              <SheetFooter className="border-t border-border">
-                <Button
-                  as="a"
-                  href={ROUTES.product(product.id)}
-                  target="_blank"
-                  rel="noreferrer"
-                  variant="outline"
-                  leftIcon={<ExternalLink className="h-4 w-4" />}
-                >
-                  Voir sur le site
-                  <span className="sr-only"> (nouvel onglet)</span>
-                </Button>
-              </SheetFooter>
-            )}
+            <SheetFooter className="flex-wrap gap-2 border-t border-border sm:justify-between">
+              <Button
+                variant="ghost"
+                className="!text-danger-700 hover:!bg-danger-50"
+                leftIcon={<Trash2 className="h-4 w-4" />}
+                onClick={() => onAction('delete')}
+              >
+                Supprimer
+              </Button>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                {product.visible && (
+                  <Button
+                    as="a"
+                    href={ROUTES.product(product.id)}
+                    target="_blank"
+                    rel="noreferrer"
+                    variant="outline"
+                    leftIcon={<ExternalLink className="h-4 w-4" />}
+                  >
+                    Voir sur le site
+                    <span className="sr-only"> (nouvel onglet)</span>
+                  </Button>
+                )}
+                {product.status === 'PENDING' && (
+                  <>
+                    <Button variant="outline" leftIcon={<CircleX className="h-4 w-4" />} onClick={() => onAction('reject')}>
+                      Refuser
+                    </Button>
+                    <Button leftIcon={<BadgeCheck className="h-4 w-4" />} onClick={() => onAction('approve')}>
+                      Publier
+                    </Button>
+                  </>
+                )}
+              </div>
+            </SheetFooter>
           </>
         )}
       </SheetContent>

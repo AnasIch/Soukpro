@@ -117,3 +117,35 @@ export function countPendingProducts() {
     },
   });
 }
+
+/**
+ * DELETE /admin/products/:id: removes the product from the site and the
+ * admin. Orders keep their lines (name and price are frozen on them). The
+ * supplier is told in its inbox.
+ */
+export function deleteProduct(id) {
+  return request({
+    method: 'DELETE',
+    path: `/admin/products/${id}`,
+    mock: () => {
+      updateDb((db) => {
+        requireAdmin(db, getSessionUser());
+        const product = findOrThrow(db.products, id, 'Produit');
+        const next = {
+          ...db,
+          products: db.products.filter((item) => item.id !== id),
+          notifications: db.notifications.filter((notification) => notification.recipient !== 'admin' || notification.productId !== id),
+        };
+        const account = db.users.find((user) => user.supplierId === product.supplierId);
+        return account
+          ? addNotification(next, {
+              recipient: account.id,
+              type: 'PRODUCT_DELETED',
+              title: 'Produit supprimé',
+              message: `« ${product.name} » a été retiré de SoukPro par l’administration.`,
+            })
+          : next;
+      });
+    },
+  });
+}

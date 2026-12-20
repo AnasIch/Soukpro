@@ -28,12 +28,12 @@ const renderPage = (path = '/admin/produits') =>
     </MemoryRouter>
   );
 
-test('no edit or delete action on a published product', async () => {
+test('the admin cannot edit a product', async () => {
   renderPage();
   const [actions] = await screen.findAllByRole('button', { name: /^Actions pour/ }, SLOW);
   fireEvent.keyDown(actions, { key: 'Enter' });
   const items = await screen.findAllByRole('menuitem');
-  expect(items.map((item) => item.textContent)).not.toEqual(expect.arrayContaining([expect.stringMatching(/Modifier|Supprimer/)]));
+  expect(items.map((item) => item.textContent)).not.toEqual(expect.arrayContaining([expect.stringMatching(/Modifier/)]));
 });
 
 test('a submitted product is hidden until the admin publishes it', async () => {
@@ -92,4 +92,18 @@ test('the Refuser button on the row asks for the reason', async () => {
   const confirm = await screen.findByRole('alertdialog');
   expect(within(confirm).getByRole('textbox', { name: /Motif du refus/ })).toBeRequired();
   expect(within(confirm).getByRole('button', { name: 'Refuser le produit' })).toBeDisabled();
+});
+
+test('deletes a product after confirmation', async () => {
+  const id = 'huile-olive-extra-vierge-5l';
+  renderPage('/admin/produits?fournisseur=huilerie-zitoun');
+  const name = getCatalogue().getCatalogueProduct(id).name;
+  fireEvent.click(await screen.findByRole('button', { name: `Supprimer ${name}` }, SLOW));
+  const confirm = await screen.findByRole('alertdialog');
+  expect(confirm).toHaveTextContent('irréversible');
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Supprimer le produit' }));
+
+  expect(await screen.findByText('Produit supprimé')).toBeInTheDocument();
+  expect(getCatalogue().getCatalogueProduct(id)).toBeUndefined();
+  await waitFor(() => expect(screen.queryByRole('button', { name: `Supprimer ${name}` })).not.toBeInTheDocument());
 });

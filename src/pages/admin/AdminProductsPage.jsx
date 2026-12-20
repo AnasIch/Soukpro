@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BadgeCheck, CircleX, ExternalLink, Eye, EyeOff, Package } from 'lucide-react';
+import { BadgeCheck, CircleX, ExternalLink, Eye, EyeOff, Package, Trash2 } from 'lucide-react';
 import { AdminPageHeader } from 'components/admin/AdminPageHeader';
 import { DataTable } from 'components/admin/DataTable';
+import { ConfirmDialog } from 'components/admin/ConfirmDialog';
 import { ProductDecisionDialog } from 'components/admin/ProductDecisionDialog';
 import { ProductDetailsSheet } from 'components/admin/ProductDetailsSheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'components/shadcn/tabs';
@@ -10,8 +11,9 @@ import { STOCK, StockStatus } from 'components/product/StockStatus';
 import { Button, StatusBadge } from 'components/ui';
 import { PRODUCT_STATUSES, PRODUCT_STATUS_ORDER } from 'data/productStatuses';
 import { ROUTES } from 'data/navigation';
+import { useToast } from 'context/ToastContext';
 import { useServiceQuery } from 'hooks/useServiceQuery';
-import { listProducts } from 'services/productService';
+import { deleteProduct, listProducts } from 'services/productService';
 import { formatNumber, formatPrice } from 'utils/format';
 import { unsplash } from 'utils/images';
 
@@ -108,35 +110,49 @@ const baseColumns = [
   },
 ];
 
-/** Visible decision buttons on each product waiting for validation. */
-const decisionColumn = (onDecide) => ({
+/** Visible buttons on each row: Publier / Refuser while pending, Supprimer always. */
+const actionsColumn = (onDecide, onDelete) => ({
   id: 'decision',
-  header: 'Décision',
+  header: 'Actions',
   enableSorting: false,
-  cell: ({ row }) =>
-    row.original.status === 'PENDING' ? (
-      // The buttons must not open the row's details.
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-      <div className="flex flex-wrap gap-2" onClick={(event) => event.stopPropagation()}>
-        <Button
-          size="sm"
-          leftIcon={<BadgeCheck className="h-4 w-4" />}
-          aria-label={`Publier ${row.original.name}`}
-          onClick={() => onDecide(row.original, 'approve')}
-        >
-          Publier
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          leftIcon={<CircleX className="h-4 w-4" />}
-          aria-label={`Refuser ${row.original.name}`}
-          onClick={() => onDecide(row.original, 'reject')}
-        >
-          Refuser
-        </Button>
-      </div>
-    ) : null,
+  cell: ({ row }) => (
+    // The buttons must not open the row's details.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+    <div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
+      {row.original.status === 'PENDING' && (
+        <>
+          <Button
+            size="sm"
+            leftIcon={<BadgeCheck className="h-4 w-4" />}
+            aria-label={`Publier ${row.original.name}`}
+            onClick={() => onDecide(row.original, 'approve')}
+          >
+            Publier
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            leftIcon={<CircleX className="h-4 w-4" />}
+            aria-label={`Refuser ${row.original.name}`}
+            onClick={() => onDecide(row.original, 'reject')}
+          >
+            Refuser
+          </Button>
+        </>
+      )}
+      <Button
+        size="sm"
+        variant="ghost"
+        iconOnly
+        aria-label={`Supprimer ${row.original.name}`}
+        title="Supprimer"
+        className="!text-danger-700 hover:!bg-danger-50"
+        onClick={() => onDelete(row.original)}
+      >
+        <Trash2 className="h-4 w-4" aria-hidden="true" />
+      </Button>
+    </div>
+  ),
 });
 
 const uniqueOptions = (items, getValue, getLabel) =>
@@ -151,6 +167,8 @@ export default function AdminProductsPage() {
   const { data, loading, error, reload } = useServiceQuery(listProducts);
   const [searchParams, setSearchParams] = useSearchParams();
   const [decision, setDecision] = useState(null); // { product, action }
+  const [toDelete, setToDelete] = useState(null);
+  const toast = useToast();
 
   const statusParam = searchParams.get(STATUS_PARAM);
   const status = PRODUCT_STATUSES[statusParam] ? statusParam : ALL;
@@ -177,11 +195,10 @@ export default function AdminProductsPage() {
       { replace: true },
     );
 
-  const columns = useMemo(() => {
-    const decide = (product, action) => setDecision({ product, action });
-    // Shown only where products can be waiting (not in Publiés / Refusés).
-    return status === 'PENDING' || status === ALL ? [...baseColumns, decisionColumn(decide)] : baseColumns;
-  }, [status]);
+  const columns = useMemo(
+    () => [...baseColumns, actionsColumn((product, action) => setDecision({ product, action }), setToDelete)],
+    []
+  );
 
   const filters = useMemo(() => {
     const products = data ?? [];
@@ -232,6 +249,17 @@ export default function AdminProductsPage() {
       },
       { replace: true },
     );
+
+  const confirmDelete = async () => {
+    try {
+      await deleteProduct(toDelete.id);
+      toast.success('Produit supprimé', { description: toDelete.name });
+      if (searchParams.get(DETAILS_PARAM) === toDelete.id) setDetails(null);
+    } catch (error) {
+      toast.danger('Suppression impossible', { description: error.message });
+      throw error;
+    }
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -317,7 +345,15 @@ export default function AdminProductsPage() {
         product={details}
         open={Boolean(details)}
         onOpenChange={(open) => !open && setDetails(null)}
-        onAction={(action) => setDecision({ product: details, action })}
+        onAction={(action) => (action === 'delete' ? setToDelete(details) : setDecision({ product: details, action }))}
+      />
+      <ConfirmDialog
+        open={Boolean(toDelete)}
+        onOpenChange={(open) => !open && setToDelete(null)}
+        title={toDelete ? `Supprimer « ${toDelete.name} » ?` : ''}
+        description="Le produit disparaîtra du site et de l’administration, et le fournisseur sera prévenu. Les commandes passées gardent leurs lignes. Cette action est irréversible."
+        confirmLabel="Supprimer le produit"
+        onConfirm={confirmDelete}
       />
       <ProductDecisionDialog decision={decision} onClose={() => setDecision(null)} />
     </div>
