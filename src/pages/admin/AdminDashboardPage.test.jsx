@@ -75,7 +75,7 @@ test('a rejection needs a reason', async () => {
 });
 
 test('pages not built yet show a placeholder inside the layout', async () => {
-  renderAdmin('/admin/commandes');
-  expect(await screen.findByRole('heading', { level: 1, name: 'Commandes' }, SLOW)).toBeInTheDocument();
+  renderAdmin('/admin/statistiques');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Statistiques' }, SLOW)).toBeInTheDocument();
   expect(screen.getByText('Cette page arrive bientôt')).toBeInTheDocument();
 });
