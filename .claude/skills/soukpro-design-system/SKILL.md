@@ -1,6 +1,6 @@
 ---
 name: soukpro-design-system
-description: SoukPro's B2B design system — color, typography, spacing, radius, shadow, glass and motion tokens, and the UI kit in src/components/ui (Button, Input, PasswordInput, Textarea, Checkbox, Select, Badge, StatusBadge, Breadcrumbs, Card, StatCard, DataTable, Modal/Sheet, Dropdown, SearchBar, Pagination, LoadingSpinner, Skeleton, EmptyState, Toast) plus Sidebar and DashboardTopbar. Use whenever creating or restyling any SoukPro UI.
+description: SoukPro's B2B design system — color, typography, spacing, radius, shadow, glass and motion tokens, and the UI kit in src/components/ui (Button, Input, PasswordInput, Textarea, Checkbox, Select, Badge, StatusBadge, Breadcrumbs, Card, StatCard, Modal/Sheet, Dropdown, SearchBar, Pagination, LoadingSpinner, Skeleton, EmptyState, Toast) and the admin blocks in src/components/admin (DataTable, charts, AdminLayout pieces). Use whenever creating or restyling any SoukPro UI.
 ---
 
 # SoukPro design system
@@ -70,7 +70,6 @@ Sizes respond through the tokens, so no `md:text-…` is needed. Section labels 
 - **StatusBadge**: `status` = an order status key from `data/orderStatuses.js` (PENDING, ACCEPTED, PREPARING, SHIPPED, DELIVERED, REFUSED, CANCELLED): French label, icon, color. `kind="supplier" | "user"` for account statuses (`data/accountStatuses.js`).
 - **Card** (+ `CardHeader`, `CardFooter`): `variant` default | glass | muted | outline; `padding` none | sm | md | lg; `interactive` adds the 6px hover lift (`.hover-lift`; use with `as="a"`, `as={Link}` or `as="button"`).
 - **StatCard**: `label`, `value` (+ `prefix`, `suffix`, `decimals`; counts up on reveal), `delta` (%), `deltaLabel`, `invertDelta`, `icon` (lucide element), `tone`, `hint`, `variant`, `loading`.
-- **DataTable**: `columns=[{key,header,cell,sortValue,sortable,align,hideBelow}]`, `rows`, `caption` (+`showCaption`), `defaultSort`, `loading`, `error` + `onRetry`, `emptyState`, `onRowClick`. Rows rise in with the subtle reveal; scrolls sideways inside its card, never the page.
 - **Modal**: `open`, `onClose`, `title`, `description`, `footer`, `size` sm | md | lg, `side` center | end | start. Traps focus, closes on Escape and overlay click, locks scroll, and is a bottom sheet on mobile. **Sheet** = Modal with `side="end"` (full-height side panel from `sm`).
 - **Dropdown**: `label`, `items=[{label,onSelect,icon,danger,disabled}|{separator:true}]`, `align`. Full keyboard support.
 - **SearchBar**: `value`/`onChange(value)` or uncontrolled, `onSearch(query)`, `showSubmit`.
@@ -83,7 +82,7 @@ Sizes respond through the tokens, so no `md:text-…` is needed. Section labels 
 
 Category pieces (src/components/category): **CategoryCard** (no photo: family-tinted lucide icon, name, `shortDescription` clamped to 2 lines, offer count; one stretched link; `variant` default | compact, `headingAs`, `showDescription`, `lift`) + **CategoryCardSkeleton**, **FamilyHeader**, **FamilyNav** (sticky family chips with scroll-spy). Families come from `CATEGORY_GROUPS` and each category's `groupe` in `data/categories.js`; use `categoryFamilies` from `data/selectors.js` (or `useCategoryFamilies()` for loading/error states).
 
-Layout pieces (src/components/layout): **Navbar** (frosted on scroll; the old navy utility bar is folded in: "Vendre sur SoukPro" from `xl`, reassurance lines in the mobile menu and footer), **Footer** (reassurance strip, brand + social links, three link columns, legal line), **Sidebar** (navy dashboard nav: `sections` from `data/dashboard.js`, `collapsed`, `onToggleCollapse`, `onNavigate`), **DashboardTopbar** (glass sticky bar: `title`, `description`, `onMenuClick`, `onSearch`, `notifications`, `user`, `onLogout`, `onSettings`, `actions`).
+Layout pieces (src/components/layout): **Navbar** (frosted on scroll; the old navy utility bar is folded in: "Vendre sur SoukPro" from `xl`, reassurance lines in the mobile menu and footer), **Footer** (reassurance strip, brand + social links, three link columns, legal line). The admin shell is `layouts/AdminLayout.jsx` (shadcn Sidebar from `components/shadcn/sidebar`, nav in `data/adminNavigation.js`, `AdminTopbar` with breadcrumb, NotificationsMenu and AdminUserMenu).
 - **Icons**: see `src/components/ui/icons.jsx` (search, close, chevrons, status, cart, bell, menu, map pin, verified badge, truck, package, etc.). Add new ones there, same 24×24 stroke style. `lucide-react` is also installed (used by the auth screens); prefer it for new icons rather than drawing more by hand.
 
 Default UI copy (aria labels, "Précédent", "Fermer"…) is French, matching `<html lang="fr">`.
@@ -98,6 +97,8 @@ Import from `'components/admin'`; built on shadcn/ui primitives in `src/componen
 - **ConfirmDialog**: `open`, `onOpenChange`, `title`, `description`, `confirmLabel` (name the action), `tone` danger | primary, `onConfirm` (async: spinner, closes on success, stays open on failure), `children` + `confirmDisabled` for a required reason.
 - **ChartCard**: `title`, `description`, `actions`, `loading`, `error`+`onRetry`, `empty`, `table={caption,columns,rows}` (a "Voir les données" toggle shows the values as a table), `height`.
 - **MoneyText**: `value`, `rounded` (MAD through utils/format).
+- **Charts** (`components/admin/charts.jsx`): `MonthlyBarChart` (`data=[{label, orders|revenue}]`, `dataKey`, `money`), `RegistrationsChart`, `OrdersByStatusChart` (`byStatus`, folded into the business groups: en attente, en cours, livrées, refusées ou annulées). Put each in a ChartCard.
+- **PendingRequestsCard**, **SupplierDecisionDialog** (approve, or reject with a required reason of 10+ characters), **ActivityFeed**, **NotificationsMenu**, **AdminUserMenu**, **AdminTopbar**.
 - **StatusBadge** `kind`: order (default) | supplier | user, maps in `data/orderStatuses.js` and `data/accountStatuses.js`.
 - **Charts**: `ChartContainer config={{ key: { label, color: 'rgb(var(--color-chart-1))' } }}`, series use `var(--color-key)`; spread `useChartAnimation()` on series (draw-in, off with reduced motion). Series colors `chart-1…5` in that fixed order (validated for colour-blind separation; chart-2 amber is under 3:1 on white, so always tooltip + legend or labels + the data table). One series: no legend. Bars: 4px rounded tops; lines 2px.
 

@@ -34,11 +34,16 @@ const MENU_EXIT_MS = 600; // matches the .site-header__menu transition
 
 /** Signed-in user menu (mock session from AuthContext). */
 function AccountMenu({ user, onLogout }) {
+  const navigate = useNavigate();
+  const items = [
+    ...(user.role === 'admin' ? [{ label: 'Administration', onSelect: () => navigate('/admin') }, { separator: true }] : []),
+    { label: 'Se déconnecter', onSelect: onLogout },
+  ];
   return (
     <Dropdown
       align="end"
       className="ms-2 hidden sm:block"
-      items={[{ label: 'Se déconnecter', onSelect: onLogout }]}
+      items={items}
       trigger={({ ref, open, ...props }) => (
         <button
           ref={ref}
@@ -362,9 +367,16 @@ export function Navbar() {
               </nav>
               <div className="site-header__menu-item mt-auto" style={nextStep()}>
                 {user ? (
-                  <Button variant="outline" size="lg" fullWidth onClick={logout}>
-                    Se déconnecter ({user.name})
-                  </Button>
+                  <div className="grid gap-3">
+                    {user.role === 'admin' && (
+                      <Button as={Link} to="/admin" size="lg" fullWidth>
+                        Administration
+                      </Button>
+                    )}
+                    <Button variant="outline" size="lg" fullWidth onClick={logout}>
+                      Se déconnecter ({user.name})
+                    </Button>
+                  </div>
                 ) : (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Button as={Link} to={ROUTES.login} variant="outline" size="lg" fullWidth>

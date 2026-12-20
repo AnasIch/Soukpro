@@ -22,15 +22,12 @@ import {
   SkeletonCard,
   StatusBadge,
 } from 'components/ui';
-import { Sidebar } from 'components/layout/Sidebar';
 import { useToast } from 'context/ToastContext';
-import { adminNavigation } from 'data/dashboard';
 import { ORDER_STATUS_ORDER } from 'data/orderStatuses';
 import { CategoryCard, CategoryCardSkeleton } from 'components/category/CategoryCard';
 import { FamilyHeader } from 'components/category/FamilyHeader';
 import { useCatalogue } from 'hooks/useCatalogue';
 import { AdminPreview } from './AdminPreview';
-import { DashboardPreview } from './DashboardPreview';
 import { MotionPreview } from './MotionPreview';
 
 const swatches = [
@@ -87,7 +84,6 @@ export function DesignSystemPreview() {
   const [modalOpen, setModalOpen] = useState(false);
   const [page, setPage] = useState(4);
   const [loading, setLoading] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const fakeSave = () => {
@@ -99,11 +95,8 @@ export function DesignSystemPreview() {
   };
 
   return (
-    <div className="min-h-screen lg:flex">
-      {/* Dashboard sidebar (components/layout/Sidebar), collapsible */}
-      <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:shrink-0">
-        <Sidebar sections={adminNavigation} collapsed={collapsed} onToggleCollapse={() => setCollapsed((c) => !c)} label="Exemple de barre latérale" />
-      </div>
+    <div className="min-h-screen">
+
 
       <main id="top" className="container-page min-w-0 py-section">
         <header className="pb-8">
@@ -378,10 +371,6 @@ export function DesignSystemPreview() {
               <CategoryCardSkeleton variant="compact" />
             </li>
           </ul>
-        </Section>
-
-        <Section title="Tableau de bord" description="StatCard (compteur), DataTable (lignes en cascade, tri, chargement, vide, erreur), DashboardTopbar (glass).">
-          <DashboardPreview />
         </Section>
 
         <Section

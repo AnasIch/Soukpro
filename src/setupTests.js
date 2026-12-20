@@ -65,3 +65,11 @@ if (!Element.prototype.hasPointerCapture) {
   Element.prototype.setPointerCapture = () => {};
   Element.prototype.releasePointerCapture = () => {};
 }
+
+// jsdom has no layout, so Recharts measures every chart at 0×0 and warns.
+// Only that message is silenced; every other warning still shows.
+const originalWarn = console.warn;
+console.warn = (message, ...rest) => {
+  if (typeof message === 'string' && message.startsWith('The width(0) and height(0) of chart')) return;
+  originalWarn(message, ...rest);
+};

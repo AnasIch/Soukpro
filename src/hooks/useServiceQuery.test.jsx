@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { act } from 'react';
 import { listSuppliers, suspendSupplier } from 'services/supplierService';
 import { resetDb } from 'services/mock/db';
@@ -24,5 +24,5 @@ test('loads, then refreshes when the data changes elsewhere', async () => {
   expect(await screen.findByText('APPROVED')).toBeInTheDocument();
 
   await act(() => suspendSupplier('huilerie-zitoun'));
-  await waitFor(() => expect(screen.getByText('SUSPENDED')).toBeInTheDocument());
+  expect(await screen.findByText('SUSPENDED')).toBeInTheDocument();
 });

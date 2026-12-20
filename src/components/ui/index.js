@@ -3,7 +3,6 @@ export { Badge } from './Badge';
 export { Breadcrumbs } from './Breadcrumbs';
 export { Button } from './Button';
 export { Card, CardFooter, CardHeader } from './Card';
-export { DataTable } from './DataTable';
 export { Checkbox } from './Checkbox';
 export { Dropdown } from './Dropdown';
 export { EmptyState } from './EmptyState';

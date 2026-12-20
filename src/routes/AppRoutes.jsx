@@ -13,11 +13,15 @@ import SupplierPage from 'pages/SupplierPage';
 import SuppliersPage from 'pages/SuppliersPage';
 import { RequireRole } from './RequireRole';
 
-// Development-only preview, loaded on demand so its charts (Recharts) and
-// demo data stay out of the public bundle.
+// Loaded on demand so their charts (Recharts) and tables stay out of the
+// public bundle.
 const DesignSystemPreview = lazy(() =>
   import('dev/DesignSystemPreview').then((module) => ({ default: module.DesignSystemPreview }))
 );
+
+const AdminLayout = lazy(() => import('layouts/AdminLayout').then((module) => ({ default: module.AdminLayout })));
+const AdminDashboardPage = lazy(() => import('pages/admin/AdminDashboardPage'));
+const AdminComingSoonPage = lazy(() => import('pages/admin/AdminComingSoonPage'));
 
 const routeFallback = (
   <div className="flex min-h-screen items-center justify-center">
@@ -36,15 +40,6 @@ export function AppRoutes() {
         <Route path="products/:id" element={<ProductPage />} />
         <Route path="fournisseurs" element={<SuppliersPage />} />
         <Route path="fournisseurs/:id" element={<SupplierPage />} />
-        {/* Administration: admins only (the admin layout comes in Phase 3). */}
-        <Route
-          path="admin/*"
-          element={
-            <RequireRole role="admin">
-              <ComingSoonPage />
-            </RequireRole>
-          }
-        />
         {/* Every page not built yet (cart, orders…) */}
         <Route path="*" element={<ComingSoonPage />} />
       </Route>
@@ -55,6 +50,20 @@ export function AppRoutes() {
         <Route path="connexion" element={null} />
         <Route path="inscription" element={null} />
         <Route path="mot-de-passe-oublie" element={null} />
+      </Route>
+      {/* Administration: admins only, loaded on demand (charts, tables). */}
+      <Route
+        path="/admin"
+        element={
+          <RequireRole role="admin">
+            <Suspense fallback={routeFallback}>
+              <AdminLayout />
+            </Suspense>
+          </RequireRole>
+        }
+      >
+        <Route index element={<AdminDashboardPage />} />
+        <Route path="*" element={<AdminComingSoonPage />} />
       </Route>
       {/* Development-only UI kit preview */}
       <Route

@@ -26,6 +26,31 @@ export function formatDate(value) {
   const date = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value);
   return dateFormatter.format(date);
 }
+const relativeFormatter = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' });
+const RELATIVE_STEPS = [
+  ['year', 365 * 24 * 3600],
+  ['month', 30 * 24 * 3600],
+  ['week', 7 * 24 * 3600],
+  ['day', 24 * 3600],
+  ['hour', 3600],
+  ['minute', 60],
+];
+
+/** "il y a 5 minutes", "hier", "il y a 3 semaines"; "à l’instant" under a minute. */
+export function formatRelativeTime(value, now = new Date()) {
+  const seconds = (new Date(value).getTime() - now.getTime()) / 1000;
+  const step = RELATIVE_STEPS.find(([, size]) => Math.abs(seconds) >= size);
+  if (!step) return 'à l’instant';
+  const [unit, size] = step;
+  return relativeFormatter.format(Math.round(seconds / size), unit);
+}
+
+/** "18 déc. 2026, 14:05" */
+export const formatDateTime = (value) =>
+  new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(
+    new Date(value)
+  );
+
 /** Short axis labels: 12 500 → "12,5 k", 1 200 000 → "1,2 M". */
 export const formatCompactNumber = (value) => compactFormatter.format(value);
 export const formatRating = (value) => ratingFormatter.format(value);

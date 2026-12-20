@@ -31,7 +31,7 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 | `assets/`     | Images, icons, fonts |
 | `components/` | `ui/` = design-system kit, `motion/` = animation building blocks, `layout/` = Navbar/Footer/Logo, `admin/` = admin dashboard blocks, `shadcn/` = adapted shadcn/ui primitives (lowercase files), plus feature folders (`landing/`, `product/`, `supplier/`), PascalCase |
 | `lib/`        | `utils.js`: `cn` with tailwind-merge (shadcn and admin code) |
-| `pages/`      | One component per route (`HomePage`, `ProductPage`) |
+| `pages/`      | One component per route (`HomePage`, `ProductPage`); admin pages in `pages/admin/` |
 | `layouts/`    | Page shells (header, footer, sidebar) wrapping pages |
 | `data/`       | Mock data and content (products, categories, suppliers, landing copy, navigation/routes) — never inline large datasets in JSX |
 | `routes/`     | Route definitions |
@@ -61,4 +61,5 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 
 - Home page (Step 4) postponed to the end.
 - Phase 0 audit and plan: done. Phase 1 theme + shared admin components (`components/admin`, shown in `/design-system`): done.
-- Phase 2 data, services, ADMIN auth: done. Next: Phase 3 (AdminLayout with shadcn Sidebar, /admin dashboard home), wait for approval between phases.
+- Phase 2 data, services, ADMIN auth: done.
+- Phase 3 AdminLayout (`layouts/AdminLayout.jsx`, lazy-loaded behind RequireRole) and /admin dashboard home (`pages/admin/AdminDashboardPage.jsx`): done; the old Sidebar, DashboardTopbar, kit DataTable and DashboardPreview were removed. Other /admin pages show `AdminComingSoonPage`. Next: Phase 4, one page at a time with approval between pages (1. /admin/utilisateurs).

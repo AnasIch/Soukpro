@@ -1,4 +1,4 @@
-import { formatCompactNumber, formatDate, formatNumber, formatPrice, formatPriceRounded, formatQuantity, formatRating, getPriceTiers, unitPriceFor } from './format';
+import { formatCompactNumber, formatDate, formatRelativeTime, formatNumber, formatPrice, formatPriceRounded, formatQuantity, formatRating, getPriceTiers, unitPriceFor } from './format';
 
 // Intl uses a narrow no-break space (U+202F) as the thousands separator.
 const normalize = (text) => text.replace(/[  ]/g, ' ');
@@ -42,4 +42,11 @@ test('formats rounded prices and compact axis numbers', () => {
 
 test('formats dates the French way', () => {
   expect(formatDate('2026-12-18')).toBe('18 déc. 2026');
+});
+
+test('formats relative times in French', () => {
+  const now = new Date('2026-12-20T12:00:00');
+  expect(formatRelativeTime('2026-12-20T11:59:40', now)).toBe('à l’instant');
+  expect(formatRelativeTime('2026-12-20T11:55:00', now)).toBe('il y a 5 minutes');
+  expect(formatRelativeTime('2026-12-19T12:00:00', now)).toBe('hier');
 });

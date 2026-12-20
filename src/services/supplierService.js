@@ -95,3 +95,14 @@ export function simulateSupplierRequest() {
     },
   });
 }
+
+/** GET /admin/suppliers/pending/count (sidebar badge). */
+export function countPendingSuppliers() {
+  return request({
+    path: '/admin/suppliers/pending/count',
+    mock: (db) => {
+      requireAdmin(db, getSessionUser());
+      return db.suppliers.filter((supplier) => supplier.status === 'PENDING').length;
+    },
+  });
+}

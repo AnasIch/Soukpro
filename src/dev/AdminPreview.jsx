@@ -1,7 +1,6 @@
 // Development-only showcase of the admin building blocks (components/admin),
 // rendered in /design-system. Figures come from data/dashboard.js (demo).
 import { useMemo, useState } from 'react';
-import { Bar, BarChart, CartesianGrid, Cell, Label, Line, LineChart, Pie, PieChart, XAxis, YAxis } from 'recharts';
 import { BadgeCheck, CircleX, Download, PauseCircle, PlayCircle } from 'lucide-react';
 import {
   AdminPageHeader,
@@ -11,37 +10,18 @@ import {
   DataTable,
   MoneyText,
 } from 'components/admin';
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-  useChartAnimation,
-} from 'components/shadcn/chart';
+import { MonthlyBarChart, OrdersByStatusChart, RegistrationsChart } from 'components/admin/charts';
 import { Badge, Button, StatusBadge } from 'components/ui';
 import { useToast } from 'context/ToastContext';
 import { SUPPLIER_STATUSES, SUPPLIER_STATUS_ORDER, USER_STATUS_ORDER } from 'data/accountStatuses';
-import { adminPreview } from 'data/dashboard';
+import { adminPreview } from 'data/adminPreview';
 import { ORDER_STATUS_ORDER } from 'data/orderStatuses';
 import { formatDate, formatNumber } from 'utils/format';
-
-const series = (n) => `rgb(var(--color-chart-${n}))`;
-
-const ordersConfig = { orders: { label: 'Commandes', color: series(1) } };
-const registrationsConfig = {
-  merchants: { label: 'Commerçants', color: series(1) },
-  suppliers: { label: 'Fournisseurs', color: series(2) },
-};
-const statusConfig = Object.fromEntries(
-  adminPreview.ordersByStatus.map((item, index) => [item.status, { label: item.label, color: series(index + 1) }])
-);
 
 const STATES = ['données', 'chargement', 'vide', 'erreur'];
 
 export function AdminPreview() {
   const toast = useToast();
-  const animation = useChartAnimation();
   const [state, setState] = useState('données');
   const [rows, setRows] = useState(adminPreview.suppliers);
   const [pending, setPending] = useState(null); // { row, action }
@@ -49,7 +29,6 @@ export function AdminPreview() {
   const loading = state === 'chargement';
   const error = state === 'erreur' ? 'Le serveur de démonstration ne répond pas.' : null;
   const data = state === 'vide' ? [] : rows;
-  const totalOrders = adminPreview.ordersByStatus.reduce((sum, item) => sum + item.count, 0);
 
   const columns = useMemo(
     () => [
@@ -147,21 +126,13 @@ export function AdminPreview() {
           table={{
             caption: 'Commandes par mois',
             columns: [
-              { key: 'month', header: 'Mois' },
+              { key: 'label', header: 'Mois' },
               { key: 'orders', header: 'Commandes', align: 'end', format: formatNumber },
             ],
             rows: adminPreview.ordersPerMonth,
           }}
         >
-          <ChartContainer config={ordersConfig} className="aspect-auto h-full w-full">
-            <BarChart data={adminPreview.ordersPerMonth} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-              <YAxis tickLine={false} axisLine={false} allowDecimals={false} width={36} />
-              <ChartTooltip cursor content={<ChartTooltipContent />} />
-              <Bar dataKey="orders" fill="var(--color-orders)" radius={[4, 4, 0, 0]} maxBarSize={36} {...animation} />
-            </BarChart>
-          </ChartContainer>
+          <MonthlyBarChart data={adminPreview.ordersPerMonth} />
         </ChartCard>
 
         <ChartCard
@@ -174,41 +145,21 @@ export function AdminPreview() {
           table={{
             caption: 'Nouvelles inscriptions par mois',
             columns: [
-              { key: 'month', header: 'Mois' },
+              { key: 'label', header: 'Mois' },
               { key: 'merchants', header: 'Commerçants', align: 'end' },
               { key: 'suppliers', header: 'Fournisseurs', align: 'end' },
             ],
             rows: adminPreview.registrationsPerMonth,
           }}
         >
-          <ChartContainer config={registrationsConfig} className="aspect-auto h-full w-full">
-            <LineChart data={adminPreview.registrationsPerMonth} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-              <YAxis tickLine={false} axisLine={false} allowDecimals={false} width={36} />
-              <ChartTooltip cursor content={<ChartTooltipContent indicator="line" />} />
-              <ChartLegend content={<ChartLegendContent />} />
-              {Object.keys(registrationsConfig).map((key) => (
-                <Line
-                  key={key}
-                  dataKey={key}
-                  type="monotone"
-                  stroke={`var(--color-${key})`}
-                  strokeWidth={2}
-                  dot={{ r: 4, strokeWidth: 2 }}
-                  activeDot={{ r: 5 }}
-                  {...animation}
-                />
-              ))}
-            </LineChart>
-          </ChartContainer>
+          <RegistrationsChart data={adminPreview.registrationsPerMonth} />
         </ChartCard>
 
         <ChartCard
           title="Commandes par statut"
           description="Répartition de toutes les commandes."
           className="lg:col-span-2"
-          height="h-auto"
+          height="min-h-72"
           loading={loading}
           error={error}
           onRetry={() => setState('données')}
@@ -222,53 +173,7 @@ export function AdminPreview() {
             rows: adminPreview.ordersByStatus,
           }}
         >
-          <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-center sm:gap-12">
-            <ChartContainer config={statusConfig} className="aspect-square h-56 w-56">
-              <PieChart>
-                <ChartTooltip content={<ChartTooltipContent hideLabel nameKey="status" />} />
-                <Pie
-                  data={adminPreview.ordersByStatus}
-                  dataKey="count"
-                  nameKey="status"
-                  innerRadius="62%"
-                  outerRadius="100%"
-                  stroke="rgb(var(--color-surface-raised))"
-                  strokeWidth={2}
-                  {...animation}
-                >
-                  {adminPreview.ordersByStatus.map((item) => (
-                    <Cell key={item.status} fill={`var(--color-${item.status})`} />
-                  ))}
-                  <Label
-                    content={({ viewBox }) =>
-                      viewBox?.cx ? (
-                        <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
-                          <tspan x={viewBox.cx} y={viewBox.cy - 6} className="fill-content text-h2 font-bold">
-                            {formatNumber(totalOrders)}
-                          </tspan>
-                          <tspan x={viewBox.cx} y={viewBox.cy + 16} className="fill-content-muted text-meta">
-                            commandes
-                          </tspan>
-                        </text>
-                      ) : null
-                    }
-                  />
-                </Pie>
-              </PieChart>
-            </ChartContainer>
-            <ul className="grid w-full max-w-xs gap-2">
-              {adminPreview.ordersByStatus.map((item) => (
-                <li key={item.status} className="flex items-center gap-2.5 text-small">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: statusConfig[item.status].color }} aria-hidden="true" />
-                  <span className="text-content-secondary">{item.label}</span>
-                  <span className="ms-auto font-semibold tabular-nums text-content">{formatNumber(item.count)}</span>
-                  <span className="w-12 text-end tabular-nums text-content-muted">
-                    {Math.round((item.count / totalOrders) * 100)} %
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <OrdersByStatusChart byStatus={adminPreview.ordersByStatus} />
         </ChartCard>
       </div>
 
