@@ -62,4 +62,5 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 - Home page (Step 4) postponed to the end.
 - Phase 0 audit and plan: done. Phase 1 theme + shared admin components (`components/admin`, shown in `/design-system`): done.
 - Phase 2 data, services, ADMIN auth: done.
-- Phase 3 AdminLayout (`layouts/AdminLayout.jsx`, lazy-loaded behind RequireRole) and /admin dashboard home (`pages/admin/AdminDashboardPage.jsx`): done; the old Sidebar, DashboardTopbar, kit DataTable and DashboardPreview were removed. Other /admin pages show `AdminComingSoonPage`. Next: Phase 4, one page at a time with approval between pages (1. /admin/utilisateurs).
+- Phase 3 AdminLayout (`layouts/AdminLayout.jsx`, lazy-loaded behind RequireRole) and /admin dashboard home (`pages/admin/AdminDashboardPage.jsx`): done; the old Sidebar, DashboardTopbar, kit DataTable and DashboardPreview were removed. Other /admin pages show `AdminComingSoonPage`.
+- Phase 4 (one page at a time, approval between pages): 1. /admin/utilisateurs done (role tabs, search, status filter, details sheet via `?compte=<id>`, suspend/reactivate). Next: 2. /admin/fournisseurs.

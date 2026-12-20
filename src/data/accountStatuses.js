@@ -1,4 +1,4 @@
-import { BadgeCheck, CircleCheck, CircleX, Clock, PauseCircle } from 'lucide-react';
+import { BadgeCheck, CircleCheck, CircleX, Clock, PauseCircle, ShieldCheck, Store, Truck } from 'lucide-react';
 
 // Account statuses shown by <StatusBadge kind="supplier" | "user" />. Keys
 // mirror the future API enum values.
@@ -20,3 +20,12 @@ export const USER_STATUSES = {
 };
 
 export const USER_STATUS_ORDER = ['ACTIVE', 'SUSPENDED'];
+
+/** Account roles, as shown in the admin (keys = user.role). */
+export const USER_ROLES = {
+  admin: { label: 'Administrateur', plural: 'Administrateurs', variant: 'primary', Icon: ShieldCheck },
+  commercant: { label: 'Commerçant', plural: 'Commerçants', variant: 'info', Icon: Store },
+  fournisseur: { label: 'Fournisseur', plural: 'Fournisseurs', variant: 'accent', Icon: Truck },
+};
+
+export const USER_ROLE_ORDER = ['commercant', 'fournisseur', 'admin'];

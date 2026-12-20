@@ -11,14 +11,7 @@ import {
 import { useAuth } from 'context/AuthContext';
 import { ADMIN_ROUTES } from 'data/adminNavigation';
 import { AUTH_ROUTES } from 'data/auth';
-
-const initials = (name = '') =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
+import { UserAvatar } from './UserAvatar';
 
 /** Topbar account menu: who is signed in, settings, public site, sign out. */
 export function AdminUserMenu() {
@@ -36,9 +29,7 @@ export function AdminUserMenu() {
         aria-label={`Compte de ${user.name}`}
         className="focus-ring flex items-center gap-2.5 rounded-control p-1 pe-2 transition-colors duration-fast hover:bg-muted"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-meta font-semibold text-content-inverse" aria-hidden="true">
-          {initials(user.name)}
-        </span>
+        <UserAvatar name={user.name} className="bg-primary text-content-inverse" />
         <span className="hidden text-start md:block">
           <span className="block text-small font-semibold leading-tight text-content">{user.name}</span>
           <span className="block text-meta leading-tight text-content-muted">Administrateur</span>
