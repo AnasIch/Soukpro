@@ -20,7 +20,7 @@ export function PasswordInput(props) {
           aria-pressed={visible}
           className="focus-ring flex h-9 w-9 items-center justify-center rounded-control text-content-muted transition-colors duration-fast hover:bg-surface-muted hover:text-content"
         >
-          <Icon className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
+          <Icon className="h-5 w-5" aria-hidden="true" />
         </button>
       }
     />

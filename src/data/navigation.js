@@ -27,7 +27,7 @@ export const mainNav = [
   { label: 'Fournisseurs', to: ROUTES.suppliers },
 ];
 
-// Short reassurance messages in the thin bar above the navbar (desktop).
+// Short reassurance messages: footer strip and mobile menu.
 export const utilityMessages = ['Livraison dans 45 villes', 'Paiement à la livraison ou à 30 jours'];
 
 export const footerColumns = [
@@ -65,4 +65,12 @@ export const legalLinks = [
   { label: 'Confidentialité', to: '/confidentialite' },
   { label: 'CGU', to: '/cgu' },
   { label: 'Cookies', to: '/cookies' },
+];
+
+// Social accounts. PLACEHOLDERS: SoukPro has no accounts yet, so the
+// links point nowhere ('#'); replace `href` when they exist.
+export const socialLinks = [
+  { label: 'LinkedIn', icon: 'linkedin', href: '#' },
+  { label: 'Instagram', icon: 'instagram', href: '#' },
+  { label: 'Facebook', icon: 'facebook', href: '#' },
 ];

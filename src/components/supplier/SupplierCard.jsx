@@ -26,7 +26,7 @@ export function SupplierCard({ supplier, headingLevel = 'h3' }) {
             </Link>
           </Heading>
           <p className="mt-0.5 flex items-center gap-1 text-small text-content-secondary">
-            <MapPinIcon className="h-3.5 w-3.5 shrink-0 text-content-muted" />
+            <MapPinIcon className="h-4 w-4 shrink-0 text-content-muted" />
             {supplier.city}
           </p>
         </div>

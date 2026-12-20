@@ -17,9 +17,16 @@ import {
   PlusIcon,
   SearchBar,
   Select,
+  Sheet,
   Skeleton,
+  SkeletonCard,
+  StatusBadge,
 } from 'components/ui';
+import { Sidebar } from 'components/layout/Sidebar';
 import { useToast } from 'context/ToastContext';
+import { adminNavigation } from 'data/dashboard';
+import { ORDER_STATUS_ORDER } from 'data/orderStatuses';
+import { DashboardPreview } from './DashboardPreview';
 import { MotionPreview } from './MotionPreview';
 
 const swatches = [
@@ -71,6 +78,8 @@ export function DesignSystemPreview() {
   const [modalOpen, setModalOpen] = useState(false);
   const [page, setPage] = useState(4);
   const [loading, setLoading] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const fakeSave = () => {
     setLoading(true);
@@ -82,31 +91,10 @@ export function DesignSystemPreview() {
 
   return (
     <div className="min-h-screen lg:flex">
-      {/* Sidebar sample (navy) */}
-      <aside className="bg-navy px-4 py-6 text-navy-muted lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0">
-        <p className="px-3 text-h3 text-content-inverse">SoukPro</p>
-        <p className="px-3 text-meta">Design System</p>
-        <nav aria-label="Exemple de barre latérale" className="mt-6">
-          <ul className="flex gap-1 overflow-x-auto lg:flex-col">
-            {['Tableau de bord', 'Produits', 'Commandes', 'Fournisseurs', 'Paramètres'].map((item, i) => (
-              <li key={item}>
-                <a
-                  href="#top"
-                  aria-current={i === 1 ? 'page' : undefined}
-                  className={
-                    'focus-ring block whitespace-nowrap rounded-control px-3 py-2 text-label transition-colors duration-fast ' +
-                    (i === 1
-                      ? 'bg-navy-light text-content-inverse'
-                      : 'hover:bg-navy-light hover:text-content-inverse')
-                  }
-                >
-                  {item}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </aside>
+      {/* Dashboard sidebar (components/layout/Sidebar), collapsible */}
+      <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:shrink-0">
+        <Sidebar sections={adminNavigation} collapsed={collapsed} onToggleCollapse={() => setCollapsed((c) => !c)} label="Exemple de barre latérale" />
+      </div>
 
       <main id="top" className="container-page min-w-0 py-section">
         <header className="pb-8">
@@ -152,7 +140,13 @@ export function DesignSystemPreview() {
             <Button variant="secondary">Secondaire</Button>
             <Button variant="outline">Contour</Button>
             <Button variant="ghost">Discret</Button>
+            <Button variant="accent">Accent</Button>
             <Button variant="danger">Supprimer</Button>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-card bg-navy p-5">
+            <Button variant="inverse">Inverse</Button>
+            <Button variant="inverse-outline">Inverse contour</Button>
+            <Button variant="accent">Accent sur navy</Button>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button size="sm">Petit</Button>
@@ -208,6 +202,13 @@ export function DesignSystemPreview() {
             <Badge variant="warning" dot>En attente</Badge>
             <Badge variant="danger" dot>Annulé</Badge>
             <Badge variant="info" dot>En transit</Badge>
+            <Badge variant="primary" size="md">Taille md</Badge>
+          </div>
+          <p className="mt-6 text-label text-content">StatusBadge (cycle d'une commande, une par fournisseur)</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {ORDER_STATUS_ORDER.map((status) => (
+              <StatusBadge key={status} status={status} />
+            ))}
           </div>
         </Section>
 
@@ -220,6 +221,15 @@ export function DesignSystemPreview() {
             <Card as="a" href="#top" interactive>
               <CardHeader title="Carte interactive" description="Survolez ou tabulez." action={<Badge variant="primary">Lien</Badge>} />
               <p className="mt-4 text-small text-content-secondary">Élévation au survol.</p>
+            </Card>
+            <div className="rounded-card bg-gradient-to-br from-primary-700 via-primary-500 to-accent-400 p-5 sm:col-span-2 lg:col-span-1">
+              <Card variant="glass">
+                <CardHeader title="Carte glass" description="surface-raised translucide, flou, bordure claire." />
+                <p className="mt-4 text-small text-content-secondary">Pour les panneaux sur photo ou dégradé.</p>
+              </Card>
+            </div>
+            <Card variant="muted">
+              <CardHeader title="Carte muted" description="Fond surface-muted, sans ombre." />
             </Card>
             <Card>
               <CardHeader title="Avec pied" />
@@ -235,6 +245,7 @@ export function DesignSystemPreview() {
         <Section title="Superpositions">
           <div className="flex flex-wrap items-start gap-3">
             <Button onClick={() => setModalOpen(true)}>Ouvrir la modale</Button>
+            <Button variant="outline" onClick={() => setSheetOpen(true)}>Ouvrir le panneau (Sheet)</Button>
             <Dropdown
               label="Actions"
               items={[
@@ -274,6 +285,19 @@ export function DesignSystemPreview() {
           </Modal>
         </Section>
 
+        <Sheet
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          title="Filtres"
+          description="Panneau latéral à droite dès sm, en bas sur mobile."
+          footer={<Button onClick={() => setSheetOpen(false)}>Appliquer</Button>}
+        >
+          <div className="space-y-4">
+            <Input label="Ville" placeholder="Ex. Casablanca" />
+            <Select label="Statut" options={ORDER_STATUS_ORDER.map((value) => ({ value, label: value }))} />
+          </div>
+        </Sheet>
+
         <Section title="Fil d'Ariane" description="Breadcrumbs : le dernier élément est la page courante.">
           <Breadcrumbs
             items={[{ label: 'Accueil', to: '/' }, { label: 'Catégories', to: '/categories' }, { label: 'Boissons' }]}
@@ -308,7 +332,20 @@ export function DesignSystemPreview() {
                 action={<Button variant="outline" size="sm">Réinitialiser les filtres</Button>}
               />
             </Card>
+            <SkeletonCard />
+            <Card padding="none" className="md:col-span-2">
+              <EmptyState
+                tone="danger"
+                title="Impossible de charger les produits"
+                description="Vérifiez votre connexion puis réessayez."
+                action={<Button variant="outline" size="sm">Réessayer</Button>}
+              />
+            </Card>
           </div>
+        </Section>
+
+        <Section title="Tableau de bord" description="StatCard (compteur), DataTable (lignes en cascade, tri, chargement, vide, erreur), DashboardTopbar (glass).">
+          <DashboardPreview />
         </Section>
 
         <Section

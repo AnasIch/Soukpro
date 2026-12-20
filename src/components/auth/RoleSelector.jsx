@@ -32,7 +32,7 @@ function RoleCard({ option, selected, onSelect }) {
       <ul className="mt-4 space-y-1.5 border-t border-line pt-3">
         {option.perks.map((perk) => (
           <li key={perk} className="flex items-center gap-2 text-meta text-content-secondary">
-            <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+            <Check className="h-4 w-4 text-success" aria-hidden="true" />
             {perk}
           </li>
         ))}

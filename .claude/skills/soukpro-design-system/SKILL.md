@@ -1,6 +1,6 @@
 ---
 name: soukpro-design-system
-description: SoukPro's B2B design system — color, typography, spacing, radius, shadow and motion tokens, and the UI kit in src/components/ui (Button, Input, PasswordInput, Textarea, Checkbox, Select, Badge, Breadcrumbs, Card, Modal, Dropdown, SearchBar, Pagination, LoadingSpinner, Skeleton, EmptyState, Toast). Use whenever creating or restyling any SoukPro UI.
+description: SoukPro's B2B design system — color, typography, spacing, radius, shadow, glass and motion tokens, and the UI kit in src/components/ui (Button, Input, PasswordInput, Textarea, Checkbox, Select, Badge, StatusBadge, Breadcrumbs, Card, StatCard, DataTable, Modal/Sheet, Dropdown, SearchBar, Pagination, LoadingSpinner, Skeleton, EmptyState, Toast) plus Sidebar and DashboardTopbar. Use whenever creating or restyling any SoukPro UI.
 ---
 
 # SoukPro design system
@@ -54,27 +54,34 @@ Sizes respond through the tokens, so no `md:text-…` is needed. Section labels 
 - 4px grid (Tailwind default scale) plus semantic tokens: `px-gutter` (page side padding), `py-section` (between sections), `p-card`.
 - Page width: `.container-page` (max 1280px, centered, gutter padding). Forms: `max-w-container-narrow`.
 - Breakpoints: `sm` 640, `md` 768 (tablet), `lg` 1024 (desktop), `xl` 1280, `2xl` 1536.
-- Radius: `rounded-control` (8px) buttons/inputs, `rounded-card` (12px) cards/menus/toasts, `rounded-modal` (16px), `rounded-full` badges.
-- Shadows: `shadow-control`, `shadow-card`, `shadow-card-hover`, `shadow-overlay` (menus, toasts), `shadow-modal`.
+- Radius: `rounded-control` (8px) buttons/inputs, `rounded-card` (12px) cards/menus/toasts, `rounded-modal` (16px), `rounded-inner` (6px) items inside menus and segmented controls, `rounded-full` badges.
+- Glass: the `.glass` class (index.css) = `surface-raised` at 70% + `backdrop-blur-glass` + 1px light border + `shadow-glass` (inset highlight). Use it for cards and panels over photos or tinted sections, toasts and the dashboard topbar. No warm tint.
+- Shadows: `shadow-control`, `shadow-card`, `shadow-card-hover`, `shadow-overlay` (menus, toasts), `shadow-modal`, `shadow-glass`. Blur: `backdrop-blur-glass`, `backdrop-blur-overlay`.
+- Focus: `.focus-ring` on light surfaces, `.focus-ring-dark` on navy (sidebar, footer).
 - Layers: `z-dropdown`, `z-sticky`, `z-modal`, `z-toast`.
 - Transitions: `duration-fast|base|slow`, `ease-standard|emphasized`.
 
 ## Components (src/components/ui)
 
-- **Button**: `variant` primary | secondary | outline | ghost | danger, plus inverse | inverse-outline on dark/primary backgrounds; `as={Link} to=…` renders a link styled as a button; `size` sm | md | lg (md = 44px touch target, sm for dense desktop only); `loading`, `disabled`, `fullWidth`, `leftIcon`, `rightIcon`, `iconOnly` (requires `aria-label`).
+- **Button**: `variant` primary | accent (amber, navy text) | secondary | outline | ghost | danger, plus inverse | inverse-outline on dark/primary backgrounds; primary, accent and inverse get a hover sheen, all press in slightly; `as={Link} to=…` renders a link styled as a button; `size` sm | md | lg (md = 44px touch target, sm for dense desktop only); `loading`, `disabled`, `fullWidth`, `leftIcon`, `rightIcon`, `iconOnly` (requires `aria-label`).
 - **Input / Select**: `label`, `hint`, `error`, `required`, `disabled`; label, hint and error are wired with `aria-describedby` / `aria-invalid`. Select is native; `options=[{value,label}]`, `placeholder`. Input also takes `leftIcon` (decorative, at the start) and `endAdornment` (interactive, at the end).
 - **PasswordInput**: Input with a show/hide toggle (`aria-pressed`). **Textarea**: same props as Input, plus `maxLength` shows a counter. **Checkbox**: `label` (may contain links), `error`.
-- **Badge**: `variant` neutral | primary | accent | success | warning | danger | info; `dot`.
-- **Card** (+ `CardHeader`, `CardFooter`): `padding` none | sm | md | lg; `interactive` adds the hover lift (use with `as="a"` or `as="button"`).
-- **Modal**: `open`, `onClose`, `title`, `description`, `footer`, `size` sm | md | lg. Traps focus, closes on Escape and overlay click, locks scroll, and is a bottom sheet on mobile.
+- **Badge**: `variant` neutral | primary | accent | success | warning | danger | info; `size` sm | md; `dot`; an icon may be the first child.
+- **StatusBadge**: `status` = an order status key from `data/orderStatuses.js` (PENDING, CONFIRMED, PREPARING, SHIPPED, DELIVERED, CANCELLED): French label, icon, color.
+- **Card** (+ `CardHeader`, `CardFooter`): `variant` default | glass | muted | outline; `padding` none | sm | md | lg; `interactive` adds the 6px hover lift (`.hover-lift`; use with `as="a"`, `as={Link}` or `as="button"`).
+- **StatCard**: `label`, `value` (+ `prefix`, `suffix`, `decimals`; counts up on reveal), `delta` (%), `deltaLabel`, `invertDelta`, `icon` (lucide element), `tone`, `hint`, `variant`, `loading`.
+- **DataTable**: `columns=[{key,header,cell,sortValue,sortable,align,hideBelow}]`, `rows`, `caption` (+`showCaption`), `defaultSort`, `loading`, `error` + `onRetry`, `emptyState`, `onRowClick`. Rows rise in with the subtle reveal; scrolls sideways inside its card, never the page.
+- **Modal**: `open`, `onClose`, `title`, `description`, `footer`, `size` sm | md | lg, `side` center | end | start. Traps focus, closes on Escape and overlay click, locks scroll, and is a bottom sheet on mobile. **Sheet** = Modal with `side="end"` (full-height side panel from `sm`).
 - **Dropdown**: `label`, `items=[{label,onSelect,icon,danger,disabled}|{separator:true}]`, `align`. Full keyboard support.
 - **SearchBar**: `value`/`onChange(value)` or uncontrolled, `onSearch(query)`, `showSubmit`.
 - **Breadcrumbs**: `items=[{label,to}]`; the last item is the current page (`aria-current`).
 - **Pagination**: `page`, `totalPages`, `onPageChange`. Numbers from `sm` up, "Page X sur Y" on mobile.
 - **LoadingSpinner**: `size`; announced via `label` (pass `null` when the parent is already busy).
-- **Skeleton**: `variant` text | circle | rect, `lines`; mark the loading region `aria-busy="true"`.
-- **EmptyState**: `icon`, `title`, `description`, `action`.
-- **Toast**: `const toast = useToast(); toast.success(title, { description, duration })`, plus `.warning`, `.danger`, `.info`.
+- **Skeleton**: `variant` text | circle | rect, `lines`, soft shimmer; **SkeletonCard** for card grids. Mark the loading region `aria-busy="true"`.
+- **EmptyState**: `icon`, `title`, `description`, `action`, `tone` neutral | primary | danger (error state with a retry action, `role="alert"`), `size` md | lg.
+- **Toast**: `const toast = useToast(); toast.success(title, { description, duration })`, plus `.warning`, `.danger`, `.info`. Glass surface, icon in a tinted circle.
+
+Layout pieces (src/components/layout): **Navbar** (frosted on scroll; the old navy utility bar is folded in: "Vendre sur SoukPro" from `xl`, reassurance lines in the mobile menu and footer), **Footer** (reassurance strip, brand + social links, three link columns, legal line), **Sidebar** (navy dashboard nav: `sections` from `data/dashboard.js`, `collapsed`, `onToggleCollapse`, `onNavigate`), **DashboardTopbar** (glass sticky bar: `title`, `description`, `onMenuClick`, `onSearch`, `notifications`, `user`, `onLogout`, `onSettings`, `actions`).
 - **Icons**: see `src/components/ui/icons.jsx` (search, close, chevrons, status, cart, bell, menu, map pin, verified badge, truck, package, etc.). Add new ones there, same 24×24 stroke style. `lucide-react` is also installed (used by the auth screens); prefer it for new icons rather than drawing more by hand.
 
 Default UI copy (aria labels, "Précédent", "Fermer"…) is French, matching `<html lang="fr">`.

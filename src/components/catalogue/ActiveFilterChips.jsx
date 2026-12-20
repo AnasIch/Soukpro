@@ -60,7 +60,7 @@ export function ActiveFilterChips({ chips, onRemove, onClear }) {
                 className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-full border border-primary-200 bg-primary-50 pe-2 ps-3 text-small text-primary-800 transition-colors duration-fast hover:border-primary-300 hover:bg-primary-100"
               >
                 {chip.label}
-                <XIcon className="h-3.5 w-3.5" />
+                <XIcon className="h-4 w-4" />
               </button>
             </motion.li>
           ))}

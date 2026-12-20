@@ -4,12 +4,12 @@ import { Badge, BadgeCheckIcon, ClockIcon } from 'components/ui';
 export function VerifiedBadge({ verified, className }) {
   return verified ? (
     <Badge variant="primary" className={className}>
-      <BadgeCheckIcon className="h-3.5 w-3.5" />
+      <BadgeCheckIcon className="h-4 w-4" />
       Vérifié
     </Badge>
   ) : (
     <Badge variant="neutral" className={className}>
-      <ClockIcon className="h-3.5 w-3.5" />
+      <ClockIcon className="h-4 w-4" />
       En cours de vérification
     </Badge>
   );

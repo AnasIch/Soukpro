@@ -32,7 +32,7 @@ function OfferCard() {
           <p className="truncate text-label text-content">{offer.name}</p>
           <p className="mt-0.5 flex items-center gap-1 text-meta text-content-secondary">
             {offer.supplier.name}
-            <BadgeCheckIcon className="h-3.5 w-3.5 text-primary" />
+            <BadgeCheckIcon className="h-4 w-4 text-primary" />
           </p>
         </div>
       </div>

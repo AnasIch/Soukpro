@@ -26,7 +26,7 @@ export function RoleSwitch({ value, onChange }) {
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(option.id)}
             className={cn(
-              'focus-ring relative flex h-10 items-center justify-center gap-2 rounded-[calc(var(--radius-control)-2px)] text-label transition-colors duration-fast',
+              'focus-ring relative flex h-10 items-center justify-center gap-2 rounded-inner text-label transition-colors duration-fast',
               active ? 'text-content' : 'text-content-secondary hover:text-content'
             )}
           >
@@ -34,7 +34,7 @@ export function RoleSwitch({ value, onChange }) {
               <motion.span
                 layoutId="role-switch-pill"
                 transition={{ ...authMotion.panel, duration: 0.35 }}
-                className="absolute inset-0 rounded-[calc(var(--radius-control)-2px)] bg-surface-raised shadow-control"
+                className="absolute inset-0 rounded-inner bg-surface-raised shadow-control"
                 aria-hidden="true"
               />
             )}

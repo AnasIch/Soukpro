@@ -94,6 +94,7 @@ module.exports = {
         control: 'var(--radius-control)',
         card: 'var(--radius-card)',
         modal: 'var(--radius-modal)',
+        inner: 'var(--radius-inner)',
       },
       boxShadow: {
         control: 'var(--shadow-control)',
@@ -101,6 +102,11 @@ module.exports = {
         'card-hover': 'var(--shadow-card-hover)',
         overlay: 'var(--shadow-overlay)',
         modal: 'var(--shadow-modal)',
+        glass: 'var(--shadow-glass)',
+      },
+      backdropBlur: {
+        glass: 'var(--blur-glass)',
+        overlay: 'var(--blur-overlay)',
       },
       maxWidth: {
         container: 'var(--container-max)',

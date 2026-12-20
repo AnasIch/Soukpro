@@ -20,12 +20,22 @@ const dots = {
   info: 'bg-info',
 };
 
-/** Small status label. Variants: neutral, primary, accent, success, warning, danger, info. */
-export function Badge({ variant = 'neutral', dot = false, className, children, ...props }) {
+const sizes = {
+  sm: 'gap-1 px-2 py-0.5 text-meta [&>svg]:h-3.5 [&>svg]:w-3.5',
+  md: 'gap-1.5 px-2.5 py-1 text-label [&>svg]:h-4 [&>svg]:w-4',
+};
+
+/**
+ * Small label. Variants: neutral, primary, accent, success, warning, danger,
+ * info. `size`: sm (dense tables, cards) | md. `dot` adds a colored dot;
+ * an icon can be passed as the first child.
+ */
+export function Badge({ variant = 'neutral', size = 'sm', dot = false, className, children, ...props }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-meta ring-1 ring-inset',
+        'inline-flex items-center whitespace-nowrap rounded-full font-medium ring-1 ring-inset',
+        sizes[size],
         variants[variant],
         className
       )}

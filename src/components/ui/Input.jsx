@@ -35,7 +35,7 @@ export function Input({
     >
       <div className="relative">
         {leftIcon && (
-          <span className="pointer-events-none absolute start-3.5 top-1/2 flex -translate-y-1/2 text-content-muted [&>svg]:h-[1.125rem] [&>svg]:w-[1.125rem]" aria-hidden="true">
+          <span className="pointer-events-none absolute start-3.5 top-1/2 flex -translate-y-1/2 text-content-muted [&>svg]:h-5 [&>svg]:w-5" aria-hidden="true">
             {leftIcon}
           </span>
         )}
@@ -45,7 +45,7 @@ export function Input({
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={cn(controlBase, controlState(Boolean(error)), 'h-11 px-3.5', leftIcon && 'ps-10', endAdornment && 'pe-11', inputClassName)}
+          className={cn(controlBase, controlState(Boolean(error)), 'h-11 px-3.5', leftIcon && 'ps-11', endAdornment && 'pe-11', inputClassName)}
           {...props}
         />
         {endAdornment && <span className="absolute end-1 top-1/2 flex -translate-y-1/2">{endAdornment}</span>}

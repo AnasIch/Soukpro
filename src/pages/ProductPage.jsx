@@ -115,11 +115,11 @@ export default function ProductPage() {
                 </div>
                 <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-content-secondary">
                   <span className="flex items-center gap-1">
-                    <MapPinIcon className="h-3.5 w-3.5 text-content-muted" />
+                    <MapPinIcon className="h-4 w-4 text-content-muted" />
                     {supplier.city}
                   </span>
                   <span className="flex items-center gap-1">
-                    <ClockIcon className="h-3.5 w-3.5 text-content-muted" />
+                    <ClockIcon className="h-4 w-4 text-content-muted" />
                     Répond en {supplier.responseTime}
                   </span>
                   <Rating value={supplier.rating} count={supplier.reviewCount} />

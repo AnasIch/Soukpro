@@ -20,9 +20,21 @@
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised;
   }
 
+  /* Same focus style on navy surfaces (sidebar, footer). */
+  .focus-ring-dark {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-2 focus-visible:ring-offset-navy;
+  }
+
   /* Centered page width with responsive side padding. */
   .container-page {
     @apply mx-auto w-full max-w-container px-gutter;
+  }
+
+  /* Glass surface: translucent surface-raised, backdrop blur, 1px light
+     border and a soft inset highlight. Readable over photos and the warm
+     page background alike. */
+  .glass {
+    @apply border border-surface-raised/70 bg-surface-raised/70 shadow-glass backdrop-blur-glass backdrop-saturate-150;
   }
 
   /* Brand gradient text. On a <SplitHeading>, put it on a nested span: the

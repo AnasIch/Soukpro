@@ -6,13 +6,14 @@ import { AlertCircleIcon } from './icons';
 export const controlBase =
   'w-full rounded-control border bg-surface-raised text-body text-content shadow-control ' +
   'transition-colors duration-fast ease-standard placeholder:text-content-muted ' +
-  'focus:outline-none focus:ring-2 ' +
+  'focus:outline-none focus:ring-4 ' +
   'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-content-muted disabled:shadow-none';
 
 export function controlState(hasError) {
   return hasError
     ? 'border-danger focus:border-danger focus:ring-danger/20'
-    : 'border-line-strong hover:border-content-muted focus:border-primary focus:ring-primary/20';
+    : // content-muted/75 keeps the border at 3:1 against white (WCAG 1.4.11).
+      'border-content-muted/75 hover:border-content-muted focus:border-primary focus:ring-primary/20';
 }
 
 // Ids that tie a control to its label, hint and error message.

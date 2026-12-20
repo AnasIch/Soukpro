@@ -1,17 +1,16 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Button, Dropdown, SearchBar, BellIcon, CartIcon } from 'components/ui';
+import { Button, Dropdown, SearchBar, BellIcon, CartIcon, CheckIcon } from 'components/ui';
 import { useAuth } from 'context/AuthContext';
 import { useCart } from 'context/CartContext';
-import { ROUTES, mainNav } from 'data/navigation';
+import { ROUTES, mainNav, utilityMessages } from 'data/navigation';
 import { useMediaQuery } from 'hooks/useMediaQuery';
 import { usePrefersReducedMotion } from 'hooks/usePrefersReducedMotion';
 import { useScrolled } from 'hooks/useScrollFrame';
 import { cn } from 'utils/cn';
 import { duration, ease } from 'utils/motion';
 import { Logo } from './Logo';
-import { UtilityBar } from './UtilityBar';
 
 // Product pages belong to the catalogue section.
 const isActive = (item, pathname) => {
@@ -166,7 +165,6 @@ export function Navbar() {
 
   return (
     <>
-      <UtilityBar />
       <header
         ref={headerRef}
         className="site-header sticky top-0 z-sticky"
@@ -244,6 +242,12 @@ export function Navbar() {
                 )}
               </AnimatePresence>
             </Button>
+            <Link
+              to={ROUTES.registerSupplier}
+              className="focus-ring me-1 hidden rounded-control px-3 py-2 text-label text-content-secondary transition-colors duration-fast hover:bg-surface-muted hover:text-content xl:block"
+            >
+              Vendre sur SoukPro
+            </Link>
             {user ? (
               <AccountMenu user={user} onLogout={logout} />
             ) : (
@@ -326,6 +330,14 @@ export function Navbar() {
                     </Button>
                   </div>
                 )}
+                <ul className="mt-6 space-y-2 text-small text-content-secondary">
+                  {utilityMessages.map((message) => (
+                    <li key={message} className="flex items-center gap-2">
+                      <CheckIcon className="h-4 w-4 text-success-700" />
+                      {message}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>

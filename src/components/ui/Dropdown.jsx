@@ -144,7 +144,7 @@ export function Dropdown({ label, items, align = 'start', trigger, className }) 
                       close();
                     }}
                     className={cn(
-                      'flex w-full items-center gap-2.5 rounded-[0.375rem] px-3 py-2 text-start text-small font-medium outline-none',
+                      'flex w-full items-center gap-2.5 rounded-inner px-3 py-2 text-start text-small font-medium outline-none',
                       'transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-50',
                       item.danger
                         ? 'text-danger-700 focus:bg-danger-50'

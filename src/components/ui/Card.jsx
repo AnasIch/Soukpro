@@ -7,13 +7,24 @@ const paddings = {
   lg: 'p-6 md:p-8',
 };
 
+const surfaces = {
+  default: 'border border-line bg-surface-raised shadow-card',
+  // Translucent surface-raised with blur (index.css `.glass`): over photos,
+  // tinted sections and the warm page background.
+  glass: 'glass',
+  muted: 'border border-line bg-surface-muted',
+  outline: 'border border-line bg-transparent',
+};
+
 /**
- * Surface container with the standard border, radius and shadow.
- * `interactive` adds the hover lift; use it when the whole card is a link
- * or button (`as="a"`, `as="button"`).
+ * Surface container (12px radius). `variant`: default | glass | muted |
+ * outline. `interactive` adds the hover lift (rises 6px, larger shadow
+ * fades in); use it when the whole card is a link or button
+ * (`as="a"`, `as={Link}`, `as="button"`).
  */
 export function Card({
   as: Tag = 'div',
+  variant = 'default',
   interactive = false,
   padding = 'md',
   className,
@@ -23,10 +34,9 @@ export function Card({
   return (
     <Tag
       className={cn(
-        'block rounded-card border border-line bg-surface-raised text-start shadow-card',
-        interactive &&
-          'focus-ring cursor-pointer transition-[box-shadow,transform,border-color] duration-base ease-standard ' +
-            'hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card-hover motion-reduce:hover:translate-y-0',
+        'block rounded-card text-start',
+        surfaces[variant],
+        interactive && 'hover-lift focus-ring cursor-pointer',
         paddings[padding],
         className
       )}
@@ -41,7 +51,7 @@ export function CardHeader({ title, description, action, titleAs: Title = 'h3', 
   return (
     <div className={cn('flex items-start justify-between gap-4', className)}>
       <div className="min-w-0">
-        <Title className="text-h3 text-content">{title}</Title>
+        <Title className="text-h3 font-semibold text-content">{title}</Title>
         {description && <p className="mt-1 text-small text-content-secondary">{description}</p>}
       </div>
       {action}

@@ -54,6 +54,13 @@ html {
     transform: none;
   }
 
+  /* Subtle: short rise, no blur. Dashboards, tables, dense UI. */
+  html.js [data-reveal='subtle']:not(.is-revealed),
+  html.js [data-reveal-group]:not(.is-revealed) > [data-reveal-item='subtle'] {
+    transform: translate3d(0, 10px, 0);
+    filter: none;
+  }
+
   /* Image: unmasks from the bottom while settling from a slight zoom. */
   html.js [data-reveal='image']:not(.is-revealed) {
     filter: none;
@@ -74,6 +81,12 @@ html {
     transition-duration: var(--reveal-duration);
     transition-timing-function: var(--reveal-ease);
     transition-delay: calc(var(--d, 0) * var(--reveal-step) + var(--base, 0ms));
+  }
+
+  [data-reveal='subtle']:not(.reveal-done),
+  [data-reveal-group]:not(.reveal-done) > [data-reveal-item='subtle'] {
+    transition-duration: 0.6s;
+    transition-delay: calc(var(--d, 0) * 50ms + var(--base, 0ms));
   }
 }
 
@@ -434,5 +447,28 @@ html {
   .site-header__menu-item {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ── Skeleton shimmer: a soft highlight sweeps across (transform only). */
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(var(--color-surface-raised) / 0.65), transparent);
+    transform: translate3d(-100%, 0, 0);
+    animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    transform: translate3d(100%, 0, 0);
   }
 }
