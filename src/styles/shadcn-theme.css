@@ -1,0 +1,37 @@
+/*
+ * shadcn/ui semantic variables, mapped onto the SoukPro tokens (tokens.css).
+ * Aliases only: no new color values live here. Components in
+ * src/components/shadcn/ use these through Tailwind (bg-popover,
+ * text-muted-foreground, border-input…), mapped in tailwind.config.js.
+ *
+ * Not mapped on purpose: shadcn's `accent` (a hover tint). In SoukPro,
+ * `accent` is the amber brand color, so the copied shadcn sources use
+ * `muted` for hover and focus highlights instead. Light mode only.
+ */
+:root {
+  --background: var(--color-surface);
+  --foreground: var(--color-content);
+  --card: var(--color-surface-raised);
+  --card-foreground: var(--color-content);
+  --popover: var(--color-surface-raised);
+  --popover-foreground: var(--color-content);
+  --primary-foreground: var(--color-content-inverse);
+  --secondary: var(--color-surface-muted);
+  --secondary-foreground: var(--color-content);
+  --muted: var(--color-surface-muted);
+  --muted-foreground: var(--color-content-muted);
+  --destructive: var(--color-danger);
+  --destructive-foreground: var(--color-content-inverse);
+  --border: var(--color-line);
+  --input: var(--color-line-strong);
+  --ring: var(--color-primary-500);
+
+  --sidebar: var(--color-navy);
+  --sidebar-foreground: var(--color-navy-muted);
+  --sidebar-primary: var(--color-primary-600);
+  --sidebar-primary-foreground: var(--color-content-inverse);
+  --sidebar-accent: var(--color-navy-light);
+  --sidebar-accent-foreground: var(--color-content-inverse);
+  --sidebar-border: var(--color-navy-lighter);
+  --sidebar-ring: var(--color-primary-300);
+}

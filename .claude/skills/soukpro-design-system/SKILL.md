@@ -67,7 +67,7 @@ Sizes respond through the tokens, so no `md:text-…` is needed. Section labels 
 - **Input / Select**: `label`, `hint`, `error`, `required`, `disabled`; label, hint and error are wired with `aria-describedby` / `aria-invalid`. Select is native; `options=[{value,label}]`, `placeholder`. Input also takes `leftIcon` (decorative, at the start) and `endAdornment` (interactive, at the end).
 - **PasswordInput**: Input with a show/hide toggle (`aria-pressed`). **Textarea**: same props as Input, plus `maxLength` shows a counter. **Checkbox**: `label` (may contain links), `error`.
 - **Badge**: `variant` neutral | primary | accent | success | warning | danger | info; `size` sm | md; `dot`; an icon may be the first child.
-- **StatusBadge**: `status` = an order status key from `data/orderStatuses.js` (PENDING, CONFIRMED, PREPARING, SHIPPED, DELIVERED, CANCELLED): French label, icon, color.
+- **StatusBadge**: `status` = an order status key from `data/orderStatuses.js` (PENDING, ACCEPTED, PREPARING, SHIPPED, DELIVERED, REFUSED, CANCELLED): French label, icon, color. `kind="supplier" | "user"` for account statuses (`data/accountStatuses.js`).
 - **Card** (+ `CardHeader`, `CardFooter`): `variant` default | glass | muted | outline; `padding` none | sm | md | lg; `interactive` adds the 6px hover lift (`.hover-lift`; use with `as="a"`, `as={Link}` or `as="button"`).
 - **StatCard**: `label`, `value` (+ `prefix`, `suffix`, `decimals`; counts up on reveal), `delta` (%), `deltaLabel`, `invertDelta`, `icon` (lucide element), `tone`, `hint`, `variant`, `loading`.
 - **DataTable**: `columns=[{key,header,cell,sortValue,sortable,align,hideBelow}]`, `rows`, `caption` (+`showCaption`), `defaultSort`, `loading`, `error` + `onRetry`, `emptyState`, `onRowClick`. Rows rise in with the subtle reveal; scrolls sideways inside its card, never the page.
@@ -87,6 +87,19 @@ Layout pieces (src/components/layout): **Navbar** (frosted on scroll; the old na
 - **Icons**: see `src/components/ui/icons.jsx` (search, close, chevrons, status, cart, bell, menu, map pin, verified badge, truck, package, etc.). Add new ones there, same 24×24 stroke style. `lucide-react` is also installed (used by the auth screens); prefer it for new icons rather than drawing more by hand.
 
 Default UI copy (aria labels, "Précédent", "Fermer"…) is French, matching `<html lang="fr">`.
+
+## Admin building blocks (src/components/admin)
+
+Import from `'components/admin'`; built on shadcn/ui primitives in `src/components/shadcn/` (read its README before adding one).
+
+- **AdminPageHeader**: `breadcrumbs`, `title`, `description`, `actions`, `children` (tabs, filters). Fades in once.
+- **AdminStatCard**: `label`, `value`, `format` number | money, `icon` (lucide component), `tone`, `trend` (%), `trendLabel`, `invertTrend`, `to` (whole card links), `loading`. Wraps StatCard (count-up).
+- **DataTable** (TanStack v8): `columns` (TanStack defs, `meta: { align, hideBelow, className }`), `data`, `caption`, `getSearchText(row)` (accent-insensitive search), `filters=[{columnId,label,options}]`, `rowActions(row)=[{label,icon,onSelect,variant:'destructive',disabled,separatorBefore}]`, `getRowLabel`, `onRowClick`, `loading`, `error`+`onRetry`, `emptyState`, `initialSorting`, `pageSize`, `toolbar`. Numbers sort largest first on the first click.
+- **ConfirmDialog**: `open`, `onOpenChange`, `title`, `description`, `confirmLabel` (name the action), `tone` danger | primary, `onConfirm` (async: spinner, closes on success, stays open on failure), `children` + `confirmDisabled` for a required reason.
+- **ChartCard**: `title`, `description`, `actions`, `loading`, `error`+`onRetry`, `empty`, `table={caption,columns,rows}` (a "Voir les données" toggle shows the values as a table), `height`.
+- **MoneyText**: `value`, `rounded` (MAD through utils/format).
+- **StatusBadge** `kind`: order (default) | supplier | user, maps in `data/orderStatuses.js` and `data/accountStatuses.js`.
+- **Charts**: `ChartContainer config={{ key: { label, color: 'rgb(var(--color-chart-1))' } }}`, series use `var(--color-key)`; spread `useChartAnimation()` on series (draw-in, off with reduced motion). Series colors `chart-1…5` in that fixed order (validated for colour-blind separation; chart-2 amber is under 3:1 on white, so always tooltip + legend or labels + the data table). One series: no legend. Bars: 4px rounded tops; lines 2px.
 
 ## Rules
 

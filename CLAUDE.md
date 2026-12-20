@@ -8,13 +8,14 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 - Tailwind CSS 3 (`tailwind.config.js`, directives in `src/index.css`)
 - Motion: a CSS + IntersectionObserver system for reveals, split headings, count-ups, meters, parallax and hover effects (`src/styles/motion.css`, `src/hooks/`, `src/components/motion/`; see the `scroll-animations` skill). Framer Motion 15 is kept only for the AuthLayout panels and auth screens, `AnimatePresence` (enter/exit) and `layoutId`. No smooth-scroll library: native scrolling
 - Lucide React (`lucide-react`) for icons, alongside the older hand-drawn set in `components/ui/icons.jsx`
+- Admin area: shadcn/ui primitives copied by hand into `src/components/shadcn/` (Radix, lowercase files, see its README; shadcn's `accent` is not mapped, use `muted`), theme aliases in `src/styles/shadcn-theme.css`, `cn` with tailwind-merge in `src/lib/utils.js` (configured for the custom token classes). Admin building blocks in `src/components/admin/` (DataTable on `@tanstack/react-table` v8, charts on Recharts 3 through `components/shadcn/chart`). Chart series colors: `chart-1…5` tokens, fixed order
 - Auth is mock-only: `services/authService.js` (localStorage) behind `context/AuthContext`; screens in `components/auth/`, shell in `layouts/AuthLayout.jsx`
 - Plain JavaScript (`.js` / `.jsx`), no TypeScript
 - Imports are absolute from `src/` (`jsconfig.json` → `baseUrl: "src"`): `import { Button } from 'components/Button'`
 - Design tokens in `src/styles/tokens.css` (mapped in `tailwind.config.js`), aligned with the Stitch design system: primary #2F3FBF, accent #F2A33A (light amber: navy text on it, never white), surface #FAF7F2, sidebar navy #121A3A; the previous values are kept in a rollback comment at the top of the file. UI kit in `src/components/ui/` (see the `soukpro-design-system` skill)
 - Font: Inter, from Google Fonts in `public/index.html`; base body styles live in `src/index.css`
 - React Router 7 (`react-router-dom`): routes in `src/routes/AppRoutes.jsx`; unbuilt pages fall through to `ComingSoonPage`. Ask before adding other dependencies.
-- Jest note: `package.json` maps `react-router/dom` for CRA's old Jest, and `src/setupTests.js` stubs `matchMedia` (reduced motion on), `IntersectionObserver`, scrolling and `TextEncoder`.
+- Jest note: `package.json` maps `react-router/dom` and `@radix-ui/utils/*` subpaths for CRA's old Jest, and `src/setupTests.js` stubs `matchMedia` (reduced motion on), `IntersectionObserver`, `ResizeObserver`, pointer capture, scrolling and `TextEncoder`.
 
 ## Commands
 
@@ -27,7 +28,8 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 | Folder        | Holds |
 |---------------|-------|
 | `assets/`     | Images, icons, fonts |
-| `components/` | `ui/` = design-system kit, `motion/` = animation building blocks, `layout/` = Navbar/Footer/Logo, plus feature folders (`landing/`, `product/`, `supplier/`), PascalCase |
+| `components/` | `ui/` = design-system kit, `motion/` = animation building blocks, `layout/` = Navbar/Footer/Logo, `admin/` = admin dashboard blocks, `shadcn/` = adapted shadcn/ui primitives (lowercase files), plus feature folders (`landing/`, `product/`, `supplier/`), PascalCase |
+| `lib/`        | `utils.js`: `cn` with tailwind-merge (shadcn and admin code) |
 | `pages/`      | One component per route (`HomePage`, `ProductPage`) |
 | `layouts/`    | Page shells (header, footer, sidebar) wrapping pages |
 | `data/`       | Mock data and content (products, categories, suppliers, landing copy, navigation/routes) — never inline large datasets in JSX |
@@ -53,3 +55,8 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 - `frontend-development`: code structure and React patterns
 - `ui-ux-design`: layout, accessibility, marketplace UX
 - `scroll-animations`: the CSS + IntersectionObserver motion system (reveals, split headings, count-ups, parallax, navbar)
+
+## Progress (admin dashboard)
+
+- Home page (Step 4) postponed to the end.
+- Phase 0 audit and plan: done. Phase 1 theme + shared admin components (`components/admin`, shown in `/design-system`): done. Next: Phase 2 (services, mock data, ADMIN auth), wait for approval between phases.

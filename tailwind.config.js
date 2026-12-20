@@ -6,6 +6,8 @@
  */
 
 const color = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
+// shadcn/ui aliases: `--name` (no `color-` prefix), see shadcn-theme.css.
+const alias = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 const scale = (name, steps) =>
   Object.fromEntries(steps.map((step) => [step, color(`${name}-${step}`)]));
 
@@ -37,7 +39,11 @@ module.exports = {
     },
     extend: {
       colors: {
-        primary: { ...scale('primary', BRAND_STEPS), DEFAULT: color('primary-600') },
+        primary: {
+          ...scale('primary', BRAND_STEPS),
+          DEFAULT: color('primary-600'),
+          foreground: alias('primary-foreground'),
+        },
         accent: { ...scale('accent', BRAND_STEPS), DEFAULT: color('accent-500') },
         navy: {
           DEFAULT: color('navy'),
@@ -61,6 +67,30 @@ module.exports = {
         warning: status('warning'),
         danger: status('danger'),
         info: status('info'),
+
+        // shadcn/ui semantic names (aliases in src/styles/shadcn-theme.css),
+        // used by src/components/shadcn. No `accent` here: see that file.
+        background: alias('background'),
+        foreground: alias('foreground'),
+        card: { DEFAULT: alias('card'), foreground: alias('card-foreground') },
+        popover: { DEFAULT: alias('popover'), foreground: alias('popover-foreground') },
+        secondary: { DEFAULT: alias('secondary'), foreground: alias('secondary-foreground') },
+        muted: { DEFAULT: alias('muted'), foreground: alias('muted-foreground') },
+        destructive: { DEFAULT: alias('destructive'), foreground: alias('destructive-foreground') },
+        border: alias('border'),
+        input: alias('input'),
+        ring: alias('ring'),
+        sidebar: {
+          DEFAULT: alias('sidebar'),
+          foreground: alias('sidebar-foreground'),
+          primary: alias('sidebar-primary'),
+          'primary-foreground': alias('sidebar-primary-foreground'),
+          accent: alias('sidebar-accent'),
+          'accent-foreground': alias('sidebar-accent-foreground'),
+          border: alias('sidebar-border'),
+          ring: alias('sidebar-ring'),
+        },
+        chart: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [n, color(`chart-${n}`)])),
       },
       fontFamily: {
         sans: 'var(--font-sans)',
@@ -129,5 +159,7 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  // tailwindcss-animate: enter/exit keyframes for Radix (data-state) in
+  // src/components/shadcn. Reduced motion is handled in styles/motion.css.
+  plugins: [require('tailwindcss-animate')],
 };

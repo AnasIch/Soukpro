@@ -29,6 +29,7 @@ import { ORDER_STATUS_ORDER } from 'data/orderStatuses';
 import { CategoryCard, CategoryCardSkeleton } from 'components/category/CategoryCard';
 import { FamilyHeader } from 'components/category/FamilyHeader';
 import { categoryFamilies } from 'data/selectors';
+import { AdminPreview } from './AdminPreview';
 import { DashboardPreview } from './DashboardPreview';
 import { MotionPreview } from './MotionPreview';
 
@@ -47,6 +48,10 @@ const swatches = [
     ['navy', 'bg-navy'], ['navy-light', 'bg-navy-light'], ['navy-lighter', 'bg-navy-lighter'],
     ['surface', 'bg-surface'], ['surface-raised', 'bg-surface-raised'], ['surface-muted', 'bg-surface-muted'],
     ['line', 'bg-line'],
+  ] },
+  { group: 'Graphiques (ordre fixe des séries)', items: [
+    ['chart-1', 'bg-chart-1'], ['chart-2', 'bg-chart-2'], ['chart-3', 'bg-chart-3'],
+    ['chart-4', 'bg-chart-4'], ['chart-5', 'bg-chart-5'],
   ] },
   { group: 'Statuts', items: [
     ['success', 'bg-success'], ['warning', 'bg-warning'], ['danger', 'bg-danger'], ['info', 'bg-info'],
@@ -376,6 +381,13 @@ export function DesignSystemPreview() {
 
         <Section title="Tableau de bord" description="StatCard (compteur), DataTable (lignes en cascade, tri, chargement, vide, erreur), DashboardTopbar (glass).">
           <DashboardPreview />
+        </Section>
+
+        <Section
+          title="Administration"
+          description="components/admin (shadcn/ui + TanStack Table + Recharts) : AdminPageHeader, AdminStatCard, ChartCard, DataTable, ConfirmDialog, StatusBadge, MoneyText. Basculez l'état pour voir chargement, vide et erreur."
+        >
+          <AdminPreview />
         </Section>
 
         <Section

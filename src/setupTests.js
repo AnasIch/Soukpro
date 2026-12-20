@@ -50,3 +50,18 @@ if (!global.TextEncoder) {
   const { TextEncoder, TextDecoder } = require('util');
   Object.assign(global, { TextEncoder, TextDecoder });
 }
+
+// jsdom has no ResizeObserver (Recharts' ResponsiveContainer, Radix) nor the
+// pointer-capture API Radix menus and selects call.
+if (!window.ResizeObserver) {
+  window.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+if (!Element.prototype.hasPointerCapture) {
+  Element.prototype.hasPointerCapture = () => false;
+  Element.prototype.setPointerCapture = () => {};
+  Element.prototype.releasePointerCapture = () => {};
+}

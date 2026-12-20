@@ -1,5 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { DesignSystemPreview } from 'dev/DesignSystemPreview';
+import { LoadingSpinner } from 'components/ui';
 import { AuthLayout } from 'layouts/AuthLayout';
 import { MainLayout } from 'layouts/MainLayout';
 import CataloguePage from 'pages/CataloguePage';
@@ -10,6 +11,18 @@ import LandingPage from 'pages/LandingPage';
 import ProductPage from 'pages/ProductPage';
 import SupplierPage from 'pages/SupplierPage';
 import SuppliersPage from 'pages/SuppliersPage';
+
+// Development-only preview, loaded on demand so its charts (Recharts) and
+// demo data stay out of the public bundle.
+const DesignSystemPreview = lazy(() =>
+  import('dev/DesignSystemPreview').then((module) => ({ default: module.DesignSystemPreview }))
+);
+
+const routeFallback = (
+  <div className="flex min-h-screen items-center justify-center">
+    <LoadingSpinner size="lg" />
+  </div>
+);
 
 export function AppRoutes() {
   return (
@@ -34,7 +47,14 @@ export function AppRoutes() {
         <Route path="mot-de-passe-oublie" element={null} />
       </Route>
       {/* Development-only UI kit preview */}
-      <Route path="/design-system" element={<DesignSystemPreview />} />
+      <Route
+        path="/design-system"
+        element={
+          <Suspense fallback={routeFallback}>
+            <DesignSystemPreview />
+          </Suspense>
+        }
+      />
     </Routes>
   );
 }

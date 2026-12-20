@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './styles/tokens.css';
+import './styles/shadcn-theme.css';
 import './index.css';
 import './styles/motion.css';
 import App from './App';

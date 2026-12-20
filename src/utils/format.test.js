@@ -1,4 +1,4 @@
-import { formatNumber, formatPrice, formatQuantity, formatRating, getPriceTiers, unitPriceFor } from './format';
+import { formatCompactNumber, formatDate, formatNumber, formatPrice, formatPriceRounded, formatQuantity, formatRating, getPriceTiers, unitPriceFor } from './format';
 
 // Intl uses a narrow no-break space (U+202F) as the thousands separator.
 const normalize = (text) => text.replace(/[  ]/g, ' ');
@@ -33,4 +33,13 @@ test('volume tiers lower the unit price from 3× and 10× the minimum order', ()
   expect(unitPriceFor(product, 29)).toBe(100);
   expect(unitPriceFor(product, 30)).toBe(96);
   expect(unitPriceFor(product, 250)).toBe(92);
+});
+
+test('formats rounded prices and compact axis numbers', () => {
+  expect(normalize(formatPriceRounded(12480.6))).toBe('12 481 MAD');
+  expect(normalize(formatCompactNumber(12500))).toBe('12,5 k');
+});
+
+test('formats dates the French way', () => {
+  expect(formatDate('2026-12-18')).toBe('18 déc. 2026');
 });

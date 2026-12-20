@@ -472,3 +472,15 @@ html {
     transform: translate3d(100%, 0, 0);
   }
 }
+
+/* ── Radix overlays (src/components/shadcn) ───────────────────────────
+   Menus, selects and dialogs enter and leave with tailwindcss-animate
+   classes (animate-in / animate-out on data-state). With reduced motion
+   they appear and disappear at once: Radix unmounts immediately when the
+   animation name is none. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-out {
+    animation-name: none !important;
+  }
+}

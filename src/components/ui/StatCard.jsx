@@ -23,6 +23,7 @@ const iconTones = {
  *   `invertDelta` when going down is good (e.g. cancellations).
  * - `icon`: a lucide icon element; `tone`: its color
  * - `variant`: Card variant (default | glass); `loading`: skeleton
+ * - other props go to the Card (e.g. `as={Link} to="…" interactive`)
  */
 export function StatCard({
   label,
@@ -39,6 +40,7 @@ export function StatCard({
   variant = 'default',
   loading = false,
   className,
+  ...cardProps
 }) {
   if (loading) {
     return (
@@ -60,7 +62,7 @@ export function StatCard({
   const TrendIcon = up ? TrendingUp : TrendingDown;
 
   return (
-    <Card variant={variant} className={className}>
+    <Card variant={variant} className={className} {...cardProps}>
       <div className="flex items-start justify-between gap-4">
         <p className="text-label text-content-secondary">{label}</p>
         {icon && (
