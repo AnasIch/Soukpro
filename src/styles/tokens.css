@@ -7,48 +7,88 @@
  * variables or raw hex values directly.
  */
 
+/*
+ * ── Rollback: values before the Stitch alignment (2026-12-20) ──────────
+ * Paste these back over the matching lines in :root to restore them.
+ *
+ * --color-primary-50: 238 242 255;  (#EEF2FF)
+ * --color-primary-100: 224 231 255; (#E0E7FF)
+ * --color-primary-200: 199 210 254; (#C7D2FE)
+ * --color-primary-300: 165 180 252; (#A5B4FC)
+ * --color-primary-400: 129 140 248; (#818CF8)
+ * --color-primary-500: 99 102 241;  (#6366F1)
+ * --color-primary-600: 79 70 229;   (#4F46E5 base)
+ * --color-primary-700: 67 56 202;   (#4338CA hover)
+ * --color-primary-800: 55 48 163;   (#3730A3 pressed)
+ * --color-primary-900: 49 46 129;   (#312E81)
+ * --color-primary-950: 30 27 75;    (#1E1B4B)
+ * --color-accent-50: 255 247 237;  (#FFF7ED)
+ * --color-accent-100: 255 237 213; (#FFEDD5)
+ * --color-accent-200: 254 215 170; (#FED7AA)
+ * --color-accent-300: 253 186 116; (#FDBA74)
+ * --color-accent-400: 251 146 60;  (#FB923C)
+ * --color-accent-500: 249 115 22;  (#F97316 base)
+ * --color-accent-600: 234 88 12;   (#EA580C)
+ * --color-accent-700: 194 65 12;   (#C2410C text on light accent)
+ * --color-accent-800: 154 52 18;   (#9A3412)
+ * --color-accent-900: 124 45 18;   (#7C2D12)
+ * --color-accent-950: 67 20 7;     (#431407)
+ * --color-navy: 15 23 42;          (#0F172A background)
+ * --color-navy-light: 30 41 59;    (#1E293B hover / active item)
+ * --color-navy-lighter: 51 65 85;  (#334155 dividers)
+ * --color-navy-muted: 148 163 184; (#94A3B8 secondary text on navy)
+ * --color-surface: 248 250 252;        (#F8FAFC page background)
+ * --color-surface-raised: 255 255 255; (#FFFFFF cards, inputs, modals)
+ * --color-surface-muted: 241 245 249;  (#F1F5F9 hover rows, wells)
+ * --color-line: 226 232 240;           (#E2E8F0 default borders)
+ * --color-line-strong: 203 213 225;    (#CBD5E1 input borders)
+ * --color-content-muted: 100 116 139;  (#64748B metadata, placeholders)
+ */
+
 :root {
-  /* ── Brand: primary (indigo) ─────────────────────────── */
-  --color-primary-50: 238 242 255;  /* #EEF2FF */
-  --color-primary-100: 224 231 255; /* #E0E7FF */
-  --color-primary-200: 199 210 254; /* #C7D2FE */
-  --color-primary-300: 165 180 252; /* #A5B4FC */
-  --color-primary-400: 129 140 248; /* #818CF8 */
-  --color-primary-500: 99 102 241;  /* #6366F1 */
-  --color-primary-600: 79 70 229;   /* #4F46E5 base */
-  --color-primary-700: 67 56 202;   /* #4338CA hover */
-  --color-primary-800: 55 48 163;   /* #3730A3 pressed */
-  --color-primary-900: 49 46 129;   /* #312E81 */
-  --color-primary-950: 30 27 75;    /* #1E1B4B */
+  /* ── Brand: primary (Stitch #2F3FBF) ────────────────── */
+  --color-primary-50: 243 243 251;  /* #F3F3FB subtle backgrounds */
+  --color-primary-100: 228 230 247; /* #E4E6F7 containers, selected rows */
+  --color-primary-200: 201 205 238; /* #C9CDEE borders on tint */
+  --color-primary-300: 163 171 227; /* #A3ABE3 */
+  --color-primary-400: 122 132 214; /* #7A84D6 */
+  --color-primary-500: 82 96 202;   /* #5260CA focus ring */
+  --color-primary-600: 47 63 191;   /* #2F3FBF base */
+  --color-primary-700: 41 55 167;   /* #2937A7 hover, text on tint */
+  --color-primary-800: 35 46 142;   /* #232E8E pressed */
+  --color-primary-900: 28 38 118;   /* #1C2676 */
+  --color-primary-950: 20 28 87;    /* #141C57 */
 
-  /* ── Brand: accent (orange) ──────────────────────────── */
-  --color-accent-50: 255 247 237;  /* #FFF7ED */
-  --color-accent-100: 255 237 213; /* #FFEDD5 */
-  --color-accent-200: 254 215 170; /* #FED7AA */
-  --color-accent-300: 253 186 116; /* #FDBA74 */
-  --color-accent-400: 251 146 60;  /* #FB923C */
-  --color-accent-500: 249 115 22;  /* #F97316 base */
-  --color-accent-600: 234 88 12;   /* #EA580C */
-  --color-accent-700: 194 65 12;   /* #C2410C text on light accent */
-  --color-accent-800: 154 52 18;   /* #9A3412 */
-  --color-accent-900: 124 45 18;   /* #7C2D12 */
-  --color-accent-950: 67 20 7;     /* #431407 */
+  /* ── Brand: accent (Stitch #F2A33A, amber) ───────────
+     Light color: text on accent-500 must be navy/content, never white
+     (white is 2.1:1). As text on white use accent-700 or darker. */
+  --color-accent-50: 254 248 239;  /* #FEF8EF */
+  --color-accent-100: 253 238 220; /* #FDEEDC */
+  --color-accent-200: 250 222 184; /* #FADEB8 */
+  --color-accent-300: 248 203 145; /* #F8CB91 */
+  --color-accent-400: 245 183 101; /* #F5B765 hover on accent-500 */
+  --color-accent-500: 242 163 58;  /* #F2A33A base */
+  --color-accent-600: 190 126 43;  /* #BE7E2B large text / gradients only */
+  --color-accent-700: 150 97 32;   /* #966120 text on light accent */
+  --color-accent-800: 126 80 26;   /* #7E501A */
+  --color-accent-900: 102 63 19;   /* #663F13 */
+  --color-accent-950: 76 44 12;    /* #4C2C0C */
 
-  /* ── Sidebar (dark navy) ─────────────────────────────── */
-  --color-navy: 15 23 42;          /* #0F172A background */
-  --color-navy-light: 30 41 59;    /* #1E293B hover / active item */
-  --color-navy-lighter: 51 65 85;  /* #334155 dividers */
-  --color-navy-muted: 148 163 184; /* #94A3B8 secondary text on navy */
+  /* ── Sidebar (Stitch #121A3A) ────────────────────────── */
+  --color-navy: 18 26 58;          /* #121A3A background */
+  --color-navy-light: 37 44 74;    /* #252C4A hover / active item */
+  --color-navy-lighter: 65 72 97;  /* #414861 dividers */
+  --color-navy-muted: 165 168 180; /* #A5A8B4 secondary text on navy */
 
-  /* ── Surfaces, lines, text ───────────────────────────── */
-  --color-surface: 248 250 252;        /* #F8FAFC page background */
-  --color-surface-raised: 255 255 255; /* #FFFFFF cards, inputs, modals */
-  --color-surface-muted: 241 245 249;  /* #F1F5F9 hover rows, wells */
-  --color-line: 226 232 240;           /* #E2E8F0 default borders */
-  --color-line-strong: 203 213 225;    /* #CBD5E1 input borders */
+  /* ── Surfaces, lines, text (surface: Stitch #FAF7F2) ─── */
+  --color-surface: 250 247 242;        /* #FAF7F2 page background */
+  --color-surface-raised: 255 255 255; /* #FFFFFF cards, inputs, modals, glass base */
+  --color-surface-muted: 240 236 229;  /* #F0ECE5 hover rows, wells */
+  --color-line: 229 224 215;           /* #E5E0D7 default borders */
+  --color-line-strong: 210 203 192;    /* #D2CBC0 input borders */
   --color-content: 15 23 42;           /* #0F172A headings, body */
   --color-content-secondary: 71 85 105; /* #475569 descriptions */
-  --color-content-muted: 100 116 139;  /* #64748B metadata, placeholders */
+  --color-content-muted: 92 107 129;   /* #5C6B81 metadata, placeholders (AA on surface-muted) */
   --color-content-inverse: 255 255 255;
 
   /* ── Status ──────────────────────────────────────────── */

@@ -23,12 +23,12 @@ Never hard-code hex values, pixel font sizes or ad-hoc shadows in components. If
 
 | Class | Value | Use |
 |---|---|---|
-| `primary` (600) | #4F46E5 indigo | Main buttons, links, active states, focus. Hover `primary-700`, pressed `primary-800`. Full 50–950 scale. |
-| `accent` (500) | #F97316 orange | Highlights only: promo badges, small emphasis. Not for body text. White text on accent needs `accent-700`. |
-| `navy` / `navy-light` / `navy-lighter` / `navy-muted` | #0F172A… | Sidebar background, hover/active item, dividers, secondary text. |
-| `surface` / `surface-raised` / `surface-muted` | #F8FAFC / #FFF / #F1F5F9 | Page / cards, inputs, modals / hover, wells. |
-| `line` / `line-strong` | #E2E8F0 / #CBD5E1 | Borders / input borders. |
-| `content` / `-secondary` / `-muted` / `-inverse` | #0F172A / #475569 / #64748B / #FFF | Headings and body / descriptions / metadata, placeholders / on dark. |
+| `primary` (600) | #2F3FBF blue (Stitch) | Main buttons, links, active states. Hover `primary-700`, pressed `primary-800`, focus ring `primary-500`, containers `primary-50`/`100`. Full 50–950 scale. White text passes AA on 500 and darker. |
+| `accent` (500) | #F2A33A amber (Stitch) | Highlights only: promo badges, small emphasis, illustrations. A light color: text ON `accent`/`accent-400` must be `navy` or `content` (white is 2.1:1, fails). As text on white or light tints use `accent-700`+; `accent-600` only for large text and gradients. |
+| `navy` / `navy-light` / `navy-lighter` / `navy-muted` | #121A3A (Stitch) / #252C4A / #414861 / #A5A8B4 | Sidebar background, hover/active item, dividers, secondary text. |
+| `surface` / `surface-raised` / `surface-muted` | #FAF7F2 warm (Stitch) / #FFF / #F0ECE5 | Page / cards, inputs, modals, glass base / hover, wells. |
+| `line` / `line-strong` | #E5E0D7 / #D2CBC0 (warm, from surface) | Borders / input borders. |
+| `content` / `-secondary` / `-muted` / `-inverse` | #0F172A / #475569 / #5C6B81 / #FFF | Headings and body / descriptions / metadata, placeholders / on dark. |
 | `success` `warning` `danger` `info` | #16A34A #EAB308 #DC2626 #2563EB | Status. Each also has 50, 100, 200 (tints) and 700 (text on tints). |
 
 Opacity works: `bg-primary/10`, `ring-danger/20`.

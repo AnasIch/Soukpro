@@ -11,7 +11,7 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 - Auth is mock-only: `services/authService.js` (localStorage) behind `context/AuthContext`; screens in `components/auth/`, shell in `layouts/AuthLayout.jsx`
 - Plain JavaScript (`.js` / `.jsx`), no TypeScript
 - Imports are absolute from `src/` (`jsconfig.json` → `baseUrl: "src"`): `import { Button } from 'components/Button'`
-- Design tokens in `src/styles/tokens.css` (mapped in `tailwind.config.js`); UI kit in `src/components/ui/` (see the `soukpro-design-system` skill)
+- Design tokens in `src/styles/tokens.css` (mapped in `tailwind.config.js`), aligned with the Stitch design system: primary #2F3FBF, accent #F2A33A (light amber: navy text on it, never white), surface #FAF7F2, sidebar navy #121A3A; the previous values are kept in a rollback comment at the top of the file. UI kit in `src/components/ui/` (see the `soukpro-design-system` skill)
 - Font: Inter, from Google Fonts in `public/index.html`; base body styles live in `src/index.css`
 - React Router 7 (`react-router-dom`): routes in `src/routes/AppRoutes.jsx`; unbuilt pages fall through to `ComingSoonPage`. Ask before adding other dependencies.
 - Jest note: `package.json` maps `react-router/dom` for CRA's old Jest, and `src/setupTests.js` stubs `matchMedia` (reduced motion on), `IntersectionObserver`, scrolling and `TextEncoder`.

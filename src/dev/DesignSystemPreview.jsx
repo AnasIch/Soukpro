@@ -23,12 +23,12 @@ import { useToast } from 'context/ToastContext';
 import { MotionPreview } from './MotionPreview';
 
 const swatches = [
-  { group: 'Primaire (indigo)', items: [
+  { group: 'Primaire (bleu #2F3FBF)', items: [
     ['primary-50', 'bg-primary-50'], ['primary-100', 'bg-primary-100'], ['primary-300', 'bg-primary-300'],
     ['primary-500', 'bg-primary-500'], ['primary · 600', 'bg-primary'], ['primary-700', 'bg-primary-700'],
     ['primary-900', 'bg-primary-900'],
   ] },
-  { group: 'Accent (orange)', items: [
+  { group: 'Accent (ambre #F2A33A)', items: [
     ['accent-50', 'bg-accent-50'], ['accent-100', 'bg-accent-100'], ['accent-300', 'bg-accent-300'],
     ['accent · 500', 'bg-accent'], ['accent-600', 'bg-accent-600'], ['accent-700', 'bg-accent-700'],
     ['accent-900', 'bg-accent-900'],
