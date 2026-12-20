@@ -95,6 +95,7 @@
   --font-size-small: 0.875rem;   --line-height-small: 1.45;
   --font-size-label: 0.875rem;   --line-height-label: 1.25;
   --font-size-meta: 0.75rem;     --line-height-meta: 1.35;    --tracking-meta: 0.01em;
+  --tracking-eyebrow: 0.08em;    /* uppercase section labels */
 
   /* ── Spacing (base scale = Tailwind's 4px grid) ──────── */
   --space-gutter: 1rem;   /* horizontal page padding */
@@ -155,6 +156,7 @@
   :root {
     --font-size-display: 3.5rem;
     --font-size-h1: 2.25rem;
+    --font-size-h2: 1.75rem;
     --space-gutter: 2rem;
     --space-section: 5rem;
   }

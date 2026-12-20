@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import {
   Badge,
+  Breadcrumbs,
   Button,
   Card,
   CardFooter,
@@ -270,6 +271,12 @@ export function DesignSystemPreview() {
               <Select label="Délai souhaité" options={[{ value: '1w', label: '1 semaine' }, { value: '2w', label: '2 semaines' }]} />
             </div>
           </Modal>
+        </Section>
+
+        <Section title="Fil d'Ariane" description="Breadcrumbs : le dernier élément est la page courante.">
+          <Breadcrumbs
+            items={[{ label: 'Accueil', to: '/' }, { label: 'Catégories', to: '/categories' }, { label: 'Boissons' }]}
+          />
         </Section>
 
         <Section title="Pagination">

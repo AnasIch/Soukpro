@@ -1,0 +1,140 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
+import { MainLayout } from 'layouts/MainLayout';
+import { AuthProvider } from 'context/AuthContext';
+import { CartProvider } from 'context/CartContext';
+import { ToastProvider } from 'context/ToastContext';
+import { featuredProducts, popularCategories } from 'data/selectors';
+import LandingPage from './LandingPage';
+
+function CurrentPath() {
+  const location = useLocation();
+  return <p data-testid="path">{location.pathname + location.search}</p>;
+}
+
+// Renders like App.js (same providers), then lets scroll-reveal observers
+// and counters settle.
+const renderLanding = async () => {
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <MotionConfig reducedMotion="user">
+        <ToastProvider>
+          <AuthProvider>
+            <CartProvider>
+              <Routes>
+                <Route element={<MainLayout />}>
+                  <Route index element={<LandingPage />} />
+                  <Route path="*" element={<CurrentPath />} />
+                </Route>
+              </Routes>
+            </CartProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </MotionConfig>
+    </MemoryRouter>
+  );
+  await act(() => Promise.resolve());
+};
+
+test('renders every section in order', async () => {
+  await renderLanding();
+  const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+  const expected = [
+    /3 étapes/,
+    /approvisionner votre commerce/,
+    /offres de gros/,
+    /en chiffres/,
+    /partenaires fiables/,
+    /Achetez plus malin/,
+    /Développez vos ventes/,
+    /Rejoignez la marketplace/,
+  ];
+  const positions = expected.map((pattern) => headings.findIndex((text) => pattern.test(text)));
+  expect(positions.every((p) => p >= 0)).toBe(true);
+  expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+});
+
+test('previews only six categories, with a link to all of them', async () => {
+  await renderLanding();
+  const section = screen.getByRole('region', { name: /approvisionner votre commerce/ });
+  const links = within(section).getAllByRole('link');
+  popularCategories.forEach((category) => {
+    expect(within(section).getByRole('link', { name: new RegExp(category.name) })).toHaveAttribute(
+      'href',
+      `/categories/${category.slug}`
+    );
+  });
+  expect(links).toHaveLength(7);
+  expect(within(section).getByRole('link', { name: 'Voir toutes les catégories' })).toHaveAttribute('href', '/categories');
+});
+
+test('previews eight featured products, with a link to the catalogue', async () => {
+  await renderLanding();
+  const section = screen.getByRole('region', { name: /offres de gros/ });
+  expect(featuredProducts).toHaveLength(8);
+  expect(within(section).getAllByRole('article')).toHaveLength(8);
+  expect(within(section).getAllByText(/MAD/).length).toBeGreaterThanOrEqual(8);
+  expect(within(section).getByRole('link', { name: 'Voir tous les produits' })).toHaveAttribute('href', '/catalogue');
+});
+
+test('adding a product updates the cart and shows a toast', async () => {
+  await renderLanding();
+  expect(screen.getByRole('link', { name: 'Panier, vide' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /Ajouter Huile d'olive/ }));
+  expect(screen.getByRole('link', { name: 'Panier, 1 produit' })).toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent('Ajouté au panier');
+});
+
+test('out-of-stock products cannot be added', async () => {
+  await renderLanding();
+  expect(screen.getByRole('button', { name: /Farine de blé tendre.*indisponible/ })).toBeDisabled();
+});
+
+test('product details link to /products/:id', async () => {
+  await renderLanding();
+  const section = screen.getByRole('region', { name: /offres de gros/ });
+  expect(within(section).getByRole('link', { name: /Voir les détails de Riz long grain/ })).toHaveAttribute(
+    'href',
+    '/products/riz-long-grain-25kg'
+  );
+});
+
+test('hero search goes to the catalogue with the query', async () => {
+  await renderLanding();
+  const hero = screen.getByRole('region', { name: /meilleurs fournisseurs/ });
+  fireEvent.change(within(hero).getByRole('searchbox'), { target: { value: 'thé vert' } });
+  fireEvent.click(within(hero).getByRole('button', { name: 'Rechercher' }));
+  expect(screen.getByTestId('path')).toHaveTextContent('/catalogue?q=th%C3%A9%20vert');
+});
+
+test('registration buttons point to the right profiles', async () => {
+  await renderLanding();
+  const hero = screen.getByRole('region', { name: /meilleurs fournisseurs/ });
+  expect(within(hero).getByRole('link', { name: 'Créer un compte commerçant' })).toHaveAttribute(
+    'href',
+    '/inscription?profil=commercant'
+  );
+  expect(within(hero).getByRole('link', { name: 'Devenir fournisseur' })).toHaveAttribute(
+    'href',
+    '/inscription?profil=fournisseur'
+  );
+});
+
+test('navbar links go to the separate pages', async () => {
+  await renderLanding();
+  const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
+  expect(within(nav).getByRole('link', { name: 'Accueil' })).toHaveAttribute('aria-current', 'page');
+  expect(within(nav).getByRole('link', { name: 'Catalogue' })).toHaveAttribute('href', '/catalogue');
+  expect(within(nav).getByRole('link', { name: 'Catégories' })).toHaveAttribute('href', '/categories');
+  expect(within(nav).getByRole('link', { name: 'Fournisseurs' })).toHaveAttribute('href', '/fournisseurs');
+});
+
+test('mobile menu toggles', async () => {
+  await renderLanding();
+  const toggle = screen.getByRole('button', { name: 'Ouvrir le menu' });
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByRole('navigation', { name: 'Navigation mobile' })).toBeInTheDocument();
+});

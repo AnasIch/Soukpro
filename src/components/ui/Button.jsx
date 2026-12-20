@@ -8,6 +8,9 @@ const variants = {
     'border border-line-strong bg-surface-raised text-content shadow-control hover:bg-surface-muted active:bg-line',
   ghost: 'text-content-secondary hover:bg-surface-muted hover:text-content active:bg-line',
   danger: 'bg-danger text-content-inverse shadow-control hover:bg-danger-700 active:bg-danger-700',
+  // For dark or primary-colored backgrounds (CTA bands, navy areas).
+  inverse: 'bg-surface-raised text-primary-700 shadow-control hover:bg-primary-50 active:bg-primary-100',
+  'inverse-outline': 'border border-content-inverse/40 text-content-inverse hover:bg-content-inverse/10 active:bg-content-inverse/20',
 };
 
 const sizes = {
@@ -19,10 +22,13 @@ const sizes = {
 const iconOnlySizes = { sm: 'h-9 w-9', md: 'h-11 w-11', lg: 'h-12 w-12' };
 
 /**
- * Button with variants primary | secondary | outline | ghost | danger and
- * sizes sm | md | lg. Pass `iconOnly` with an `aria-label` for icon buttons.
+ * Button with variants primary | secondary | outline | ghost | danger, plus
+ * inverse | inverse-outline for dark backgrounds, and sizes sm | md | lg.
+ * Pass `iconOnly` with an `aria-label` for icon buttons.
+ * Render a link styled as a button with `as={Link} to="/…"` (or `as="a"`).
  */
 export function Button({
+  as: Tag = 'button',
   variant = 'primary',
   size = 'md',
   type = 'button',
@@ -37,16 +43,18 @@ export function Button({
   ref,
   ...props
 }) {
+  const isButton = Tag === 'button';
   return (
-    <button
+    <Tag
       ref={ref}
-      type={type}
-      disabled={disabled || loading}
+      type={isButton ? type : undefined}
+      disabled={isButton ? disabled || loading : undefined}
+      aria-disabled={!isButton && disabled ? true : undefined}
       aria-busy={loading || undefined}
       className={cn(
         'focus-ring inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-control font-semibold',
         'transition-colors duration-fast ease-standard',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
         variants[variant],
         iconOnly ? iconOnlySizes[size] : sizes[size],
         fullWidth && 'w-full',
@@ -57,6 +65,6 @@ export function Button({
       {loading ? <LoadingSpinner size="sm" label={null} /> : leftIcon}
       {children}
       {!loading && rightIcon}
-    </button>
+    </Tag>
   );
 }

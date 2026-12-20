@@ -1,0 +1,56 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { BenefitsSection } from 'components/landing/BenefitsSection';
+import { CategoriesSection } from 'components/landing/CategoriesSection';
+import { CtaSection } from 'components/landing/CtaSection';
+import { FeaturedProductsSection } from 'components/landing/FeaturedProductsSection';
+import { HeroSection } from 'components/landing/HeroSection';
+import { HowItWorksSection } from 'components/landing/HowItWorksSection';
+import { StatsSection } from 'components/landing/StatsSection';
+import { SuppliersSection } from 'components/landing/SuppliersSection';
+import { PHOTOS } from 'data/images';
+import { merchantBenefits, supplierBenefits } from 'data/landing';
+import { ROUTES } from 'data/navigation';
+
+export default function LandingPage() {
+  const { hash } = useLocation();
+
+  // Arriving from another page with /#section: scroll once it is rendered.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
+
+  return (
+    <>
+      <title>SoukPro · Marketplace B2B de gros au Maroc</title>
+      <HeroSection />
+      <HowItWorksSection />
+      <CategoriesSection />
+      <FeaturedProductsSection />
+      <StatsSection />
+      <SuppliersSection />
+      <BenefitsSection
+        id="commercants"
+        eyebrow="Pour les commerçants"
+        title="Achetez plus malin, vendez plus"
+        description="Épiceries, supérettes, cafés, papeteries : SoukPro simplifie tout votre approvisionnement."
+        benefits={merchantBenefits}
+        photo={PHOTOS.groceryAisle}
+        photoAlt="Rayons bien approvisionnés d'une supérette"
+        cta={{ label: 'Créer un compte commerçant', to: ROUTES.registerMerchant }}
+      />
+      <BenefitsSection
+        id="fournisseurs-avantages"
+        eyebrow="Pour les fournisseurs"
+        title="Développez vos ventes en gros"
+        description="Grossistes, fabricants et distributeurs : touchez de nouveaux clients sans effort commercial supplémentaire."
+        benefits={supplierBenefits}
+        photo={PHOTOS.warehouseStock}
+        photoAlt="Entrepôt rempli de cartons prêts à être expédiés"
+        cta={{ label: 'Devenir fournisseur', to: ROUTES.registerSupplier }}
+        layout="panel"
+      />
+      <CtaSection />
+    </>
+  );
+}

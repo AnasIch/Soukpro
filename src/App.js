@@ -1,14 +1,23 @@
+import { BrowserRouter } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
+import { AuthProvider } from 'context/AuthContext';
+import { CartProvider } from 'context/CartContext';
 import { ToastProvider } from 'context/ToastContext';
-import { DesignSystemPreview } from 'dev/DesignSystemPreview';
+import { AppRoutes } from 'routes/AppRoutes';
 
 function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <ToastProvider>
-        <DesignSystemPreview />
-      </ToastProvider>
-    </MotionConfig>
+    <BrowserRouter>
+      <MotionConfig reducedMotion="user">
+        <ToastProvider>
+          <AuthProvider>
+            <CartProvider>
+              <AppRoutes />
+            </CartProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </MotionConfig>
+    </BrowserRouter>
   );
 }
 

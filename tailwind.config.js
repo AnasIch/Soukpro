@@ -82,6 +82,9 @@ module.exports = {
         semibold: 'var(--font-weight-semibold)',
         bold: 'var(--font-weight-bold)',
       },
+      letterSpacing: {
+        eyebrow: 'var(--tracking-eyebrow)',
+      },
       spacing: {
         gutter: 'var(--space-gutter)',
         section: 'var(--space-section)',

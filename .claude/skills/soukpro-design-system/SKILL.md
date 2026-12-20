@@ -1,6 +1,6 @@
 ---
 name: soukpro-design-system
-description: SoukPro's B2B design system — color, typography, spacing, radius, shadow and motion tokens, and the UI kit in src/components/ui (Button, Input, Select, Badge, Card, Modal, Dropdown, SearchBar, Pagination, LoadingSpinner, Skeleton, EmptyState, Toast). Use whenever creating or restyling any SoukPro UI.
+description: SoukPro's B2B design system — color, typography, spacing, radius, shadow and motion tokens, and the UI kit in src/components/ui (Button, Input, PasswordInput, Textarea, Checkbox, Select, Badge, Breadcrumbs, Card, Modal, Dropdown, SearchBar, Pagination, LoadingSpinner, Skeleton, EmptyState, Toast). Use whenever creating or restyling any SoukPro UI.
 ---
 
 # SoukPro design system
@@ -39,7 +39,7 @@ Opacity works: `bg-primary/10`, `ring-danger/20`.
 |---|---|---|
 | `text-display` | Hero / display headings | 36 → 48 → 56px, bold |
 | `text-h1` | Page heading | 28 → 32 → 36px, bold |
-| `text-h2` | Section heading | 22 → 24px, semibold |
+| `text-h2` | Section heading | 22 → 24 → 28px, semibold |
 | `text-h3` | Card / subsection heading | 18px, semibold |
 | `text-body-lg` | Lead paragraph | 18px |
 | `text-body` | Body text (default) | 16px |
@@ -47,7 +47,7 @@ Opacity works: `bg-primary/10`, `ring-danger/20`.
 | `text-label` | Form labels, buttons | 14px, medium |
 | `text-meta` | Metadata, badges | 12px, medium |
 
-Sizes respond through the tokens, so no `md:text-…` is needed. Each class sets its own weight; override with `font-*` if needed.
+Sizes respond through the tokens, so no `md:text-…` is needed. Section labels above titles ("eyebrows") use `text-meta font-semibold uppercase tracking-eyebrow text-primary-700`. Each class sets its own weight; override with `font-*` if needed.
 
 ## Spacing, layout, shape
 
@@ -61,19 +61,21 @@ Sizes respond through the tokens, so no `md:text-…` is needed. Each class sets
 
 ## Components (src/components/ui)
 
-- **Button**: `variant` primary | secondary | outline | ghost | danger; `size` sm | md | lg (md = 44px touch target, sm for dense desktop only); `loading`, `disabled`, `fullWidth`, `leftIcon`, `rightIcon`, `iconOnly` (requires `aria-label`).
-- **Input / Select**: `label`, `hint`, `error`, `required`, `disabled`; label, hint and error are wired with `aria-describedby` / `aria-invalid`. Select is native; `options=[{value,label}]`, `placeholder`.
+- **Button**: `variant` primary | secondary | outline | ghost | danger, plus inverse | inverse-outline on dark/primary backgrounds; `as={Link} to=…` renders a link styled as a button; `size` sm | md | lg (md = 44px touch target, sm for dense desktop only); `loading`, `disabled`, `fullWidth`, `leftIcon`, `rightIcon`, `iconOnly` (requires `aria-label`).
+- **Input / Select**: `label`, `hint`, `error`, `required`, `disabled`; label, hint and error are wired with `aria-describedby` / `aria-invalid`. Select is native; `options=[{value,label}]`, `placeholder`. Input also takes `leftIcon` (decorative, at the start) and `endAdornment` (interactive, at the end).
+- **PasswordInput**: Input with a show/hide toggle (`aria-pressed`). **Textarea**: same props as Input, plus `maxLength` shows a counter. **Checkbox**: `label` (may contain links), `error`.
 - **Badge**: `variant` neutral | primary | accent | success | warning | danger | info; `dot`.
 - **Card** (+ `CardHeader`, `CardFooter`): `padding` none | sm | md | lg; `interactive` adds the hover lift (use with `as="a"` or `as="button"`).
 - **Modal**: `open`, `onClose`, `title`, `description`, `footer`, `size` sm | md | lg. Traps focus, closes on Escape and overlay click, locks scroll, and is a bottom sheet on mobile.
 - **Dropdown**: `label`, `items=[{label,onSelect,icon,danger,disabled}|{separator:true}]`, `align`. Full keyboard support.
 - **SearchBar**: `value`/`onChange(value)` or uncontrolled, `onSearch(query)`, `showSubmit`.
+- **Breadcrumbs**: `items=[{label,to}]`; the last item is the current page (`aria-current`).
 - **Pagination**: `page`, `totalPages`, `onPageChange`. Numbers from `sm` up, "Page X sur Y" on mobile.
 - **LoadingSpinner**: `size`; announced via `label` (pass `null` when the parent is already busy).
 - **Skeleton**: `variant` text | circle | rect, `lines`; mark the loading region `aria-busy="true"`.
 - **EmptyState**: `icon`, `title`, `description`, `action`.
 - **Toast**: `const toast = useToast(); toast.success(title, { description, duration })`, plus `.warning`, `.danger`, `.info`.
-- **Icons**: `SearchIcon`, `XIcon`, `Chevron*Icon`, `CheckCircleIcon`, `AlertTriangleIcon`, `AlertCircleIcon`, `InfoIcon`, `InboxIcon`, `PlusIcon`.
+- **Icons**: see `src/components/ui/icons.jsx` (search, close, chevrons, status, cart, bell, menu, map pin, verified badge, truck, package, etc.). Add new ones there, same 24×24 stroke style. `lucide-react` is also installed (used by the auth screens); prefer it for new icons rather than drawing more by hand.
 
 Default UI copy (aria labels, "Précédent", "Fermer"…) is French, matching `<html lang="fr">`.
 

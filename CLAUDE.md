@@ -7,11 +7,14 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 - React 19, bootstrapped with Create React App (`react-scripts` 5)
 - Tailwind CSS 3 (`tailwind.config.js`, directives in `src/index.css`)
 - Framer Motion 15 for animation (see the `scroll-animations` skill)
+- Lucide React (`lucide-react`) for icons, alongside the older hand-drawn set in `components/ui/icons.jsx`
+- Auth is mock-only: `services/authService.js` (localStorage) behind `context/AuthContext`; screens in `components/auth/`, shell in `layouts/AuthLayout.jsx`
 - Plain JavaScript (`.js` / `.jsx`), no TypeScript
 - Imports are absolute from `src/` (`jsconfig.json` → `baseUrl: "src"`): `import { Button } from 'components/Button'`
 - Design tokens in `src/styles/tokens.css` (mapped in `tailwind.config.js`); UI kit in `src/components/ui/` (see the `soukpro-design-system` skill)
 - Font: Inter, from Google Fonts in `public/index.html`; base body styles live in `src/index.css`
-- Not installed yet: a router (`react-router-dom`). Ask before adding dependencies.
+- React Router 7 (`react-router-dom`): routes in `src/routes/AppRoutes.jsx`; unbuilt pages fall through to `ComingSoonPage`. Ask before adding other dependencies.
+- Jest note: `package.json` maps `react-router/dom` for CRA's old Jest, and `src/setupTests.js` stubs `matchMedia` (reduced motion on), `IntersectionObserver`, scrolling and `TextEncoder`.
 
 ## Commands
 
@@ -24,10 +27,10 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 | Folder        | Holds |
 |---------------|-------|
 | `assets/`     | Images, icons, fonts |
-| `components/` | `ui/` = design-system kit; feature components (`ProductCard`) beside it, PascalCase |
+| `components/` | `ui/` = design-system kit, `motion/` = animation building blocks, `layout/` = Navbar/Footer/Logo, plus feature folders (`landing/`, `product/`, `supplier/`), PascalCase |
 | `pages/`      | One component per route (`HomePage`, `ProductPage`) |
 | `layouts/`    | Page shells (header, footer, sidebar) wrapping pages |
-| `data/`       | Static/mock data (product lists, categories) |
+| `data/`       | Mock data and content (products, categories, suppliers, landing copy, navigation/routes) — never inline large datasets in JSX |
 | `routes/`     | Route definitions |
 | `services/`   | API calls and external integrations; no JSX |
 | `hooks/`      | Custom hooks, named `useSomething` |
