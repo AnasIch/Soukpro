@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
-import { ExternalLink, PauseCircle, PlayCircle } from 'lucide-react';
+import { ExternalLink, PauseCircle, PlayCircle, Trash2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from 'components/shadcn/sheet';
 import { Button, StatusBadge } from 'components/ui';
 import { ADMIN_ROUTES } from 'data/adminNavigation';
 import { formatDate, formatDateTime, formatNumber } from 'utils/format';
-import { canReactivate, canSuspend, suspendHint } from './accountActions';
+import { canDelete, canReactivate, canSuspend, suspendHint } from './accountActions';
 import { RoleBadge } from './RoleBadge';
 import { UserAvatar } from './UserAvatar';
 
@@ -105,13 +105,19 @@ export function UserDetailsSheet({ user, actor, open, onOpenChange, onAction }) 
               )}
             </div>
 
-            {(canSuspend(actor, user) || canReactivate(user)) && (
-              <SheetFooter className="border-t border-border">
-                {canSuspend(actor, user) ? (
+            {(canSuspend(actor, user) || canReactivate(user) || canDelete(actor, user)) && (
+              <SheetFooter className="flex-wrap gap-2 border-t border-border sm:justify-between">
+                {canDelete(actor, user) && (
+                  <Button variant="ghost" className="!text-danger-700 hover:!bg-danger-50" leftIcon={<Trash2 className="h-4 w-4" />} onClick={() => onAction('delete')}>
+                    Supprimer
+                  </Button>
+                )}
+                {canSuspend(actor, user) && (
                   <Button variant="danger" leftIcon={<PauseCircle className="h-4 w-4" />} onClick={() => onAction('suspend')}>
                     Suspendre le compte
                   </Button>
-                ) : (
+                )}
+                {canReactivate(user) && (
                   <Button leftIcon={<PlayCircle className="h-4 w-4" />} onClick={() => onAction('reactivate')}>
                     Réactiver le compte
                   </Button>

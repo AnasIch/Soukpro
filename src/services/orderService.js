@@ -9,8 +9,12 @@ export function toAdminOrder(db, order) {
   const supplier = db.suppliers.find((item) => item.id === order.supplierId);
   return {
     ...order,
-    merchant: { id: merchant?.id, name: merchant?.name ?? 'Compte supprimé', businessName: merchant?.businessName ?? '', city: order.city },
-    supplier: { id: supplier?.id, name: supplier?.name ?? 'Fournisseur supprimé', city: supplier?.city ?? '' },
+    merchant: merchant
+      ? { id: merchant.id, name: merchant.name, businessName: merchant.businessName ?? '', city: order.city }
+      : { id: null, deleted: true, name: order.deletedMerchant?.name ?? 'Compte supprimé', businessName: order.deletedMerchant?.businessName ?? 'Compte supprimé', city: order.city },
+    supplier: supplier
+      ? { id: supplier.id, name: supplier.name, city: supplier.city ?? '' }
+      : { id: null, deleted: true, name: order.deletedSupplier?.name ?? 'Fournisseur supprimé', city: order.deletedSupplier?.city ?? '' },
     lineCount: order.lines.length,
   };
 }

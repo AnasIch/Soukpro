@@ -7,7 +7,7 @@ import { publicUser } from './authService';
 import { ServiceError } from './errors';
 import { updateDb } from './mock/db';
 import { applySupplierAction, findOrThrow, nowIso, requireAdmin } from './mock/mutations';
-import { suspensionBlockReason } from './rules';
+import { deletionBlockReason, suspensionBlockReason } from './rules';
 import { getSessionUser } from './session';
 
 const withStats = (db, user) => {
@@ -72,4 +72,48 @@ export function suspendUser(id) {
 /** PATCH /admin/users/:id/reactivate */
 export function reactivateUser(id) {
   return request({ method: 'PATCH', path: `/admin/users/${id}/reactivate`, mock: () => setUserStatus(id, 'ACTIVE') });
+}
+
+/**
+ * DELETE /admin/users/:id: not yourself, never an admin. Orders are kept
+ * (history and revenue) with the account's names frozen on them. A
+ * supplier account takes its supplier and its products with it.
+ */
+export function deleteUser(id) {
+  return request({
+    method: 'DELETE',
+    path: `/admin/users/${id}`,
+    mock: () => {
+      let removed;
+      updateDb((db) => {
+        const actor = requireAdmin(db, getSessionUser());
+        const target = findOrThrow(db.users, id, 'Compte');
+        const reason = deletionBlockReason(actor, target);
+        if (reason) throw new ServiceError('forbidden', reason);
+        removed = withStats(db, target);
+
+        const supplierId = target.role === ROLE_KEYS.supplier ? target.supplierId : null;
+        const supplier = supplierId && db.suppliers.find((item) => item.id === supplierId);
+        return {
+          ...db,
+          users: db.users.filter((user) => user.id !== id),
+          suppliers: supplierId ? db.suppliers.filter((item) => item.id !== supplierId) : db.suppliers,
+          products: supplierId ? db.products.filter((product) => product.supplierId !== supplierId) : db.products,
+          notifications: db.notifications.filter(
+            (notification) => notification.recipient !== id && (!supplierId || notification.supplierId !== supplierId)
+          ),
+          orders: db.orders.map((order) => {
+            if (order.merchantId === id) {
+              return { ...order, deletedMerchant: { name: target.name, businessName: target.businessName ?? '' } };
+            }
+            if (supplier && order.supplierId === supplierId) {
+              return { ...order, deletedSupplier: { name: supplier.name, city: supplier.city ?? '' } };
+            }
+            return order;
+          }),
+        };
+      });
+      return removed;
+    },
+  });
 }

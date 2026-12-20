@@ -61,3 +61,18 @@ test('an admin account cannot be suspended', async () => {
   await waitFor(() => expect(within(sheet).getByText('Un administrateur ne peut pas être suspendu.')).toBeInTheDocument());
   expect(within(sheet).queryByRole('button', { name: /Suspendre/ })).not.toBeInTheDocument();
 });
+
+test('deletes a merchant after confirmation and keeps its orders', async () => {
+  renderPage('/admin/utilisateurs?compte=u-m-02');
+  const sheet = await screen.findByRole('dialog', {}, SLOW);
+  const name = within(sheet).getByRole('heading', { level: 2 }).textContent;
+  fireEvent.click(await within(sheet).findByRole('button', { name: 'Supprimer' }));
+
+  const confirm = await screen.findByRole('alertdialog');
+  expect(confirm).toHaveTextContent('irréversible');
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Supprimer le compte' }));
+
+  expect(await screen.findByText('Compte supprimé')).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(screen.queryByRole('cell', { name: new RegExp(name) })).not.toBeInTheDocument();
+});

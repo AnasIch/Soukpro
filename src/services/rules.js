@@ -92,3 +92,11 @@ export function suspensionBlockReason(actor, target) {
   if (target.role === 'admin') return 'Un administrateur ne peut pas être suspendu.';
   return '';
 }
+
+/** '' when `actor` may delete `target`, otherwise the reason. */
+export function deletionBlockReason(actor, target) {
+  if (!actor || actor.role !== 'admin') return 'Seul un administrateur peut supprimer un compte.';
+  if (actor.id === target.id) return 'Vous ne pouvez pas supprimer votre propre compte.';
+  if (target.role === 'admin') return 'Un administrateur ne peut pas être supprimé.';
+  return '';
+}

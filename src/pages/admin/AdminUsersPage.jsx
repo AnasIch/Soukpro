@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Eye, PauseCircle, PlayCircle, Users } from 'lucide-react';
+import { Eye, PauseCircle, PlayCircle, Trash2, Users } from 'lucide-react';
 import { AccountStatusDialog } from 'components/admin/AccountStatusDialog';
-import { canReactivate, canSuspend } from 'components/admin/accountActions';
+import { canDelete, canReactivate, canSuspend } from 'components/admin/accountActions';
 import { AdminPageHeader } from 'components/admin/AdminPageHeader';
 import { DataTable } from 'components/admin/DataTable';
 import { RoleBadge } from 'components/admin/RoleBadge';
@@ -121,6 +121,13 @@ export default function AdminUsersPage() {
       separatorBefore: true,
       onSelect: () => setPending({ user, action: 'reactivate' }),
     },
+    canDelete(actor, user) && {
+      label: 'Supprimer le compte',
+      icon: Trash2,
+      variant: 'destructive',
+      separatorBefore: true,
+      onSelect: () => setPending({ user, action: 'delete' }),
+    },
   ];
 
   const tabs = [
@@ -134,7 +141,7 @@ export default function AdminUsersPage() {
       <Tabs value={role} onValueChange={setRole} className="flex flex-col gap-6">
         <AdminPageHeader
           title="Utilisateurs"
-          description="Les comptes commerçants, fournisseurs et administrateurs. Suspendez un compte pour bloquer sa connexion."
+          description="Les comptes commerçants, fournisseurs et administrateurs. Suspendez un compte pour bloquer sa connexion, supprimez-le pour l’effacer."
         >
           <TabsList aria-label="Filtrer par rôle" className="self-start">
             {tabs.map((tab) => (
@@ -177,7 +184,11 @@ export default function AdminUsersPage() {
         onOpenChange={(open) => !open && closeDetails()}
         onAction={(action) => setPending({ user: details, action })}
       />
-      <AccountStatusDialog pending={pending} onClose={() => setPending(null)} />
+      <AccountStatusDialog
+        pending={pending}
+        onClose={() => setPending(null)}
+        onDone={(action) => action === 'delete' && closeDetails()}
+      />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 // Which account actions the admin UI offers, mirroring the service rules
 // (services/rules suspensionBlockReason). The services enforce them again.
-import { suspensionBlockReason } from 'services/rules';
+import { deletionBlockReason, suspensionBlockReason } from 'services/rules';
 
 /** Can `actor` suspend `user` now? (active, not an admin, not themself; a supplier must be approved) */
 export function canSuspend(actor, user) {
@@ -20,3 +20,6 @@ export function suspendHint(actor, user) {
   }
   return '';
 }
+
+/** Can `actor` delete `user`? (not an admin, not themself) */
+export const canDelete = (actor, user) => !deletionBlockReason(actor, user);

@@ -170,3 +170,32 @@ describe('accounts', () => {
     expect(user).not.toHaveProperty('password');
   });
 });
+
+describe('deleteUser', () => {
+  test('removes a merchant and keeps its orders with the frozen name', async () => {
+    const { deleteUser, listUsers } = require('./userService');
+    const { listOrders } = require('./orderService');
+    const before = (await listOrders()).filter((order) => order.merchant.id === 'u-m-02');
+    await deleteUser('u-m-02');
+    expect((await listUsers()).some((user) => user.id === 'u-m-02')).toBe(false);
+    const after = (await listOrders()).filter((order) => order.merchant.deleted);
+    expect(after).toHaveLength(before.length);
+    expect(before.length).toBeGreaterThan(0);
+    expect(after[0].merchant.businessName).toBe(before[0].merchant.businessName);
+  });
+
+  test('removes a supplier account with its supplier and products', async () => {
+    const { deleteUser } = require('./userService');
+    const { listProducts } = require('./productService');
+    const { listSuppliers } = require('./supplierService');
+    await deleteUser('u-s-karton-pro');
+    expect((await listSuppliers()).some((supplier) => supplier.id === 'karton-pro')).toBe(false);
+    expect((await listProducts()).some((product) => product.supplierId === 'karton-pro')).toBe(false);
+  });
+
+  test('refuses to delete an admin or yourself', async () => {
+    const { deleteUser } = require('./userService');
+    await expect(deleteUser('u-admin-2')).rejects.toThrow('Un administrateur ne peut pas être supprimé.');
+    await expect(deleteUser('u-admin')).rejects.toThrow('Vous ne pouvez pas supprimer votre propre compte.');
+  });
+});

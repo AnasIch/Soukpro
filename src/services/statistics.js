@@ -133,8 +133,11 @@ export function ordersByCity(orders, limit = 8) {
  */
 export function recentActivity(db, limit = 10) {
   const events = [];
-  const merchantName = (id) => db.users.find((user) => user.id === id)?.businessName ?? 'Un commerçant';
-  const supplierName = (id) => db.suppliers.find((supplier) => supplier.id === id)?.name ?? 'Un fournisseur';
+  // Deleted accounts keep their names on their orders (deletedMerchant / deletedSupplier).
+  const merchantName = (order) =>
+    db.users.find((user) => user.id === order.merchantId)?.businessName ?? order.deletedMerchant?.businessName ?? 'Un commerçant';
+  const supplierName = (order) =>
+    db.suppliers.find((supplier) => supplier.id === order.supplierId)?.name ?? order.deletedSupplier?.name ?? 'Un fournisseur';
 
   db.orders.forEach((order) => {
     events.push({
@@ -142,7 +145,7 @@ export function recentActivity(db, limit = 10) {
       type: 'order',
       at: order.createdAt,
       title: `Nouvelle commande ${order.id}`,
-      detail: `${merchantName(order.merchantId)} chez ${supplierName(order.supplierId)}`,
+      detail: `${merchantName(order)} chez ${supplierName(order)}`,
       to: `/admin/commandes?commande=${order.id}`,
     });
     const last = order.history[order.history.length - 1];
@@ -152,7 +155,7 @@ export function recentActivity(db, limit = 10) {
         type: last.status === 'DELIVERED' ? 'order-delivered' : 'order-closed',
         at: last.at,
         title: `Commande ${order.id} ${ORDER_STATUSES[last.status].label.toLowerCase()}`,
-        detail: supplierName(order.supplierId),
+        detail: supplierName(order),
         to: `/admin/commandes?commande=${order.id}`,
       });
     }
