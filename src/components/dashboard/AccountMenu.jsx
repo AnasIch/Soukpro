@@ -9,12 +9,14 @@ import {
   DropdownMenuTrigger,
 } from 'components/shadcn/dropdown-menu';
 import { useAuth } from 'context/AuthContext';
-import { ADMIN_ROUTES } from 'data/adminNavigation';
 import { AUTH_ROUTES } from 'data/auth';
-import { UserAvatar } from './UserAvatar';
+import { UserAvatar } from 'components/admin/UserAvatar';
 
-/** Topbar account menu: who is signed in, settings, public site, sign out. */
-export function AdminUserMenu() {
+/**
+ * Topbar account menu: who is signed in, settings, public site, sign out.
+ * `roleLabel`: shown under the name; `settingsTo`: the area's settings page.
+ */
+export function AccountMenu({ roleLabel, settingsTo }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -32,7 +34,7 @@ export function AdminUserMenu() {
         <UserAvatar name={user.name} className="bg-primary text-content-inverse" />
         <span className="hidden text-start md:block">
           <span className="block text-small font-semibold leading-tight text-content">{user.name}</span>
-          <span className="block text-meta leading-tight text-content-muted">Administrateur</span>
+          <span className="block text-meta leading-tight text-content-muted">{roleLabel}</span>
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
@@ -41,7 +43,7 @@ export function AdminUserMenu() {
           <span className="block truncate text-content-muted">{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => navigate(ADMIN_ROUTES.settings)}>
+        <DropdownMenuItem onSelect={() => navigate(settingsTo)}>
           <Settings aria-hidden="true" />
           Paramètres
         </DropdownMenuItem>

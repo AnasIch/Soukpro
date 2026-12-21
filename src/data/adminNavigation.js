@@ -1,4 +1,5 @@
 import { BarChart3, LayoutDashboard, Package, Receipt, Settings, Store, Tags, Users } from 'lucide-react';
+import { findNavigationPage } from './dashboardNavigation';
 
 // Administration sidebar. `badge`: a live count shown next to the entry
 // (see layouts/AdminLayout.jsx). `end`: active on the exact path only.
@@ -43,9 +44,25 @@ export const adminNavigation = [
 ];
 
 /** The navigation entry for a path (longest match), for the breadcrumb. */
-export function findAdminPage(pathname) {
-  const items = adminNavigation.flatMap((section) => section.items);
-  return items
-    .filter((item) => (item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`)))
-    .sort((a, b) => b.to.length - a.to.length)[0];
-}
+export const findAdminPage = (pathname) => findNavigationPage(adminNavigation, pathname);
+
+/** Where an admin notification leads. */
+const adminNotificationLink = (notification) =>
+  notification.productId
+    ? `${ADMIN_ROUTES.products}?produit=${notification.productId}`
+    : notification.supplierId
+      ? `${ADMIN_ROUTES.suppliers}?fournisseur=${notification.supplierId}`
+      : ADMIN_ROUTES.dashboard;
+
+/** The administration area, for layouts/DashboardLayout. */
+export const adminArea = {
+  label: 'Administration',
+  home: ADMIN_ROUTES.dashboard,
+  navigation: adminNavigation,
+  sidebarLabel: 'Navigation de l’administration',
+  storageKey: 'soukpro.admin.sidebar',
+  findPage: findAdminPage,
+  roleLabel: 'Administrateur',
+  settingsTo: ADMIN_ROUTES.settings,
+  notificationLink: adminNotificationLink,
+};

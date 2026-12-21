@@ -9,24 +9,17 @@ import {
   DropdownMenuTrigger,
 } from 'components/shadcn/dropdown-menu';
 import { useToast } from 'context/ToastContext';
-import { ADMIN_ROUTES } from 'data/adminNavigation';
 import { useServiceQuery } from 'hooks/useServiceQuery';
 import { cn } from 'lib/utils';
 import { listNotifications, markAllNotificationsRead, markNotificationRead } from 'services/notificationService';
 import { formatRelativeTime } from 'utils/format';
 
-const linkFor = (notification) =>
-  notification.productId
-    ? `${ADMIN_ROUTES.products}?produit=${notification.productId}`
-    : notification.supplierId
-      ? `${ADMIN_ROUTES.suppliers}?fournisseur=${notification.supplierId}`
-      : ADMIN_ROUTES.dashboard;
-
 /**
- * Topbar bell: unread count, the latest notifications (new supplier
- * requests…), mark as read, and a link to what each one is about.
+ * Topbar bell: unread count, the latest notifications of the signed-in
+ * account, mark as read. `linkFor(notification)`: where a click leads
+ * (each area knows its own pages).
  */
-export function NotificationsMenu() {
+export function NotificationsMenu({ linkFor }) {
   const navigate = useNavigate();
   const toast = useToast();
   const { data } = useServiceQuery(listNotifications);

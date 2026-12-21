@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { LoadingSpinner } from 'components/ui';
+import { adminArea } from 'data/adminNavigation';
+import { supplierArea } from 'data/supplierNavigation';
 import { AuthLayout } from 'layouts/AuthLayout';
 import { MainLayout } from 'layouts/MainLayout';
 import CataloguePage from 'pages/CataloguePage';
@@ -21,7 +23,8 @@ const DesignSystemPreview = lazy(() =>
 
 const AdminLayout = lazy(() => import('layouts/AdminLayout').then((module) => ({ default: module.AdminLayout })));
 const AdminDashboardPage = lazy(() => import('pages/admin/AdminDashboardPage'));
-const AdminComingSoonPage = lazy(() => import('pages/admin/AdminComingSoonPage'));
+const AreaComingSoonPage = lazy(() => import('pages/dashboard/AreaComingSoonPage'));
+const SupplierLayout = lazy(() => import('layouts/SupplierLayout').then((module) => ({ default: module.SupplierLayout })));
 const AdminUsersPage = lazy(() => import('pages/admin/AdminUsersPage'));
 const AdminSuppliersPage = lazy(() => import('pages/admin/AdminSuppliersPage'));
 const AdminCategoriesPage = lazy(() => import('pages/admin/AdminCategoriesPage'));
@@ -77,7 +80,21 @@ export function AppRoutes() {
         <Route path="commandes" element={<AdminOrdersPage />} />
         <Route path="statistiques" element={<AdminStatisticsPage />} />
         <Route path="parametres" element={<AdminSettingsPage />} />
-        <Route path="*" element={<AdminComingSoonPage />} />
+        <Route path="*" element={<AreaComingSoonPage area={adminArea} />} />
+      </Route>
+      {/* Supplier space: suppliers only, same shell as the administration. */}
+      <Route
+        path={supplierArea.home}
+        element={
+          <RequireRole role="fournisseur">
+            <Suspense fallback={routeFallback}>
+              <SupplierLayout />
+            </Suspense>
+          </RequireRole>
+        }
+      >
+        <Route index element={<AreaComingSoonPage area={supplierArea} />} />
+        <Route path="*" element={<AreaComingSoonPage area={supplierArea} />} />
       </Route>
       {/* Development-only UI kit preview */}
       <Route

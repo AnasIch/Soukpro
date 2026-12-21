@@ -7,7 +7,7 @@ import { useAuth } from 'context/AuthContext';
 import { useToast } from 'context/ToastContext';
 import { AUTH_ROUTES } from 'data/auth';
 import { useForm } from 'hooks/useForm';
-import { DEMO_ACCOUNT, DEMO_ADMIN, homeForRole } from 'services/authService';
+import { DEMO_ACCOUNT, DEMO_ADMIN, DEMO_SUPPLIER, homeForRole } from 'services/authService';
 import { rules } from 'utils/validation';
 import { AuthHeading, BackLink, FormAlert, GoogleButton, OrDivider } from './AuthParts';
 
@@ -127,6 +127,14 @@ export function LoginForm({ focusOnMount }) {
           </p>
           <button type="button" onClick={() => fillDemo(DEMO_ADMIN)} className="focus-ring mt-1 rounded-sm font-medium text-primary-700 hover:underline">
             Remplir avec le compte administrateur
+          </button>
+        </div>
+        <div className="border-t border-line pt-3">
+          <p>
+            <span className="font-medium text-content">Fournisseur (démo) :</span> {DEMO_SUPPLIER.email} · {DEMO_SUPPLIER.password}
+          </p>
+          <button type="button" onClick={() => fillDemo(DEMO_SUPPLIER)} className="focus-ring mt-1 rounded-sm font-medium text-primary-700 hover:underline">
+            Remplir avec le compte fournisseur
           </button>
         </div>
       </div>

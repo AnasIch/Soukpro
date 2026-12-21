@@ -15,6 +15,6 @@ export function RequireRole({ role, children }) {
   if (!user) {
     return <Navigate to={AUTH_ROUTES.login} replace state={{ from: location.pathname + location.search }} />;
   }
-  if (user.role !== role) return <ForbiddenPage />;
+  if (user.role !== role) return <ForbiddenPage role={role} />;
   return children ?? <Outlet />;
 }

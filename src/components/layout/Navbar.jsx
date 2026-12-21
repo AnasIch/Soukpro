@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Button, Dropdown, SearchBar, BellIcon, CartIcon, CheckIcon, ChevronDownIcon } from 'components/ui';
 import { useAuth } from 'context/AuthContext';
 import { useCart } from 'context/CartContext';
+import { ROLE_AREAS } from 'data/dashboardNavigation';
 import { ROUTES, mainNav, utilityMessages } from 'data/navigation';
 import { useClickOutside } from 'hooks/useClickOutside';
 import { useMediaQuery } from 'hooks/useMediaQuery';
@@ -36,7 +37,7 @@ const MENU_EXIT_MS = 600; // matches the .site-header__menu transition
 function AccountMenu({ user, onLogout }) {
   const navigate = useNavigate();
   const items = [
-    ...(user.role === 'admin' ? [{ label: 'Administration', onSelect: () => navigate('/admin') }, { separator: true }] : []),
+    ...(ROLE_AREAS[user.role] ? [{ label: ROLE_AREAS[user.role].label, onSelect: () => navigate(ROLE_AREAS[user.role].to) }, { separator: true }] : []),
     { label: 'Se déconnecter', onSelect: onLogout },
   ];
   return (
@@ -368,9 +369,9 @@ export function Navbar() {
               <div className="site-header__menu-item mt-auto" style={nextStep()}>
                 {user ? (
                   <div className="grid gap-3">
-                    {user.role === 'admin' && (
-                      <Button as={Link} to="/admin" size="lg" fullWidth>
-                        Administration
+                    {ROLE_AREAS[user.role] && (
+                      <Button as={Link} to={ROLE_AREAS[user.role].to} size="lg" fullWidth>
+                        {ROLE_AREAS[user.role].label}
                       </Button>
                     )}
                     <Button variant="outline" size="lg" fullWidth onClick={logout}>

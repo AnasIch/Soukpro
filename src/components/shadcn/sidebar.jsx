@@ -87,7 +87,7 @@ export function Sidebar({ label = 'Menu', className, children }) {
           className={cn('w-72 max-w-[85vw] gap-0 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground', className)}
         >
           <SheetTitle className="sr-only">{label}</SheetTitle>
-          <SheetDescription className="sr-only">Navigation de l’administration</SheetDescription>
+          <SheetDescription className="sr-only">Pages de l’espace, à ouvrir d’un toucher.</SheetDescription>
           <div data-state="expanded" className="group/sidebar flex h-full flex-col">
             {children}
           </div>

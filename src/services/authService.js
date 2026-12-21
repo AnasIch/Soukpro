@@ -2,6 +2,7 @@
 // API (Spring Boot) so callers will not change when real endpoints replace
 // the mocks. Accounts live in the demo store (services/mock/db).
 import { DEMO_PASSWORD, ROLE_KEYS } from 'data/accounts';
+import { ROLE_AREAS } from 'data/dashboardNavigation';
 import { request } from './api';
 import { ServiceError } from './errors';
 import { addSupplierRequest } from './mock/mutations';
@@ -12,9 +13,10 @@ export const ROLES = ROLE_KEYS;
 /** Demo accounts, shown on the login screen. */
 export const DEMO_ACCOUNT = { email: 'demo@soukpro.ma', password: DEMO_PASSWORD, name: 'Yassine Alaoui' };
 export const DEMO_ADMIN = { email: 'admin@soukpro.ma', password: 'Admin2026!', name: 'Salma Idrissi' };
+export const DEMO_SUPPLIER = { email: 'contact@derb-omar-distribution.demo.soukpro.ma', password: DEMO_PASSWORD, name: 'Mustapha Kabbaj' };
 
 /** Where each role lands after signing in. */
-export const homeForRole = (role) => (role === ROLES.admin ? '/admin' : '/');
+export const homeForRole = (role) => ROLE_AREAS[role]?.to ?? '/';
 
 /** Account status as the app sees it: a supplier account follows its supplier. */
 export function accountStatus(db, user) {
