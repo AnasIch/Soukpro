@@ -3,6 +3,8 @@ name: ui-ux-design
 description: UX and layout guidance for SoukPro — page structure, marketplace patterns (product listing, product page, cart, checkout), responsiveness and accessibility. Use when designing a new screen or flow, or reviewing one for usability.
 ---
 
+> Paths are relative to `frontend/` (the React app); the Spring Boot API lives in `backend/`.
+
 # UI/UX design for SoukPro
 
 Pair this with `soukpro-design-system` for the visual tokens.

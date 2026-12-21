@@ -3,6 +3,8 @@ name: frontend-development
 description: How to write React code in SoukPro — file placement, component patterns, state, data fetching, styling and testing. Use when adding or changing components, pages, hooks, context or services.
 ---
 
+> Paths are relative to `frontend/` (the React app); the Spring Boot API lives in `backend/`.
+
 # Frontend development in SoukPro
 
 ## Where code goes

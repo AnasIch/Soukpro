@@ -1,6 +1,16 @@
 # SoukPro
 
-SoukPro is a React web app for a professional B2B marketplace (Morocco). UI language: French.
+SoukPro is a professional B2B marketplace (Morocco). UI language: French.
+
+## Repository layout
+
+| Folder      | Holds |
+|-------------|-------|
+| `frontend/` | The React web app (everything below, unless it says backend). **Frontend paths in this file and in the skills (`src/…`, `public/…`, `package.json`) are relative to `frontend/`.** It still runs on its mock data layer until the API exists |
+| `backend/`  | The REST API: Spring Boot 4.2 (Java 21, Maven wrapper `./mvnw`), package `ma.soukpro.api`. Skeleton only so far: `GET /api/health`, CORS for `http://localhost:3000` on `/api/**` (`soukpro.cors.allowed-origins` in `application.properties`), tests with MockMvc. It will enforce the same rules as `frontend/src/services/rules.js` and serve the paths the services call (`request({ path })`), under `/api` |
+| `.claude/`  | Project skills (frontend) |
+
+The frontend calls the real API when `REACT_APP_API_URL` is set (e.g. `http://localhost:8080/api` in `frontend/.env.local`).
 
 ## Stack
 
@@ -21,11 +31,19 @@ SoukPro is a React web app for a professional B2B marketplace (Morocco). UI lang
 
 ## Commands
 
+Frontend (from `frontend/`):
+
 - `npm start`: dev server on http://localhost:3000
 - `npm run build`: production build into `build/`
 - `npm test`: Jest + React Testing Library in watch mode (`CI=true npm test` for a single run)
 
-## Source layout (`src/`)
+Backend (from `backend/`; Java 21, no global Maven needed):
+
+- `./mvnw spring-boot:run`: API on http://localhost:8080 (`/api/health`)
+- `./mvnw test`: tests
+- `./mvnw package`: jar into `target/`
+
+## Frontend source layout (`frontend/src/`)
 
 | Folder        | Holds |
 |---------------|-------|

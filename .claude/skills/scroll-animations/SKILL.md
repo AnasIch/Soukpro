@@ -3,6 +3,8 @@ name: scroll-animations
 description: How to add scroll-triggered and entrance animations in SoukPro with the CSS + IntersectionObserver motion system (Reveal, Stagger, SplitHeading, CountUp, meters, typewriter chat, parallax, Ken Burns, hover lift, button sheen, navbar), with reduced-motion support. Use when a section, card grid, hero, heading, number or interactive element should animate.
 ---
 
+> Paths are relative to `frontend/` (the React app); the Spring Boot API lives in `backend/`.
+
 # Motion in SoukPro (CSS + IntersectionObserver)
 
 Three parts:

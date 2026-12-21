@@ -3,6 +3,8 @@ name: soukpro-design-system
 description: SoukPro's B2B design system — color, typography, spacing, radius, shadow, glass and motion tokens, and the UI kit in src/components/ui (Button, Input, PasswordInput, Textarea, Checkbox, Select, Badge, StatusBadge, Breadcrumbs, Card, StatCard, Modal/Sheet, Dropdown, SearchBar, Pagination, LoadingSpinner, Skeleton, EmptyState, Toast) and the admin blocks in src/components/admin (DataTable, charts) and the area shell in src/components/dashboard. Use whenever creating or restyling any SoukPro UI.
 ---
 
+> Paths are relative to `frontend/` (the React app); the Spring Boot API lives in `backend/`.
+
 # SoukPro design system
 
 Professional B2B marketplace: modern, clean, premium but simple. Strong hierarchy, generous whitespace, one primary action per view.
