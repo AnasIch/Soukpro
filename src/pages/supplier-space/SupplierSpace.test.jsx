@@ -34,12 +34,13 @@ test('the demo supplier signs in and lands on the supplier space', async () => {
 test('a supplier gets the supplier shell with its own navigation', async () => {
   const { user } = await login({ identifier: DEMO_SUPPLIER.email, password: DEMO_SUPPLIER.password });
   saveSession({ user }, true);
-  renderAt('/espace-fournisseur/commandes');
+  renderAt('/espace-fournisseur/parametres');
   const nav = await screen.findByRole('navigation', { name: 'Espace fournisseur' }, SLOW);
   for (const label of ['Tableau de bord', 'Statistiques', 'Commandes', 'Mes produits', 'Mon entreprise', 'Paramètres']) {
-    expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument();
+    // "Commandes" also carries the count of new orders (e.g. "Commandes 2 en attente").
+    expect(within(nav).getByRole('link', { name: new RegExp(`^${label}`) })).toBeInTheDocument();
   }
-  expect(screen.getByRole('heading', { level: 1, name: 'Commandes' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Paramètres' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: `Compte de ${user.name}` })).toBeInTheDocument();
 });
 

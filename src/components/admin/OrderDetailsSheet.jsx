@@ -17,8 +17,15 @@ function Detail({ label, children }) {
 
 const linkClass = 'focus-ring rounded-inner font-medium text-primary-700 hover:underline';
 
-/** Read-only order details: parties, lines with frozen prices, status timeline. */
-export function OrderDetailsSheet({ order, open, onOpenChange }) {
+/**
+ * Order details: parties, lines with frozen prices, status timeline (with
+ * the reason of a refusal or cancellation).
+ * - `audience`: admin (default: links to the accounts, read-only note) |
+ *   supplier (the merchant's contact details)
+ * - `footer`: actions pinned under the details (the supplier's status buttons)
+ */
+export function OrderDetailsSheet({ order, open, onOpenChange, audience = 'admin', footer }) {
+  const supplierView = audience === 'supplier';
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="end" className="gap-0 p-0 sm:max-w-xl">
@@ -35,25 +42,53 @@ export function OrderDetailsSheet({ order, open, onOpenChange }) {
 
             <div className="flex-1 overflow-y-auto px-6 py-4">
               <dl className="divide-y divide-border">
-                <Detail label="Commerçant">
-                  {order.merchant.id ? (
-                    <Link to={`${ADMIN_ROUTES.users}?compte=${order.merchant.id}`} className={linkClass}>
-                      {order.merchant.businessName || order.merchant.name}
-                    </Link>
-                  ) : (
-                    `${order.merchant.businessName} (compte supprimé)`
-                  )}
-                </Detail>
-                <Detail label="Livraison à">{order.city}</Detail>
-                <Detail label="Fournisseur">
-                  {order.supplier.id ? (
-                    <Link to={`${ADMIN_ROUTES.suppliers}?fournisseur=${order.supplier.id}`} className={linkClass}>
-                      {order.supplier.name}
-                    </Link>
-                  ) : (
-                    `${order.supplier.name} (supprimé)`
-                  )}
-                </Detail>
+                {supplierView ? (
+                  <>
+                    <Detail label="Commerçant">
+                      {order.merchant.deleted ? `${order.merchant.businessName} (compte supprimé)` : order.merchant.businessName || order.merchant.name}
+                      {!order.merchant.deleted && order.merchant.businessName && (
+                        <span className="block text-meta text-content-muted">{order.merchant.name}</span>
+                      )}
+                    </Detail>
+                    <Detail label="Téléphone">
+                      {order.merchant.phone && (
+                        <a href={`tel:${order.merchant.phone.replace(/\s/g, '')}`} className={linkClass}>
+                          {order.merchant.phone}
+                        </a>
+                      )}
+                    </Detail>
+                    <Detail label="Email">
+                      {order.merchant.email && (
+                        <a href={`mailto:${order.merchant.email}`} className={linkClass}>
+                          {order.merchant.email}
+                        </a>
+                      )}
+                    </Detail>
+                    <Detail label="Livraison à">{order.city}</Detail>
+                  </>
+                ) : (
+                  <>
+                    <Detail label="Commerçant">
+                      {order.merchant.id ? (
+                        <Link to={`${ADMIN_ROUTES.users}?compte=${order.merchant.id}`} className={linkClass}>
+                          {order.merchant.businessName || order.merchant.name}
+                        </Link>
+                      ) : (
+                        `${order.merchant.businessName} (compte supprimé)`
+                      )}
+                    </Detail>
+                    <Detail label="Livraison à">{order.city}</Detail>
+                    <Detail label="Fournisseur">
+                      {order.supplier.id ? (
+                        <Link to={`${ADMIN_ROUTES.suppliers}?fournisseur=${order.supplier.id}`} className={linkClass}>
+                          {order.supplier.name}
+                        </Link>
+                      ) : (
+                        `${order.supplier.name} (supprimé)`
+                      )}
+                    </Detail>
+                  </>
+                )}
                 <Detail label="Chiffre d’affaires">
                   {REVENUE_STATUSES.includes(order.status) ? 'Compté (commande livrée)' : 'Non compté tant que la commande n’est pas livrée'}
                 </Detail>
@@ -125,11 +160,14 @@ export function OrderDetailsSheet({ order, open, onOpenChange }) {
                         }
                         aria-hidden="true"
                       />
-                      <div className="flex flex-1 flex-wrap items-center justify-between gap-2">
-                        <StatusBadge status={step.status} />
-                        <time dateTime={step.at} className="text-small text-content-secondary">
-                          {formatDateTime(step.at)}
-                        </time>
+                      <div className="flex-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <StatusBadge status={step.status} />
+                          <time dateTime={step.at} className="text-small text-content-secondary">
+                            {formatDateTime(step.at)}
+                          </time>
+                        </div>
+                        {step.reason && <p className="mt-1.5 text-small text-content-secondary">Motif : {step.reason}</p>}
                       </div>
                     </li>
                   ))}
@@ -137,9 +175,12 @@ export function OrderDetailsSheet({ order, open, onOpenChange }) {
               </section>
 
               <p className="mt-6 rounded-control bg-muted px-4 py-3 text-small text-content-secondary">
-                Le fournisseur fait avancer la commande. L’administration la suit sans la modifier.
+                {supplierView
+                  ? 'Le commerçant est prévenu à chaque changement de statut, avec le motif en cas de refus ou d’annulation.'
+                  : 'Le fournisseur fait avancer la commande. L’administration la suit sans la modifier.'}
               </p>
             </div>
+            {footer && <div className="border-t border-border bg-surface-raised px-6 py-4">{footer}</div>}
           </>
         )}
       </SheetContent>
