@@ -1,10 +1,12 @@
 // The signed-in account (any role): read it, edit the profile, change the
-// password. The Paramètres page of the admin uses it; the merchant and
-// supplier areas will too.
+// password; a merchant also keeps its delivery address here. The
+// Paramètres pages of every area use it.
 import { isEmail, isMoroccanPhone, rules } from 'utils/validation';
 import { request } from './api';
 import { publicUser } from './authService';
 import { ServiceError } from './errors';
+import { requireMerchant } from './mock/mutations';
+import { cleanDelivery } from './rules';
 import { updateDb } from './mock/db';
 import { getSessionUser } from './session';
 
@@ -68,6 +70,25 @@ export function changeMyPassword({ currentPassword, newPassword }) {
         ...current,
         users: current.users.map((user) => (user.id === account.id ? { ...user, password: newPassword } : user)),
       }));
+    },
+  });
+}
+
+/** PUT /me/delivery { address, city, phone } → the updated user (merchants: proposed at each checkout). */
+export function updateMyDelivery(values) {
+  return request({
+    method: 'PUT',
+    path: '/me/delivery',
+    body: values,
+    mock: (db) => {
+      const account = requireMerchant(db, getSessionUser());
+      const delivery = cleanDelivery(values);
+      const updated = { ...account, delivery };
+      const next = updateDb((current) => ({
+        ...current,
+        users: current.users.map((user) => (user.id === account.id ? updated : user)),
+      }));
+      return publicUser(next, updated);
     },
   });
 }

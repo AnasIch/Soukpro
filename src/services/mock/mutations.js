@@ -146,4 +146,22 @@ export function requireSupplier(db, sessionUser) {
   return { account, supplier };
 }
 
+/**
+ * The signed-in merchant account, read again from the database. A
+ * suspended merchant is refused (it cannot sign in either).
+ */
+export function requireMerchant(db, sessionUser, message = 'Espace réservé aux commerçants.') {
+  const account = sessionUser && db.users.find((user) => user.id === sessionUser.id);
+  if (!account || account.role !== ROLE_KEYS.merchant) throw new ServiceError('forbidden', message);
+  if (account.status === 'SUSPENDED') throw new ServiceError('forbidden', 'Votre compte est suspendu. Contactez le support SoukPro.');
+  return account;
+}
+
+/** The next order number: CMD-<yymm>-<sequence over all orders>. */
+export function nextOrderId(db, date = new Date()) {
+  const last = db.orders.reduce((max, order) => Math.max(max, Number(order.id.split('-')[2]) || 0), 0);
+  const yymm = `${String(date.getFullYear()).slice(2)}${String(date.getMonth() + 1).padStart(2, '0')}`;
+  return `CMD-${yymm}-${String(last + 1).padStart(4, '0')}`;
+}
+
 export { newId, nowIso };

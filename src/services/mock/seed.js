@@ -68,6 +68,16 @@ function buildSuppliers(at) {
   return [...catalogue, ...requests];
 }
 
+const MERCHANT_STREETS = [
+  'boulevard Mohammed V',
+  'rue Ibn Sina',
+  'avenue Hassan II',
+  'rue Allal Ben Abdellah',
+  'boulevard Zerktouni',
+  'rue de Fès',
+  'avenue des FAR',
+];
+
 function buildUsers(at, supplierList) {
   const adminUsers = admins.map(({ daysAgo, ...admin }) => ({
     ...admin,
@@ -76,10 +86,12 @@ function buildUsers(at, supplierList) {
     createdAt: at(daysAgo),
     history: [],
   }));
-  const merchantUsers = merchants.map(({ daysAgo, ...merchant }) => {
+  const merchantUsers = merchants.map(({ daysAgo, ...merchant }, index) => {
     const suspended = SUSPENDED_MERCHANTS.includes(merchant.id);
     return {
       ...merchant,
+      // Where its orders are delivered (proposed again at each checkout).
+      delivery: { address: `${12 + index * 7} ${MERCHANT_STREETS[index % MERCHANT_STREETS.length]}`, city: merchant.city, phone: merchant.phone },
       role: ROLE_KEYS.merchant,
       password: DEMO_PASSWORD,
       status: suspended ? 'SUSPENDED' : 'ACTIVE',
@@ -172,6 +184,9 @@ function buildOrders({ random, now, start, supplierList, users, productList }) {
       merchantId: merchant.id,
       supplierId: supplier.id,
       city: merchant.city,
+      delivery: merchant.delivery,
+      payment: index % 3 === 0 ? 'TRANSFER' : 'ON_DELIVERY',
+      note: '',
       lines,
       total: orderTotal(lines),
       status,
@@ -208,6 +223,9 @@ function buildShowcaseOrders({ now, users, productList, firstIndex }) {
       merchantId: merchant.id,
       supplierId: SHOWCASE_SUPPLIER,
       city: merchant.city,
+      delivery: merchant.delivery,
+      payment: 'ON_DELIVERY',
+      note: index === 0 ? 'Livraison le matin avant 11 h si possible.' : '',
       lines,
       total: orderTotal(lines),
       status,

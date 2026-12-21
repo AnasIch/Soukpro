@@ -387,3 +387,41 @@ export function supplierStatisticsData(db, supplierId, { from, to }) {
     ordersByCity: ordersByCity(orders),
   };
 }
+
+/**
+ * The merchant's dashboard home: its own orders only. Spending counts
+ * delivered orders (the same rule as revenue on the other side).
+ */
+export function merchantDashboardData(db, merchantId, now = new Date()) {
+  const orders = db.orders.filter((order) => order.merchantId === merchantId);
+  const last30 = comparePeriods(orders, new Date(now.getTime() - 30 * DAY), now);
+  const summary = summarizeOrders(orders);
+  const bySupplier = new Map();
+  orders
+    .filter((order) => REVENUE_STATUSES.includes(order.status))
+    .forEach((order) => {
+      const entry = bySupplier.get(order.supplierId) ?? { id: order.supplierId, orders: 0, spent: 0 };
+      entry.orders += 1;
+      entry.spent = Math.round((entry.spent + order.total) * 100) / 100;
+      bySupplier.set(order.supplierId, entry);
+    });
+  const topSuppliersOfMerchant = [...bySupplier.values()]
+    .map((entry) => {
+      const supplier = db.suppliers.find((item) => item.id === entry.id);
+      return { ...entry, name: supplier?.name ?? 'Fournisseur supprimé', city: supplier?.city ?? '', public: supplier?.status === 'APPROVED' };
+    })
+    .sort((a, b) => b.spent - a.spent)
+    .slice(0, 5);
+  return {
+    kpis: {
+      spent: last30.figures.revenue,
+      orders: last30.figures.orders,
+      pending: { value: summary.pending },
+      inProgress: { value: summary.inProgress },
+      suppliers: { value: new Set(orders.map((order) => order.supplierId)).size },
+    },
+    summary,
+    spentPerMonth: ordersPerMonth(orders, lastMonths(now, 6)),
+    topSuppliers: topSuppliersOfMerchant,
+  };
+}

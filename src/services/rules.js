@@ -2,6 +2,9 @@
 // enforce them today; the Spring Boot API will enforce the same rules
 // server-side. Tested in rules.test.js.
 import { ORDER_STATUS_GROUPS, REVENUE_STATUSES } from 'data/orderStatuses';
+import { PAYMENT_METHODS } from 'data/payment';
+import { formatQuantity } from 'utils/format';
+import { isMoroccanPhone } from 'utils/validation';
 import { ServiceError } from './errors';
 
 // ── Suppliers ────────────────────────────────────────────────────────────
@@ -94,6 +97,59 @@ export function nextOrderStatus(status, action, { reason } = {}) {
     throw new ServiceError('validation', 'Indiquez le motif au commerçant (5 caractères minimum).');
   }
   return ORDER_ACTIONS[action].to;
+}
+
+// ── Merchant: cart, checkout, cancellation ──────────────────────────────
+
+/** Largest quantity of one product in a cart line (typing mistakes). */
+export const CART_MAX_QUANTITY = 100000;
+export const ORDER_NOTE_MAX = 500;
+
+/**
+ * Why a cart line cannot be ordered as it is, or null when it can:
+ * { code: unavailable | out_of_stock | below_minimum | too_many, message }.
+ * A product is orderable when it is public (published, approved supplier),
+ * in stock, and the quantity is a whole number from its minimum.
+ */
+export function cartLineIssue(product, supplier, quantity) {
+  if (!product || !isProductPublic(product, supplier)) {
+    return { code: 'unavailable', message: 'Ce produit n’est plus proposé à la vente.' };
+  }
+  if (product.stock === 'out') return { code: 'out_of_stock', message: 'En rupture de stock chez le fournisseur.' };
+  if (!Number.isInteger(quantity) || quantity < product.minQuantity) {
+    return { code: 'below_minimum', message: `Minimum de commande : ${formatQuantity(product, product.minQuantity)}.` };
+  }
+  if (quantity > CART_MAX_QUANTITY) return { code: 'too_many', message: 'Quantité trop élevée : contactez le fournisseur.' };
+  return null;
+}
+
+/** The merchant cancels on its own only while the supplier has not answered; afterwards it writes to the supplier. */
+export const MERCHANT_CANCELLABLE = ['PENDING'];
+export const canMerchantCancel = (status) => MERCHANT_CANCELLABLE.includes(status);
+
+/** Delivery details of a checkout, cleaned, or a ServiceError. */
+export function cleanDelivery(values = {}) {
+  const address = String(values.address ?? '').trim().replace(/[ \t\r\n]+/g, ' ');
+  const city = String(values.city ?? '').trim();
+  const phone = String(values.phone ?? '').trim();
+  if (address.length < 5) throw new ServiceError('validation', 'Indiquez l’adresse de livraison.');
+  if (address.length > 160) throw new ServiceError('validation', 'L’adresse ne doit pas dépasser 160 caractères.');
+  if (!city) throw new ServiceError('validation', 'Choisissez la ville de livraison.');
+  if (!isMoroccanPhone(phone)) throw new ServiceError('validation', 'Saisissez un numéro marocain valide (ex. 06 12 34 56 78).');
+  return { address, city, phone };
+}
+
+/** A payment method of data/payment.js, or a ServiceError. */
+export function checkPaymentMethod(method) {
+  if (!PAYMENT_METHODS[method]) throw new ServiceError('validation', 'Choisissez un mode de paiement.');
+  return method;
+}
+
+/** The note to the supplier, trimmed, or a ServiceError when too long. */
+export function cleanOrderNote(note) {
+  const text = String(note ?? '').trim();
+  if (text.length > ORDER_NOTE_MAX) throw new ServiceError('validation', `La note ne doit pas dépasser ${ORDER_NOTE_MAX} caractères.`);
+  return text;
 }
 
 /** Order counts per business group, and the revenue. */

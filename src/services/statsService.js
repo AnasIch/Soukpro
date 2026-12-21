@@ -3,9 +3,9 @@
 // preparation or shipped; pending counted apart; refused and cancelled
 // never count as revenue.
 import { request } from './api';
-import { requireAdmin, requireSupplier } from './mock/mutations';
+import { requireAdmin, requireMerchant, requireSupplier } from './mock/mutations';
 import { getSessionUser } from './session';
-import { dashboardData, statisticsData, supplierDashboardData, supplierStatisticsData } from './statistics';
+import { dashboardData, merchantDashboardData, statisticsData, supplierDashboardData, supplierStatisticsData } from './statistics';
 
 /** GET /admin/stats/dashboard */
 export function getDashboardStats() {
@@ -42,5 +42,13 @@ export function getMySupplierStatistics({ from, to }) {
   return request({
     path: `/supplier/stats?from=${from.toISOString()}&to=${to.toISOString()}`,
     mock: (db) => supplierStatisticsData(db, requireSupplier(db, getSessionUser()).supplier.id, { from, to }),
+  });
+}
+
+/** GET /merchant/dashboard: the signed-in merchant's orders and spending. */
+export function getMyMerchantDashboard() {
+  return request({
+    path: '/merchant/dashboard',
+    mock: (db) => merchantDashboardData(db, requireMerchant(db, getSessionUser()).id),
   });
 }
