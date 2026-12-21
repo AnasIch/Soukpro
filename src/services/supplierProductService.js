@@ -179,3 +179,16 @@ export function deleteMyProduct(id) {
     },
   });
 }
+
+/** GET /supplier/categories → [{ value, label }] for the product form. */
+export function listCategoryOptions() {
+  return request({
+    path: '/supplier/categories',
+    mock: (db) => {
+      requireSupplier(db, getSessionUser());
+      return db.categories
+        .map((category) => ({ value: category.id, label: category.name }))
+        .sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+    },
+  });
+}

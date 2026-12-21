@@ -11,9 +11,10 @@ const STATUS_MAPS = { order: ORDER_STATUSES, supplier: SUPPLIER_STATUSES, user: 
  * - `kind`: order (default, data/orderStatuses.js) | supplier | user
  *   (data/accountStatuses.js) | product (data/productStatuses.js)
  * - `status`: a key of that map (e.g. "DELIVERED", "PENDING", "ACTIVE")
+ * - `label`: replaces the map's label (same icon and color)
  * Unknown statuses fall back to a neutral badge showing the raw value.
  */
-export function StatusBadge({ status, kind = 'order', size = 'sm', className }) {
+export function StatusBadge({ status, kind = 'order', size = 'sm', label: labelOverride, className }) {
   const meta = STATUS_MAPS[kind]?.[status];
   if (!meta) {
     return (
@@ -22,7 +23,8 @@ export function StatusBadge({ status, kind = 'order', size = 'sm', className }) 
       </Badge>
     );
   }
-  const { label, variant, Icon } = meta;
+  const { variant, Icon } = meta;
+  const label = labelOverride ?? meta.label;
   return (
     <Badge variant={variant} size={size} className={className}>
       <Icon aria-hidden="true" />

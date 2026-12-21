@@ -141,6 +141,15 @@ export default function ProductPage() {
             ))}
           </ul>
 
+          {product.description && (
+            <section aria-labelledby="description-title" className="mt-8">
+              <h2 id="description-title" className="text-h3 text-content">
+                Description
+              </h2>
+              <p className="mt-3 whitespace-pre-line text-body text-content-secondary">{product.description}</p>
+            </section>
+          )}
+
           <section aria-labelledby="specs-title" className="mt-8">
             <h2 id="specs-title" className="text-h3 text-content">
               Caractéristiques

@@ -121,6 +121,7 @@ export function ProductDetailsSheet({ product, open, onOpenChange, onAction }) {
                     </Link>
                   </Detail>
                   <Detail label="Marque">{product.brand}</Detail>
+                  <Detail label="Description">{product.description && <span className="whitespace-pre-line">{product.description}</span>}</Detail>
                   <Detail label="Minimum de commande">{formatQuantity(product, product.minQuantity)}</Detail>
                   <Detail label="Stock">
                     <StockStatus stock={product.stock} className="text-small" />

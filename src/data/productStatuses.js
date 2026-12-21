@@ -11,3 +11,10 @@ export const PRODUCT_STATUSES = {
 };
 
 export const PRODUCT_STATUS_ORDER = ['PENDING', 'PUBLISHED', 'REJECTED'];
+
+/** The same statuses as the supplier reads them in its space. */
+export const SUPPLIER_PRODUCT_LABELS = {
+  PENDING: 'En attente de validation',
+  PUBLISHED: 'Publié',
+  REJECTED: 'Refusé',
+};
