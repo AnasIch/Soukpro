@@ -48,7 +48,9 @@ export const findAdminPage = (pathname) => findNavigationPage(adminNavigation, p
 
 /** Where an admin notification leads. */
 const adminNotificationLink = (notification) =>
-  notification.productId
+  notification.orderId
+    ? `${ADMIN_ROUTES.orders}?commande=${notification.orderId}`
+    : notification.productId
     ? `${ADMIN_ROUTES.products}?produit=${notification.productId}`
     : notification.supplierId
       ? `${ADMIN_ROUTES.suppliers}?fournisseur=${notification.supplierId}`

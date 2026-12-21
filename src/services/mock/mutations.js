@@ -131,4 +131,19 @@ export function requireAdmin(db, sessionUser) {
   return actor;
 }
 
+/**
+ * The signed-in supplier account and its company, read again from the
+ * database. A suspended or rejected supplier is refused (it cannot sign in
+ * either); a pending one can read its space but not sell yet.
+ */
+export function requireSupplier(db, sessionUser) {
+  const account = sessionUser && db.users.find((user) => user.id === sessionUser.id);
+  const supplier = account?.role === ROLE_KEYS.supplier && db.suppliers.find((item) => item.id === account.supplierId);
+  if (!supplier) throw new ServiceError('forbidden', 'Espace réservé aux fournisseurs.');
+  if (supplier.status === 'SUSPENDED' || supplier.status === 'REJECTED') {
+    throw new ServiceError('forbidden', 'Votre compte fournisseur n’est pas actif. Contactez le support SoukPro.');
+  }
+  return { account, supplier };
+}
+
 export { newId, nowIso };

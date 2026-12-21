@@ -260,13 +260,13 @@ export function periodFigures(orders) {
 }
 
 /**
- * The Statistiques page for a date range (orders placed between `from` and
- * `to`). `figures` compares with the period of the same length just before.
+ * Orders placed between `from` and `to`, and their headline figures
+ * compared with the period of the same length just before.
  */
-export function statisticsData(db, { from, to }) {
-  const orders = db.orders.filter((order) => inRange(order.createdAt, from, to));
+function comparePeriods(allOrders, from, to) {
+  const orders = allOrders.filter((order) => inRange(order.createdAt, from, to));
   const previousFrom = new Date(from.getTime() - (to.getTime() - from.getTime()));
-  const previousOrders = db.orders.filter((order) => {
+  const previousOrders = allOrders.filter((order) => {
     const time = Date.parse(order.createdAt);
     return time >= previousFrom.getTime() && time < from.getTime();
   });
@@ -278,6 +278,15 @@ export function statisticsData(db, { from, to }) {
       { value, previous: previous[key], trend: previousOrders.length ? trend(value, previous[key]) : null },
     ])
   );
+  return { orders, figures };
+}
+
+/**
+ * The Statistiques page for a date range (orders placed between `from` and
+ * `to`). `figures` compares with the period of the same length just before.
+ */
+export function statisticsData(db, { from, to }) {
+  const { orders, figures } = comparePeriods(db.orders, from, to);
   const months = monthsBetween(from, to);
   return {
     range: { from: from.toISOString(), to: to.toISOString() },
@@ -295,5 +304,86 @@ export function statisticsData(db, { from, to }) {
     topCategories: topCategories(db, orders),
     ordersByCity: ordersByCity(orders),
     ordersByStatus: ordersByStatus(orders),
+  };
+}
+
+// ── Supplier space ───────────────────────────────────────────────────────
+
+/** Products ranked by delivered revenue: [{ id, name, units, revenue }] (names frozen on the lines). */
+export function topProducts(orders, limit = 5) {
+  const totals = new Map();
+  orders
+    .filter((order) => REVENUE_STATUSES.includes(order.status))
+    .forEach((order) =>
+      order.lines.forEach((line) => {
+        const current = totals.get(line.productId) ?? { id: line.productId, name: line.productName, units: 0, revenue: 0 };
+        totals.set(line.productId, { ...current, units: current.units + line.quantity, revenue: current.revenue + line.lineTotal });
+      })
+    );
+  return [...totals.values()]
+    .map((row) => ({ ...row, revenue: round2(row.revenue) }))
+    .sort((a, b) => b.revenue - a.revenue || b.units - a.units)
+    .slice(0, limit);
+}
+
+/** Merchants ranked by delivered revenue, then order count: [{ id, name, city, orders, revenue }]. */
+export function topMerchants(db, orders, limit = 5) {
+  const byMerchant = new Map();
+  orders.forEach((order) => byMerchant.set(order.merchantId, [...(byMerchant.get(order.merchantId) ?? []), order]));
+  return [...byMerchant.entries()]
+    .map(([id, own]) => {
+      const merchant = db.users.find((user) => user.id === id);
+      return {
+        id,
+        name: merchant?.businessName ?? own[0].deletedMerchant?.businessName ?? 'Compte supprimé',
+        city: own[0].city,
+        orders: own.length,
+        revenue: computeRevenue(own),
+      };
+    })
+    .sort((a, b) => b.revenue - a.revenue || b.orders - a.orders)
+    .slice(0, limit);
+}
+
+/** The supplier's dashboard home: its own orders and products only. */
+export function supplierDashboardData(db, supplierId, now = new Date()) {
+  const orders = db.orders.filter((order) => order.supplierId === supplierId);
+  const products = db.products.filter((product) => product.supplierId === supplierId);
+  const last30 = comparePeriods(orders, new Date(now.getTime() - 30 * DAY), now);
+  const summary = summarizeOrders(orders);
+  const countProducts = (status) => products.filter((product) => product.status === status).length;
+  return {
+    kpis: {
+      revenue: last30.figures.revenue,
+      orders: last30.figures.orders,
+      ordersToHandle: { value: summary.pending },
+      inProgress: { value: summary.inProgress },
+      publishedProducts: { value: countProducts('PUBLISHED') },
+      pendingProducts: { value: countProducts('PENDING') },
+      rejectedProducts: { value: countProducts('REJECTED') },
+    },
+    summary,
+    ordersPerMonth: ordersPerMonth(orders, lastMonths(now, 6)),
+    ordersByStatus: ordersByStatus(orders),
+    topProducts: topProducts(orders, 5),
+  };
+}
+
+/** The supplier's Statistiques page for a date range, compared with the period before. */
+export function supplierStatisticsData(db, supplierId, { from, to }) {
+  const { orders, figures } = comparePeriods(
+    db.orders.filter((order) => order.supplierId === supplierId),
+    from,
+    to
+  );
+  return {
+    range: { from: from.toISOString(), to: to.toISOString() },
+    summary: summarizeOrders(orders),
+    figures,
+    perMonth: ordersPerMonth(orders, monthsBetween(from, to)),
+    ordersByStatus: ordersByStatus(orders),
+    topProducts: topProducts(orders, 8),
+    topMerchants: topMerchants(db, orders, 8),
+    ordersByCity: ordersByCity(orders),
   };
 }

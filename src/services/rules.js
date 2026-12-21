@@ -67,6 +67,35 @@ export const orderTotal = (lines) => round2(lines.reduce((sum, line) => sum + li
 export const computeRevenue = (orders) =>
   round2(orders.filter((order) => REVENUE_STATUSES.includes(order.status)).reduce((sum, order) => sum + order.total, 0));
 
+/**
+ * What the supplier does with its own orders, from which statuses, and
+ * the result. Refusing and cancelling need a reason (sent to the merchant).
+ *   PENDING → accept → ACCEPTED → prepare → PREPARING → ship → SHIPPED → deliver → DELIVERED
+ *   PENDING → refuse → REFUSED · ACCEPTED | PREPARING → cancel → CANCELLED
+ */
+export const ORDER_ACTIONS = {
+  accept: { from: ['PENDING'], to: 'ACCEPTED', label: 'Accepter' },
+  refuse: { from: ['PENDING'], to: 'REFUSED', label: 'Refuser', needsReason: true },
+  prepare: { from: ['ACCEPTED'], to: 'PREPARING', label: 'Passer en préparation' },
+  ship: { from: ['PREPARING'], to: 'SHIPPED', label: 'Marquer comme expédiée' },
+  deliver: { from: ['SHIPPED'], to: 'DELIVERED', label: 'Marquer comme livrée' },
+  cancel: { from: ['ACCEPTED', 'PREPARING'], to: 'CANCELLED', label: 'Annuler la commande', needsReason: true },
+};
+
+/** The actions the supplier can take on an order in `status`, in display order. */
+export const orderActionsFor = (status) => Object.keys(ORDER_ACTIONS).filter((action) => ORDER_ACTIONS[action].from.includes(status));
+
+/** The order's next status, or a ServiceError when the action is not allowed. */
+export function nextOrderStatus(status, action, { reason } = {}) {
+  if (!ORDER_ACTIONS[action]?.from.includes(status)) {
+    throw new ServiceError('invalid_transition', 'Cette commande a changé de statut entre-temps. Rechargez la page.');
+  }
+  if (ORDER_ACTIONS[action].needsReason && String(reason ?? '').trim().length < 5) {
+    throw new ServiceError('validation', 'Indiquez le motif au commerçant (5 caractères minimum).');
+  }
+  return ORDER_ACTIONS[action].to;
+}
+
 /** Order counts per business group, and the revenue. */
 export function summarizeOrders(orders) {
   const count = (statuses) => orders.filter((order) => statuses.includes(order.status)).length;
@@ -103,6 +132,57 @@ export function validateCategoryName(name, categories, ignoreId) {
 
 /** A category that still has products cannot be deleted. */
 export const canDeleteCategory = (categoryId, products) => !products.some((product) => product.category === categoryId);
+
+// ── Supplier products ────────────────────────────────────────────────────
+
+/** Only an approved supplier can propose products. */
+export const canSupplierSell = (supplier) => supplier?.status === 'APPROVED';
+
+/**
+ * Editing a product: these fields change at once, even on a published
+ * product. Any other change (name, category, photo…) sends it back to the
+ * admin for validation, hidden from the site until then.
+ */
+export const PRODUCT_LIVE_FIELDS = ['price', 'minQuantity', 'stock'];
+export const PRODUCT_REVIEW_FIELDS = ['name', 'category', 'brand', 'unit', 'description', 'photo', 'alt'];
+export const PRODUCT_STOCK_LEVELS = ['in_stock', 'low', 'out'];
+
+/** True when the change from `before` to `after` needs a new admin validation. */
+export const needsReview = (before, after) =>
+  PRODUCT_REVIEW_FIELDS.some((field) => (before[field] ?? '') !== (after[field] ?? ''));
+
+/** Clean product values from a supplier form, or a ServiceError. `categories`: the existing ones. */
+export function cleanProductValues(values, categories) {
+  // Collapses ordinary spaces only: the non-breaking ones of the catalogue names ("– carton 12 × 1 L") stay.
+  const text = (value) => String(value ?? '').trim().replace(/[ \t\r\n]+/g, ' ');
+  const name = text(values.name);
+  if (name.length < 3 || name.length > 120) throw new ServiceError('validation', 'Le nom doit faire entre 3 et 120 caractères.');
+  if (!categories.some((category) => category.id === values.category)) throw new ServiceError('validation', 'Choisissez une catégorie.');
+  const unit = text(values.unit).toLowerCase();
+  if (!unit) throw new ServiceError('validation', 'Indiquez l’unité de vente (carton, sac, bidon…).');
+  const price = Number(values.price);
+  if (!Number.isFinite(price) || price <= 0 || price > 1000000) throw new ServiceError('validation', 'Indiquez un prix supérieur à 0 MAD.');
+  const minQuantity = Number(values.minQuantity);
+  if (!Number.isInteger(minQuantity) || minQuantity < 1 || minQuantity > 10000) {
+    throw new ServiceError('validation', 'La quantité minimum est un nombre entier d’au moins 1.');
+  }
+  if (!PRODUCT_STOCK_LEVELS.includes(values.stock)) throw new ServiceError('validation', 'Choisissez l’état du stock.');
+  const description = String(values.description ?? '').trim();
+  if (description.length > 1000) throw new ServiceError('validation', 'La description ne doit pas dépasser 1 000 caractères.');
+  if (!values.photo) throw new ServiceError('validation', 'Choisissez une photo.');
+  return {
+    name,
+    category: values.category,
+    brand: text(values.brand),
+    unit,
+    price: round2(price),
+    minQuantity,
+    stock: values.stock,
+    description,
+    photo: values.photo,
+    alt: text(values.alt) || name,
+  };
+}
 
 // ── Accounts ─────────────────────────────────────────────────────────────
 

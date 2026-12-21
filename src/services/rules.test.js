@@ -1,9 +1,13 @@
 import {
   canApplySupplierAction,
+  cleanProductValues,
   canDeleteCategory,
   computeRevenue,
   isProductPublic,
+  needsReview,
+  nextOrderStatus,
   nextSupplierStatus,
+  orderActionsFor,
   orderTotal,
   summarizeOrders,
   suspensionBlockReason,
@@ -114,4 +118,53 @@ describe('product moderation', () => {
     expect(isProductPublic({ status: 'REJECTED' }, approved)).toBe(false);
     expect(isProductPublic({ status: 'PUBLISHED' }, approved)).toBe(true);
   });
+});
+
+describe('supplier order actions', () => {
+  test.each([
+    ['PENDING', 'accept', 'ACCEPTED'],
+    ['PENDING', 'refuse', 'REFUSED'],
+    ['ACCEPTED', 'prepare', 'PREPARING'],
+    ['PREPARING', 'ship', 'SHIPPED'],
+    ['SHIPPED', 'deliver', 'DELIVERED'],
+    ['ACCEPTED', 'cancel', 'CANCELLED'],
+    ['PREPARING', 'cancel', 'CANCELLED'],
+  ])('%s + %s → %s', (from, action, to) => {
+    expect(nextOrderStatus(from, action, { reason: 'Rupture de stock' })).toBe(to);
+  });
+
+  test('no skipping steps, no going back, no cancelling a shipped order', () => {
+    expect(() => nextOrderStatus('PENDING', 'ship')).toThrow(expect.objectContaining({ code: 'invalid_transition' }));
+    expect(() => nextOrderStatus('DELIVERED', 'prepare')).toThrow(expect.objectContaining({ code: 'invalid_transition' }));
+    expect(() => nextOrderStatus('SHIPPED', 'cancel', { reason: 'Trop tard' })).toThrow(expect.objectContaining({ code: 'invalid_transition' }));
+    expect(orderActionsFor('PENDING')).toEqual(['accept', 'refuse']);
+    expect(orderActionsFor('CANCELLED')).toEqual([]);
+  });
+
+  test('refusing or cancelling needs a reason', () => {
+    expect(() => nextOrderStatus('PENDING', 'refuse', { reason: ' ' })).toThrow(expect.objectContaining({ code: 'validation' }));
+  });
+});
+
+describe('supplier product edits', () => {
+  const product = { name: 'Thé vert', category: 'the', brand: 'Atay', unit: 'kg', price: 90, minQuantity: 10, stock: 'in_stock', photo: 'p', alt: 'Thé' };
+
+  test('price, minimum and stock do not need a new validation', () => {
+    expect(needsReview(product, { ...product, price: 95, minQuantity: 20, stock: 'low' })).toBe(false);
+  });
+
+  test('name, category or photo do', () => {
+    expect(needsReview(product, { ...product, name: 'Thé vert bio' })).toBe(true);
+    expect(needsReview(product, { ...product, category: 'epices' })).toBe(true);
+    expect(needsReview(product, { ...product, photo: 'q' })).toBe(true);
+  });
+});
+
+test('cleaning a product keeps the non-breaking spaces of its name', () => {
+  const name = 'Huile d’olive\u00a0– bidon 5\u00a0L';
+  const clean = cleanProductValues(
+    { name: `  ${name} `, category: 'huiles', unit: 'bidon', price: '289', minQuantity: '10', stock: 'in_stock', photo: 'p' },
+    [{ id: 'huiles' }]
+  );
+  expect(clean).toMatchObject({ name, price: 289, minQuantity: 10, alt: name });
 });
