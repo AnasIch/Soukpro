@@ -40,7 +40,7 @@ test('a supplier gets the supplier shell with its own navigation', async () => {
     // "Commandes" also carries the count of new orders (e.g. "Commandes 2 en attente").
     expect(within(nav).getByRole('link', { name: new RegExp(`^${label}`) })).toBeInTheDocument();
   }
-  expect(screen.getByRole('heading', { level: 1, name: 'Paramètres' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 1, name: 'Paramètres' }, SLOW)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: `Compte de ${user.name}` })).toBeInTheDocument();
 });
 
@@ -49,4 +49,11 @@ test('the supplier space is closed to other roles', async () => {
   renderAt('/espace-fournisseur');
   expect(await screen.findByRole('heading', { name: 'Accès refusé' }, SLOW)).toBeInTheDocument();
   expect(screen.getByText(/réservé aux fournisseurs/)).toBeInTheDocument();
+});
+
+test('an unknown address of the supplier space says the page does not exist', async () => {
+  const { user } = await login({ identifier: DEMO_SUPPLIER.email, password: DEMO_SUPPLIER.password });
+  saveSession({ user }, true);
+  renderAt('/espace-fournisseur/inconnue');
+  expect(await screen.findByRole('heading', { name: 'Page introuvable' }, SLOW)).toBeInTheDocument();
 });
