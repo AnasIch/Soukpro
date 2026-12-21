@@ -140,3 +140,26 @@ export function OrdersByStatusChart({ byStatus }) {
     </div>
   );
 }
+
+/**
+ * Horizontal bars for a ranking (top suppliers, categories, cities).
+ * `data`: [{ [nameKey], [dataKey] }], biggest first; `money` formats the
+ * values in dirhams. Long names are cut on the axis, full in the tooltip.
+ */
+export function RankingBarChart({ data, dataKey, nameKey = 'name', label, money = false, color = 1 }) {
+  const animation = useChartAnimation();
+  const config = { [dataKey]: { label, color: series(color) } };
+  const format = money ? formatPriceRounded : formatNumber;
+  const shorten = (text) => (text.length > 18 ? `${text.slice(0, 17)}…` : text);
+  return (
+    <ChartContainer config={config} className="aspect-auto h-full w-full">
+      <BarChart data={data} layout="vertical" margin={{ top: 0, right: 12, left: 0, bottom: 0 }}>
+        <CartesianGrid horizontal={false} />
+        <XAxis type="number" {...axisProps} allowDecimals={false} tickFormatter={money ? formatCompactNumber : undefined} />
+        <YAxis type="category" dataKey={nameKey} {...axisProps} width={128} tickFormatter={shorten} />
+        <ChartTooltip cursor content={<ChartTooltipContent formatter={(value) => format(value)} />} />
+        <Bar dataKey={dataKey} fill={`var(--color-${dataKey})`} radius={[0, 4, 4, 0]} maxBarSize={28} {...animation} />
+      </BarChart>
+    </ChartContainer>
+  );
+}

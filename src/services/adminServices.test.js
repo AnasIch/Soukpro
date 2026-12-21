@@ -141,6 +141,21 @@ describe('statistics', () => {
     expect(stats.counts.orders).toBe(expected);
     expect(stats.perMonth).toHaveLength(1);
   });
+
+  test('compares the period with the one of the same length just before', async () => {
+    const from = new Date('2026-11-21T00:00:00');
+    const previousFrom = new Date(from.getTime() - (NOW.getTime() - from.getTime()));
+    const orders = getDb().orders;
+    const inCurrent = orders.filter((order) => Date.parse(order.createdAt) >= from.getTime());
+    const inPrevious = orders.filter((order) => Date.parse(order.createdAt) >= previousFrom.getTime() && Date.parse(order.createdAt) < from.getTime());
+    const { figures } = await getStatistics({ from, to: NOW });
+    expect(figures.orders.value).toBe(inCurrent.length);
+    expect(figures.orders.previous).toBe(inPrevious.length);
+    const delivered = inCurrent.filter((order) => order.status === 'DELIVERED');
+    const revenue = delivered.reduce((sum, order) => sum + order.total, 0);
+    expect(figures.revenue.value).toBeCloseTo(revenue, 2);
+    expect(figures.averageOrder.value).toBeCloseTo(delivered.length ? revenue / delivered.length : 0, 1);
+  });
 });
 
 describe('accounts', () => {

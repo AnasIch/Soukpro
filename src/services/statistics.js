@@ -246,13 +246,43 @@ export function dashboardData(db, now = new Date()) {
   };
 }
 
-/** The Statistiques page for a date range (orders placed between `from` and `to`). */
+/** Headline figures for a set of orders: revenue, count, average delivered order, closed share. */
+export function periodFigures(orders) {
+  const summary = summarizeOrders(orders);
+  return {
+    revenue: summary.revenue,
+    orders: summary.total,
+    averageOrder: summary.delivered ? round2(summary.revenue / summary.delivered) : 0,
+    // Share of refused or cancelled orders, in % (one decimal).
+    closedRate: summary.total ? Math.round((summary.closed / summary.total) * 1000) / 10 : 0,
+    activeMerchants: new Set(orders.map((order) => order.merchantId)).size,
+  };
+}
+
+/**
+ * The Statistiques page for a date range (orders placed between `from` and
+ * `to`). `figures` compares with the period of the same length just before.
+ */
 export function statisticsData(db, { from, to }) {
   const orders = db.orders.filter((order) => inRange(order.createdAt, from, to));
+  const previousFrom = new Date(from.getTime() - (to.getTime() - from.getTime()));
+  const previousOrders = db.orders.filter((order) => {
+    const time = Date.parse(order.createdAt);
+    return time >= previousFrom.getTime() && time < from.getTime();
+  });
+  const current = periodFigures(orders);
+  const previous = periodFigures(previousOrders);
+  const figures = Object.fromEntries(
+    Object.entries(current).map(([key, value]) => [
+      key,
+      { value, previous: previous[key], trend: previousOrders.length ? trend(value, previous[key]) : null },
+    ])
+  );
   const months = monthsBetween(from, to);
   return {
     range: { from: from.toISOString(), to: to.toISOString() },
     summary: summarizeOrders(orders),
+    figures,
     counts: {
       suppliers: db.suppliers.filter((supplier) => supplier.status === 'APPROVED').length,
       merchants: db.users.filter((user) => user.role === ROLE_KEYS.merchant).length,
@@ -260,6 +290,7 @@ export function statisticsData(db, { from, to }) {
       orders: orders.length,
     },
     perMonth: ordersPerMonth(orders, months),
+    registrationsPerMonth: registrationsPerMonth(db, months),
     topSuppliers: topSuppliers(db, orders),
     topCategories: topCategories(db, orders),
     ordersByCity: ordersByCity(orders),

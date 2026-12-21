@@ -4,7 +4,8 @@ import { StatCard } from 'components/ui';
 /**
  * Admin KPI: icon, a value that counts up, label and a small trend.
  * Built on the kit StatCard, with the admin defaults:
- * - `format`: number (default) | money (whole dirhams, " MAD")
+ * - `format`: number (default) | money (whole dirhams, " MAD") |
+ *   percent (one decimal, " %")
  * - `trend`: change in % vs the previous period; `trendLabel`;
  *   `invertTrend` when going down is good
  * - `icon`: a lucide component (e.g. `icon={Store}`); `tone`
@@ -29,7 +30,8 @@ export function AdminStatCard({
     <StatCard
       label={label}
       value={value}
-      suffix={format === 'money' ? ' MAD' : ''}
+      suffix={format === 'money' ? ' MAD' : format === 'percent' ? ' %' : ''}
+      decimals={format === 'percent' ? 1 : 0}
       icon={Icon ? <Icon /> : undefined}
       tone={tone}
       delta={trend}
