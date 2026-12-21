@@ -27,7 +27,7 @@ describe('demo seed', () => {
     expect(db.users.filter((user) => user.role === 'admin')).toHaveLength(2);
     expect(db.users.filter((user) => user.role === 'commercant')).toHaveLength(20);
     expect([count('PENDING'), count('REJECTED'), count('SUSPENDED')]).toEqual([2, 1, 1]);
-    expect(db.orders).toHaveLength(80);
+    expect(db.orders).toHaveLength(83); // 80 random + 3 fresh ones for the demo supplier
     db.orders.forEach((order) => {
       const lineSum = order.lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0);
       expect(order.total).toBeCloseTo(lineSum, 2);
@@ -131,7 +131,7 @@ describe('statistics', () => {
     const { summary, ordersPerMonth } = await getDashboardStats();
     expect(summary.revenue).toBeCloseTo(delivered, 2);
     expect(ordersPerMonth.reduce((sum, month) => sum + month.revenue, 0)).toBeCloseTo(delivered, 2);
-    expect(summary.pending + summary.inProgress + summary.delivered + summary.closed).toBe(80);
+    expect(summary.pending + summary.inProgress + summary.delivered + summary.closed).toBe(83);
   });
 
   test('a date range keeps only the orders placed in it', async () => {

@@ -1,6 +1,7 @@
 // Builds the demo database on first load: the public catalogue
 // (data/products, data/suppliers, data/categories) plus accounts
-// (data/accounts) and about 80 orders over the last six months.
+// (data/accounts), 80 orders over the last six months, and a few fresh
+// orders for the demo supplier so its space has work waiting.
 // Deterministic for a given `now`, so tests can pin it.
 import {
   admins,
@@ -180,6 +181,42 @@ function buildOrders({ random, now, start, supplierList, users, productList }) {
   });
 }
 
+// The demo supplier (login screen) gets fresh orders to answer and to
+// move forward: [hours ago, status, merchant, line count].
+const SHOWCASE_SUPPLIER = 'derb-omar-distribution';
+const SHOWCASE_ORDERS = [
+  [3, 'PENDING', 'u-m-01', 2],
+  [20, 'PENDING', 'u-m-04', 3],
+  [30, 'ACCEPTED', 'u-m-07', 1],
+];
+
+function buildShowcaseOrders({ now, users, productList, firstIndex }) {
+  const offers = productList.filter((product) => product.supplierId === SHOWCASE_SUPPLIER);
+  return SHOWCASE_ORDERS.map(([hoursAgo, status, merchantId, lineCount], index) => {
+    const merchant = users.find((user) => user.id === merchantId);
+    const createdAt = new Date(now - hoursAgo * 60 * 60 * 1000);
+    const lines = offers.slice(index * 2, index * 2 + lineCount).map((product) => {
+      const quantity = product.minQuantity * 2;
+      const unitPrice = unitPriceFor(product, quantity);
+      return { productId: product.id, productName: product.name, unit: product.unit, quantity, unitPrice, lineTotal: Math.round(quantity * unitPrice * 100) / 100 };
+    });
+    const yymm = `${String(createdAt.getFullYear()).slice(2)}${String(createdAt.getMonth() + 1).padStart(2, '0')}`;
+    const history = [{ status: 'PENDING', at: createdAt.toISOString() }];
+    if (status === 'ACCEPTED') history.push({ status, at: new Date(createdAt.getTime() + 2 * 60 * 60 * 1000).toISOString() });
+    return {
+      id: `CMD-${yymm}-${String(firstIndex + index + 1).padStart(4, '0')}`,
+      merchantId: merchant.id,
+      supplierId: SHOWCASE_SUPPLIER,
+      city: merchant.city,
+      lines,
+      total: orderTotal(lines),
+      status,
+      createdAt: createdAt.toISOString(),
+      history,
+    };
+  });
+}
+
 /** A fresh demo database. `now` pins the dates (tests). */
 export function createSeed(now = new Date()) {
   const nowMs = now.getTime();
@@ -212,7 +249,8 @@ export function createSeed(now = new Date()) {
 
   const start = new Date(now.getFullYear(), now.getMonth() - (MONTHS - 1), 1).getTime();
   // Orders only contain products that were on sale.
-  const orders = buildOrders({ random, now: nowMs, start, supplierList, users, productList: published });
+  const randomOrders = buildOrders({ random, now: nowMs, start, supplierList, users, productList: published });
+  const orders = [...randomOrders, ...buildShowcaseOrders({ now: nowMs, users, productList: published, firstIndex: randomOrders.length })];
 
   const notifications = supplierList
     .filter((supplier) => supplier.status === 'PENDING')
