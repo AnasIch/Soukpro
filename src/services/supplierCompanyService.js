@@ -1,11 +1,14 @@
 // The signed-in supplier's company: what its public page shows (name,
-// description, city, address, phone) and where its registration stands.
+// description, city and region, address, phone, year founded, response
+// time, logo color) and where its registration stands.
 import { request } from './api';
 import { ServiceError } from './errors';
 import { updateDb } from './mock/db';
 import { requireSupplier } from './mock/mutations';
 import { canSupplierSell, normalizeName } from './rules';
 import { getSessionUser } from './session';
+import { CITY_REGIONS } from 'data/auth';
+import { LOGO_COLORS, RESPONSE_TIMES } from 'data/supplierProfile';
 import { isMoroccanPhone } from 'utils/validation';
 
 function toCompany(db, supplier) {
@@ -26,7 +29,7 @@ export function getMyCompany() {
   });
 }
 
-/** PUT /supplier/company { name, description, city, address, phone } → the updated company. */
+/** PUT /supplier/company { name, description, city, address, phone, since, responseTime, logoColor } → the updated company. */
 export function updateMyCompany(values) {
   return request({
     method: 'PUT',
@@ -46,10 +49,31 @@ export function updateMyCompany(values) {
           throw new ServiceError('duplicate_name', 'Un autre fournisseur porte déjà ce nom.');
         }
         if (description.length > 600) throw new ServiceError('validation', 'La présentation ne doit pas dépasser 600 caractères.');
-        if (!city) throw new ServiceError('validation', 'Choisissez une ville.');
+        // A city of the list, or the one already saved (older data).
+        if (!city || !(city in CITY_REGIONS || city === supplier.city)) throw new ServiceError('validation', 'Choisissez une ville.');
         if (!phone || !isMoroccanPhone(phone)) throw new ServiceError('validation', 'Saisissez un numéro marocain valide (ex. 05 22 00 00 00).');
+        const since = values.since === '' || values.since === undefined ? supplier.since ?? new Date().getFullYear() : Number(values.since);
+        if (!Number.isInteger(since) || since < 1900 || since > new Date().getFullYear()) {
+          throw new ServiceError('validation', `L’année doit être comprise entre 1900 et ${new Date().getFullYear()}.`);
+        }
+        const responseTime = values.responseTime ?? supplier.responseTime;
+        if (!RESPONSE_TIMES.includes(responseTime)) throw new ServiceError('validation', 'Choisissez un temps de réponse.');
+        // A color the logo does not know falls back to blue, as SupplierLogo shows it.
+        const logoColor = values.logoColor ?? (LOGO_COLORS.some((color) => color.value === supplier.logoColor) ? supplier.logoColor : 'primary');
+        if (!LOGO_COLORS.some((color) => color.value === logoColor)) throw new ServiceError('validation', 'Choisissez une couleur.');
         // The address of the public page (/fournisseurs/:id) does not change.
-        const updated = { ...supplier, name, description, city, address, phone };
+        const updated = {
+          ...supplier,
+          name,
+          description,
+          city,
+          region: CITY_REGIONS[city] ?? supplier.region,
+          address,
+          phone,
+          since,
+          responseTime,
+          logoColor,
+        };
         const next = {
           ...db,
           suppliers: db.suppliers.map((item) => (item.id === supplier.id ? updated : item)),

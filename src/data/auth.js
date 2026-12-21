@@ -32,10 +32,32 @@ export const roleOptions = [
   },
 ];
 
-export const cities = [
-  'Agadir', 'Casablanca', 'El Jadida', 'Fès', 'Kénitra', 'Laâyoune', 'Marrakech', 'Meknès',
-  'Mohammedia', 'Nador', 'Oujda', 'Rabat', 'Safi', 'Salé', 'Tanger', 'Tétouan',
-].map((city) => ({ value: city, label: city }));
+/** Cities offered in the forms, with their region (shown on a supplier's public page). */
+export const CITY_REGIONS = {
+  Agadir: 'Souss-Massa',
+  'Béni Mellal': 'Béni Mellal-Khénifra',
+  Casablanca: 'Casablanca-Settat',
+  'El Jadida': 'Casablanca-Settat',
+  Fès: 'Fès-Meknès',
+  Ifrane: 'Fès-Meknès',
+  Kénitra: 'Rabat-Salé-Kénitra',
+  Laâyoune: 'Laâyoune-Sakia El Hamra',
+  Marrakech: 'Marrakech-Safi',
+  Meknès: 'Fès-Meknès',
+  Mohammedia: 'Casablanca-Settat',
+  Nador: 'Oriental',
+  Oujda: 'Oriental',
+  Rabat: 'Rabat-Salé-Kénitra',
+  Safi: 'Marrakech-Safi',
+  Salé: 'Rabat-Salé-Kénitra',
+  Settat: 'Casablanca-Settat',
+  Tanger: 'Tanger-Tétouan-Al Hoceïma',
+  Tétouan: 'Tanger-Tétouan-Al Hoceïma',
+};
+
+export const cities = Object.keys(CITY_REGIONS)
+  .sort((a, b) => a.localeCompare(b, 'fr'))
+  .map((city) => ({ value: city, label: city }));
 
 const merchantCategories = [
   'Épicerie', 'Supérette / Mini-market', 'Café / Restaurant', 'Boulangerie / Pâtisserie',
