@@ -5,7 +5,8 @@ import { ORDER_STATUSES } from 'data/orderStatuses';
 import { request } from './api';
 import { ServiceError } from './errors';
 import { updateDb } from './mock/db';
-import { addNotification, nowIso, requireSupplier } from './mock/mutations';
+import { appendMessage } from './messageService';
+import { addNotification, newId, nowIso, requireSupplier } from './mock/mutations';
 import { nextOrderStatus, ORDER_ACTIONS, orderActionsFor } from './rules';
 import { getSessionUser } from './session';
 
@@ -94,6 +95,21 @@ export function updateMyOrderStatus(id, action, { reason } = {}) {
             message: MERCHANT_MESSAGES[action](order, supplier, cleanReason),
             orderId: id,
           });
+        }
+        // A refusal or a cancellation also goes in the order's conversation, so the exchange keeps the reason.
+        if (cleanReason) {
+          const conversation = next.conversations.find((item) => item.type === 'ORDER' && item.orderId === id) ?? {
+            id: newId('conv'),
+            type: 'ORDER',
+            orderId: id,
+            supplierId: order.supplierId,
+            merchantId: order.merchantId,
+            createdAt: nowIso(),
+            messages: [],
+            lastReadAt: {},
+          };
+          const body = `${ORDER_STATUSES[status].label} par ${supplier.name}. Motif : ${cleanReason}`;
+          next = appendMessage(next, conversation, { id: newId('msg'), from: 'system', body, at: nowIso() }).db;
         }
         result = toSupplierOrder(next, updated);
         return next;

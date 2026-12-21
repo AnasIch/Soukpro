@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Eye, Receipt } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Eye, MessagesSquare, Receipt } from 'lucide-react';
 import { AdminPageHeader } from 'components/admin/AdminPageHeader';
 import { DataTable } from 'components/admin/DataTable';
 import { MoneyText } from 'components/admin/MoneyText';
@@ -8,7 +8,8 @@ import { OrderDetailsSheet } from 'components/admin/OrderDetailsSheet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from 'components/shadcn/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'components/shadcn/tabs';
 import { OrderStatusActions } from 'components/supplier-space/OrderStatusActions';
-import { StatusBadge } from 'components/ui';
+import { Button, StatusBadge } from 'components/ui';
+import { SUPPLIER_ROUTES } from 'data/supplierNavigation';
 import { ORDER_STATUSES, ORDER_STATUS_GROUPS, ORDER_STATUS_ORDER } from 'data/orderStatuses';
 import { useServiceQuery } from 'hooks/useServiceQuery';
 import { computeRevenue } from 'services/rules';
@@ -92,6 +93,7 @@ const searchText = (order) =>
 export default function SupplierOrdersPage() {
   const { data, loading, error, reload } = useServiceQuery(listMyOrders);
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const columns = useMemo(buildColumns, []);
 
   const group = GROUPS.find((item) => item.value === searchParams.get(STATUS_PARAM)) ?? GROUPS[0];
@@ -197,7 +199,10 @@ export default function SupplierOrdersPage() {
             searchPlaceholder="N° de commande, commerçant, ville, produit…"
             filters={filters}
             toolbar={periodSelect}
-            rowActions={(order) => [{ label: 'Voir le détail', icon: Eye, onSelect: () => setDetails(order.id) }]}
+            rowActions={(order) => [
+              { label: 'Voir le détail', icon: Eye, onSelect: () => setDetails(order.id) },
+              { label: 'Écrire au commerçant', icon: MessagesSquare, onSelect: () => navigate(`${SUPPLIER_ROUTES.messages}?commande=${order.id}`) },
+            ]}
             getRowLabel={(order) => `la commande ${order.id}`}
             onRowClick={(order) => setDetails(order.id)}
             initialSorting={[{ id: 'createdAt', desc: true }]}
@@ -217,7 +222,23 @@ export default function SupplierOrdersPage() {
         order={details}
         open={Boolean(details)}
         onOpenChange={(open) => !open && setDetails(null)}
-        footer={details?.actions.length ? <OrderStatusActions order={details} /> : null}
+        footer={
+          details && (
+            <div className="flex flex-col gap-3">
+              {details.actions.length > 0 && <OrderStatusActions order={details} />}
+              <Button
+                as={Link}
+                to={`${SUPPLIER_ROUTES.messages}?commande=${details.id}`}
+                variant="ghost"
+                size="sm"
+                leftIcon={<MessagesSquare className="h-4 w-4" />}
+                className="self-start"
+              >
+                {details.merchant.deleted ? 'Voir la conversation' : 'Écrire au commerçant'}
+              </Button>
+            </div>
+          )
+        }
       />
     </div>
   );

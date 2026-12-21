@@ -1,14 +1,16 @@
-import { BarChart3, Building2, LayoutDashboard, Package, Receipt, Settings } from 'lucide-react';
+import { BarChart3, Building2, LayoutDashboard, MessagesSquare, Package, Receipt, Settings } from 'lucide-react';
 import { findNavigationPage, ROLE_AREAS } from './dashboardNavigation';
 
 // Supplier space sidebar (same shell as the administration).
-// `badge`: a live count shown next to the entry (see layouts/SupplierLayout.jsx).
+// `badge`: a live count shown next to the entry (see layouts/SupplierLayout.jsx);
+// `badgeLabel`: what it counts, for screen readers (default "en attente").
 const BASE = ROLE_AREAS.fournisseur.to;
 
 export const SUPPLIER_ROUTES = {
   dashboard: BASE,
   orders: `${BASE}/commandes`,
   products: `${BASE}/produits`,
+  messages: `${BASE}/messages`,
   statistics: `${BASE}/statistiques`,
   company: `${BASE}/entreprise`,
   settings: `${BASE}/parametres`,
@@ -27,6 +29,7 @@ export const supplierNavigation = [
     items: [
       { label: 'Commandes', to: SUPPLIER_ROUTES.orders, icon: Receipt, badge: 'ordersToHandle' },
       { label: 'Mes produits', to: SUPPLIER_ROUTES.products, icon: Package },
+      { label: 'Messages', to: SUPPLIER_ROUTES.messages, icon: MessagesSquare, badge: 'unreadMessages', badgeLabel: 'non lus' },
     ],
   },
   {
@@ -42,7 +45,9 @@ export const findSupplierPage = (pathname) => findNavigationPage(supplierNavigat
 
 /** Where a supplier notification leads. */
 const supplierNotificationLink = (notification) =>
-  notification.orderId
+  notification.conversationId
+    ? `${SUPPLIER_ROUTES.messages}?conversation=${notification.conversationId}`
+    : notification.orderId
     ? `${SUPPLIER_ROUTES.orders}?commande=${notification.orderId}`
     : notification.productId
       ? `${SUPPLIER_ROUTES.products}?produit=${notification.productId}`

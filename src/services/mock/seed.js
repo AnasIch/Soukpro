@@ -17,7 +17,7 @@ import { products } from 'data/products';
 import { productSubmissions } from 'data/productSubmissions';
 import { suppliers } from 'data/suppliers';
 import { createRandom } from 'utils/random';
-import { unitPriceFor } from 'utils/format';
+import { pluralUnit, unitPriceFor } from 'utils/format';
 import { orderTotal } from 'services/rules';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -217,6 +217,51 @@ function buildShowcaseOrders({ now, users, productList, firstIndex }) {
   });
 }
 
+// Demo conversations of the demo supplier: a question on a new order (not
+// read yet), a finished exchange on the accepted order, and a merchant's
+// question before buying. [from, hours ago, text]
+function buildConversations({ now, orders, productList }) {
+  const at = (hoursAgo) => new Date(now - hoursAgo * 60 * 60 * 1000).toISOString();
+  const showcase = orders.filter((order) => order.supplierId === SHOWCASE_SUPPLIER).slice(-SHOWCASE_ORDERS.length);
+  const [newOrder, , acceptedOrder] = showcase;
+  const product = productList.find((item) => item.supplierId === SHOWCASE_SUPPLIER);
+  const thread = (id, base, rows, readHoursAgo) => ({
+    id,
+    ...base,
+    createdAt: at(rows[0][1]),
+    messages: rows.map(([from, hoursAgo, body], index) => ({
+      id: `${id}-m${index + 1}`,
+      from,
+      authorId: from === 'supplier' ? `u-s-${SHOWCASE_SUPPLIER}` : base.merchantId,
+      body,
+      at: at(hoursAgo),
+    })),
+    lastReadAt: { merchant: at(rows[rows.length - 1][1]), ...(readHoursAgo !== undefined && { supplier: at(readHoursAgo) }) },
+  });
+  return [
+    thread(
+      'conv-demo-order-new',
+      { type: 'ORDER', orderId: newOrder.id, supplierId: SHOWCASE_SUPPLIER, merchantId: newOrder.merchantId },
+      [['merchant', 2, 'Bonjour, pouvez-vous livrer avant jeudi ? Notre stock est presque vide. Merci !']]
+    ),
+    thread(
+      'conv-demo-order-accepted',
+      { type: 'ORDER', orderId: acceptedOrder.id, supplierId: SHOWCASE_SUPPLIER, merchantId: acceptedOrder.merchantId },
+      [
+        ['merchant', 27, 'Merci d’avoir accepté. La livraison est possible le matin ?'],
+        ['supplier', 26, 'Oui, entre 8 h et 11 h. Le chauffeur vous appellera la veille.'],
+        ['merchant', 25, 'Parfait, merci beaucoup.'],
+      ],
+      24
+    ),
+    thread(
+      'conv-demo-inquiry',
+      { type: 'INQUIRY', supplierId: SHOWCASE_SUPPLIER, merchantId: 'u-m-03', productId: product.id },
+      [['merchant', 30, `Bonjour, quel serait votre meilleur prix pour 50 ${pluralUnit(product.unit)} ? Livrez-vous à Fès ?`]]
+    ),
+  ];
+}
+
 /** A fresh demo database. `now` pins the dates (tests). */
 export function createSeed(now = new Date()) {
   const nowMs = now.getTime();
@@ -280,6 +325,21 @@ export function createSeed(now = new Date()) {
     )
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
+  const conversations = buildConversations({ now: nowMs, orders, productList: published });
+  const messageNotifications = conversations
+    .filter((conversation) => !conversation.lastReadAt.supplier)
+    .map((conversation) => ({
+      id: `n-${conversation.id}`,
+      recipient: `u-s-${SHOWCASE_SUPPLIER}`,
+      type: 'MESSAGE',
+      title: `Message de ${users.find((user) => user.id === conversation.merchantId).businessName}`,
+      message: conversation.messages[conversation.messages.length - 1].body,
+      conversationId: conversation.id,
+      ...(conversation.orderId && { orderId: conversation.orderId }),
+      read: false,
+      createdAt: conversation.messages[conversation.messages.length - 1].at,
+    }));
+
   return {
     seededAt: now.toISOString(),
     users,
@@ -287,6 +347,7 @@ export function createSeed(now = new Date()) {
     categories: categoryList,
     products: productList,
     orders,
-    notifications,
+    conversations,
+    notifications: [...messageNotifications, ...notifications].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
   };
 }

@@ -27,6 +27,7 @@ const AreaComingSoonPage = lazy(() => import('pages/dashboard/AreaComingSoonPage
 const SupplierDashboardPage = lazy(() => import('pages/supplier-space/SupplierDashboardPage'));
 const SupplierOrdersPage = lazy(() => import('pages/supplier-space/SupplierOrdersPage'));
 const SupplierProductsPage = lazy(() => import('pages/supplier-space/SupplierProductsPage'));
+const SupplierMessagesPage = lazy(() => import('pages/supplier-space/SupplierMessagesPage'));
 const SupplierLayout = lazy(() => import('layouts/SupplierLayout').then((module) => ({ default: module.SupplierLayout })));
 const AdminUsersPage = lazy(() => import('pages/admin/AdminUsersPage'));
 const AdminSuppliersPage = lazy(() => import('pages/admin/AdminSuppliersPage'));
@@ -99,6 +100,7 @@ export function AppRoutes() {
         <Route index element={<SupplierDashboardPage />} />
         <Route path="commandes" element={<SupplierOrdersPage />} />
         <Route path="produits" element={<SupplierProductsPage />} />
+        <Route path="messages" element={<SupplierMessagesPage />} />
         <Route path="*" element={<AreaComingSoonPage area={supplierArea} />} />
       </Route>
       {/* Development-only UI kit preview */}

@@ -49,7 +49,7 @@ test('the demo supplier sees its figures and the new orders to answer first', as
 
   // Sidebar badge: the new orders to answer.
   const nav = screen.getByRole('navigation', { name: 'Espace fournisseur' });
-  expect(await within(nav).findByText(String(pending.length))).toBeInTheDocument();
+  expect(await within(nav).findByRole('link', { name: new RegExp(`Commandes\\s*${pending.length} en attente`) })).toBeInTheDocument();
 });
 
 test('a supplier not approved yet sees where its request stands', async () => {

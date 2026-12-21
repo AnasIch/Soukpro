@@ -81,7 +81,7 @@ function DashboardSidebar({ area, badges }) {
             <SidebarGroup key={section.title}>
               <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
               <SidebarMenu>
-                {section.items.map(({ label, to, icon: Icon, end, badge }) => {
+                {section.items.map(({ label, to, icon: Icon, end, badge, badgeLabel = 'en attente' }) => {
                   const count = badge ? badges[badge] : undefined;
                   return (
                     <SidebarMenuItem key={to}>
@@ -91,7 +91,7 @@ function DashboardSidebar({ area, badges }) {
                         {count > 0 && (
                           <SidebarMenuBadge>
                             {count}
-                            <span className="sr-only"> en attente</span>
+                            <span className="sr-only"> {badgeLabel}</span>
                           </SidebarMenuBadge>
                         )}
                       </NavLinkButton>

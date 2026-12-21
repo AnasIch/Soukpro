@@ -102,6 +102,16 @@ export function deleteUser(id) {
           notifications: db.notifications.filter(
             (notification) => notification.recipient !== id && (!supplierId || notification.supplierId !== supplierId)
           ),
+          // Conversations stay (a record for the other side), with the names frozen; nobody can write in them any more.
+          conversations: db.conversations.map((conversation) => {
+            if (conversation.merchantId === id) {
+              return { ...conversation, deletedMerchant: { name: target.name, businessName: target.businessName ?? '' } };
+            }
+            if (supplier && conversation.supplierId === supplierId) {
+              return { ...conversation, deletedSupplier: { name: supplier.name, city: supplier.city ?? '' } };
+            }
+            return conversation;
+          }),
           orders: db.orders.map((order) => {
             if (order.merchantId === id) {
               return { ...order, deletedMerchant: { name: target.name, businessName: target.businessName ?? '' } };

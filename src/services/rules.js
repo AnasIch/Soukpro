@@ -191,6 +191,18 @@ export function cleanProductValues(values, categories) {
   };
 }
 
+// ── Messages ─────────────────────────────────────────────────────────────
+
+export const MESSAGE_MAX = 2000;
+
+/** The message text, trimmed, or a ServiceError when it is empty or too long. */
+export function cleanMessageBody(body) {
+  const text = String(body ?? '').trim();
+  if (!text) throw new ServiceError('validation', 'Écrivez votre message.');
+  if (text.length > MESSAGE_MAX) throw new ServiceError('validation', `${MESSAGE_MAX} caractères au maximum.`);
+  return text;
+}
+
 // ── Accounts ─────────────────────────────────────────────────────────────
 
 /** '' when `actor` may suspend `target`, otherwise the reason. */
