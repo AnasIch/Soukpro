@@ -28,6 +28,7 @@ const AdminCategoriesPage = lazy(() => import('pages/admin/AdminCategoriesPage')
 const AdminProductsPage = lazy(() => import('pages/admin/AdminProductsPage'));
 const AdminOrdersPage = lazy(() => import('pages/admin/AdminOrdersPage'));
 const AdminStatisticsPage = lazy(() => import('pages/admin/AdminStatisticsPage'));
+const AdminSettingsPage = lazy(() => import('pages/admin/AdminSettingsPage'));
 
 const routeFallback = (
   <div className="flex min-h-screen items-center justify-center">
@@ -75,6 +76,7 @@ export function AppRoutes() {
         <Route path="produits" element={<AdminProductsPage />} />
         <Route path="commandes" element={<AdminOrdersPage />} />
         <Route path="statistiques" element={<AdminStatisticsPage />} />
+        <Route path="parametres" element={<AdminSettingsPage />} />
         <Route path="*" element={<AdminComingSoonPage />} />
       </Route>
       {/* Development-only UI kit preview */}

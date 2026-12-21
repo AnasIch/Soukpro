@@ -30,3 +30,17 @@ export function clearSession() {
     // Nothing stored.
   }
 }
+
+/** Replaces the signed-in user (after a profile change), in whichever storage holds the session. */
+export function updateSessionUser(user) {
+  const session = getSession();
+  if (!session) return null;
+  const next = { ...session, user };
+  try {
+    const remembered = localStorage.getItem(SESSION_KEY) !== null;
+    (remembered ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(next));
+  } catch {
+    // Private mode: React state still holds it.
+  }
+  return next;
+}

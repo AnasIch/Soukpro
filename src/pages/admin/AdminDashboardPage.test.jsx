@@ -74,8 +74,8 @@ test('a rejection needs a reason', async () => {
   expect(await screen.findByText('Demande rejetée')).toBeInTheDocument();
 });
 
-test('pages not built yet show a placeholder inside the layout', async () => {
-  renderAdmin('/admin/parametres');
-  expect(await screen.findByRole('heading', { level: 1, name: 'Paramètres' }, SLOW)).toBeInTheDocument();
-  expect(screen.getByText('Cette page arrive bientôt')).toBeInTheDocument();
+test('an unknown admin address shows a not-found message inside the layout', async () => {
+  renderAdmin('/admin/inconnue');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Page introuvable' }, SLOW)).toBeInTheDocument();
+  expect(screen.getByText('Cette page n’existe pas')).toBeInTheDocument();
 });

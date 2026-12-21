@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import * as authService from 'services/authService';
-import { clearSession, getSession, saveSession } from 'services/session';
+import { clearSession, getSession, saveSession, updateSessionUser } from 'services/session';
 
 const AuthContext = createContext(null);
 
@@ -24,15 +24,22 @@ export function AuthProvider({ children }) {
     setSession(null);
   }, []);
 
+  /** After a profile change: the new user everywhere (topbar, menus). */
+  const updateUser = useCallback((user) => {
+    const saved = updateSessionUser(user);
+    setSession((current) => saved ?? (current && { ...current, user }));
+  }, []);
+
   const value = useMemo(
     () => ({
       user: session?.user ?? null,
       login,
       logout,
+      updateUser,
       register: authService.register,
       requestPasswordReset: authService.requestPasswordReset,
     }),
-    [session, login, logout]
+    [session, login, logout, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

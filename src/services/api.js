@@ -20,6 +20,9 @@ export function setMockFailureRate(rate) {
   failureRate = rate;
 }
 
+/** Share of mock reads that fail on purpose (0 to 1). */
+export const getMockFailureRate = () => failureRate;
+
 const wait = (ms) => (ms ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve());
 
 async function httpRequest(method, path, body) {
