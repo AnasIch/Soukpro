@@ -1,27 +1,14 @@
-import { useSearchParams } from 'react-router-dom';
 import { Ban, Receipt, ShoppingBasket, Users, Wallet } from 'lucide-react';
 import { AdminPageHeader } from 'components/admin/AdminPageHeader';
 import { AdminStatCard } from 'components/admin/AdminStatCard';
 import { ChartCard } from 'components/admin/ChartCard';
+import { PeriodSelect } from 'components/admin/PeriodSelect';
 import { groupByStatus, MonthlyBarChart, OrdersByStatusChart, RankingBarChart, RegistrationsChart } from 'components/admin/charts';
 import { Stagger, StaggerItem } from 'components/motion';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from 'components/shadcn/select';
 import { useServiceQuery } from 'hooks/useServiceQuery';
+import { useStatisticsPeriod } from 'hooks/useStatisticsPeriod';
 import { getStatistics } from 'services/statsService';
 import { formatNumber, formatPriceRounded } from 'utils/format';
-
-const PERIOD_PARAM = 'periode';
-const DAY = 24 * 60 * 60 * 1000;
-
-/** `from(now)`: start of the period; it always ends now. */
-const PERIODS = [
-  { value: '30j', label: '30 derniers jours', from: (now) => new Date(now.getTime() - 30 * DAY) },
-  { value: '3m', label: '3 derniers mois', from: (now) => new Date(now.getFullYear(), now.getMonth() - 2, 1) },
-  { value: '6m', label: '6 derniers mois', from: (now) => new Date(now.getFullYear(), now.getMonth() - 5, 1) },
-  { value: '12m', label: '12 derniers mois', from: (now) => new Date(now.getFullYear(), now.getMonth() - 11, 1) },
-  { value: 'annee', label: 'Depuis le 1er janvier', from: (now) => new Date(now.getFullYear(), 0, 1) },
-];
-const DEFAULT_PERIOD = '6m';
 
 const KPIS = [
   { key: 'revenue', label: 'Chiffre d’affaires livré', icon: Wallet, tone: 'success', format: 'money' },
@@ -36,8 +23,7 @@ const countColumn = { align: 'end', format: formatNumber };
 
 /** /admin/statistiques: revenue, orders and rankings over a chosen period, compared with the period before. */
 export default function AdminStatisticsPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const period = PERIODS.find((item) => item.value === searchParams.get(PERIOD_PARAM)) ?? PERIODS.find((item) => item.value === DEFAULT_PERIOD);
+  const { period, setPeriod } = useStatisticsPeriod();
 
   const stats = useServiceQuery(() => {
     const now = new Date();
@@ -47,36 +33,13 @@ export default function AdminStatisticsPage() {
   const chartState = { loading: stats.loading, error: stats.error?.message, onRetry: stats.reload };
   const noOrders = data?.summary.total === 0;
 
-  const setPeriod = (value) =>
-    setSearchParams(
-      (params) => {
-        if (value === DEFAULT_PERIOD) params.delete(PERIOD_PARAM);
-        else params.set(PERIOD_PARAM, value);
-        return params;
-      },
-      { replace: true }
-    );
-
   return (
     <div className="flex flex-col gap-6">
       <title>Statistiques · Administration SoukPro</title>
       <AdminPageHeader
         title="Statistiques"
         description="L’activité de la marketplace sur la période choisie, comparée à la période de même durée juste avant. Le chiffre d’affaires ne compte que les commandes livrées."
-        actions={
-          <Select value={period.value} onValueChange={setPeriod}>
-            <SelectTrigger aria-label="Période" className="h-11 w-auto min-w-[12rem]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {PERIODS.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        }
+        actions={<PeriodSelect value={period.value} onChange={setPeriod} />}
       />
 
       <Stagger as="ul" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" aria-label="Indicateurs de la période">
