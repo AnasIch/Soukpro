@@ -1,7 +1,8 @@
 // In-browser demo database: one object holding every collection, saved in
 // localStorage under a versioned key and seeded on first load. Only the
 // mock services read and write it; components go through services/.
-import { readStorage, removeStorage, writeStorage } from 'utils/storage';
+import { ServiceError } from 'services/errors';
+import { readStorage, removeStorage, storageAvailable, writeStorage } from 'utils/storage';
 import { createSeed } from './seed';
 
 // Bump the version when the shape of the seed changes: older saved data is
@@ -33,8 +34,17 @@ export function getDb() {
  * change), saves and notifies subscribers. Returns the new database.
  */
 export function updateDb(change) {
-  state = { ...change(getDb()) };
-  writeStorage(DB_KEY, { version: DB_VERSION, data: state });
+  const next = { ...change(getDb()) };
+  // Storage that works but refuses this write is full (uploaded photos):
+  // the change is refused rather than lost at the next reload. Without
+  // storage at all (some private modes) the demo runs in memory.
+  if (!writeStorage(DB_KEY, { version: DB_VERSION, data: next }) && storageAvailable()) {
+    throw new ServiceError(
+      'storage_full',
+      'La mémoire de démonstration de ce navigateur est pleine. Supprimez des photos envoyées ou réinitialisez les données (Paramètres).'
+    );
+  }
+  state = next;
   notify();
   return state;
 }

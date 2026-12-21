@@ -7,6 +7,14 @@ import { AppRoutes } from 'routes/AppRoutes';
 import { getDb, resetDb } from 'services/mock/db';
 import { clearSession, saveSession } from 'services/session';
 
+// jsdom cannot draw images: the photo preparation returns a small JPEG.
+const UPLOADED = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ';
+jest.mock('utils/photoUpload', () => ({
+  ...jest.requireActual('utils/photoUpload'),
+  // A plain function: CRA resets jest.fn() implementations before each test.
+  preparePhoto: async () => UPLOADED,
+}));
+
 jest.setTimeout(20000);
 // The supplier space is lazy-loaded: the first render waits for the chunk.
 const SLOW = { timeout: 8000 };
@@ -60,6 +68,7 @@ test('proposes a new product, which waits for validation', async () => {
   type(within(dialog).getByLabelText(/Unité de vente/), 'sac');
   type(within(dialog).getByLabelText(/Prix HT/), '210');
   type(within(dialog).getByLabelText(/Quantité minimum/), '5');
+  fireEvent.click(within(dialog).getByRole('button', { name: /Choisir une image d’exemple/ }));
   fireEvent.click(within(dialog).getByRole('radio', { name: 'Farine' }));
   expect(within(dialog).getByText(/Prix dégressifs appliqués automatiquement/)).toBeInTheDocument();
   fireEvent.click(within(dialog).getByRole('button', { name: 'Envoyer pour validation' }));
@@ -67,6 +76,24 @@ test('proposes a new product, which waits for validation', async () => {
   expect(await screen.findByText('Produit envoyé pour validation')).toBeInTheDocument();
   const created = own().find((product) => product.name === 'Semoule fine – sac 25 kg');
   expect(created).toMatchObject({ status: 'PENDING', price: 210, minQuantity: 5, unit: 'sac', alt: 'Farine' });
+});
+
+test('proposes a product with the supplier’s own photo', async () => {
+  renderAt('/espace-fournisseur/produits?nouveau=1');
+  const dialog = await screen.findByRole('dialog', { name: 'Nouveau produit' }, SLOW);
+  type(within(dialog).getByLabelText(/Nom du produit/), 'Couscous moyen – sac 10 kg');
+  await waitFor(() => expect(within(dialog).getByLabelText(/Catégorie/).querySelectorAll('option').length).toBeGreaterThan(1));
+  type(within(dialog).getByLabelText(/Catégorie/), getDb().categories[0].id);
+  type(within(dialog).getByLabelText(/Unité de vente/), 'sac');
+  type(within(dialog).getByLabelText(/Prix HT/), '95');
+  const file = new File(['photo'], 'couscous.jpg', { type: 'image/jpeg' });
+  fireEvent.change(within(dialog).getByLabelText('Envoyer la photo du produit'), { target: { files: [file] } });
+  expect(await within(dialog).findByRole('img', { name: 'Aperçu du produit' })).toHaveAttribute('src', UPLOADED);
+  expect(within(dialog).getByRole('button', { name: 'Changer de photo' })).toBeInTheDocument();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Envoyer pour validation' }));
+
+  expect(await screen.findByText('Produit envoyé pour validation')).toBeInTheDocument();
+  expect(own().find((product) => product.name === 'Couscous moyen – sac 10 kg')).toMatchObject({ photo: UPLOADED, alt: 'Couscous moyen – sac 10 kg' });
 });
 
 test('a new price is live at once, without a new validation', async () => {

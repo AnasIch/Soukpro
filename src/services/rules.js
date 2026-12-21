@@ -146,6 +146,8 @@ export const canSupplierSell = (supplier) => supplier?.status === 'APPROVED';
 export const PRODUCT_LIVE_FIELDS = ['price', 'minQuantity', 'stock'];
 export const PRODUCT_REVIEW_FIELDS = ['name', 'category', 'brand', 'unit', 'description', 'photo', 'alt'];
 export const PRODUCT_STOCK_LEVELS = ['in_stock', 'low', 'out'];
+/** Largest uploaded photo kept by the demo (characters of its data: URL, about 450 KB). */
+export const PHOTO_MAX_LENGTH = 600000;
 
 /** True when the change from `before` to `after` needs a new admin validation. */
 export const needsReview = (before, after) =>
@@ -170,6 +172,11 @@ export function cleanProductValues(values, categories) {
   const description = String(values.description ?? '').trim();
   if (description.length > 1000) throw new ServiceError('validation', 'La description ne doit pas dépasser 1 000 caractères.');
   if (!values.photo) throw new ServiceError('validation', 'Choisissez une photo.');
+  // An uploaded photo (demo: a data: URL) must be an image and stay light.
+  if (String(values.photo).startsWith('data:')) {
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(values.photo)) throw new ServiceError('validation', 'Format de photo non accepté.');
+    if (values.photo.length > PHOTO_MAX_LENGTH) throw new ServiceError('validation', 'Photo trop lourde : choisissez une image plus petite.');
+  }
   return {
     name,
     category: values.category,

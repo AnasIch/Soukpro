@@ -28,3 +28,14 @@ export function removeStorage(key) {
     // Nothing to clean up.
   }
 }
+
+/** True when localStorage accepts writes at all (false in some private modes). */
+export function storageAvailable() {
+  try {
+    window.localStorage.setItem('soukpro.probe', '1');
+    window.localStorage.removeItem('soukpro.probe');
+    return true;
+  } catch {
+    return false;
+  }
+}

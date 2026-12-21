@@ -168,3 +168,11 @@ test('cleaning a product keeps the non-breaking spaces of its name', () => {
   );
   expect(clean).toMatchObject({ name, price: 289, minQuantity: 10, alt: name });
 });
+
+test('an uploaded photo must be a light image', () => {
+  const base = { name: 'Thé vert', category: 'the', unit: 'kg', price: 90, minQuantity: 10, stock: 'in_stock' };
+  const categories = [{ id: 'the' }];
+  expect(cleanProductValues({ ...base, photo: 'data:image/jpeg;base64,AAAA' }, categories).photo).toBe('data:image/jpeg;base64,AAAA');
+  expect(() => cleanProductValues({ ...base, photo: 'data:text/html;base64,AAAA' }, categories)).toThrow(expect.objectContaining({ code: 'validation' }));
+  expect(() => cleanProductValues({ ...base, photo: `data:image/jpeg;base64,${'A'.repeat(700000)}` }, categories)).toThrow(/trop lourde/);
+});
