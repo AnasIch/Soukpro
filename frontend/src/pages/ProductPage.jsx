@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { NotFound } from 'components/layout/NotFound';
 import { Reveal } from 'components/motion';
 import { ProductGrid } from 'components/product/ProductGrid';
+import { ContactSupplierButton } from 'components/messaging/ContactSupplierButton';
 import { PurchasePanel } from 'components/product/PurchasePanel';
 import { Rating } from 'components/product/Rating';
 import { SupplierLogo } from 'components/supplier/SupplierLogo';
@@ -127,9 +128,12 @@ export default function ProductPage() {
                 </p>
               </div>
             </div>
-            <Button as={Link} to={ROUTES.supplier(supplier.id)} variant="outline" fullWidth className="mt-4">
-              Voir les {formatNumber(supplier.productCount)} produits du fournisseur
-            </Button>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <Button as={Link} to={ROUTES.supplier(supplier.id)} variant="outline" fullWidth>
+                Voir ses {formatNumber(supplier.productCount)} produits
+              </Button>
+              <ContactSupplierButton supplier={supplier} product={product} fullWidth />
+            </div>
           </section>
 
           <ul className="mt-5 space-y-2.5">

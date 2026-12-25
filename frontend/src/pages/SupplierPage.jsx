@@ -4,6 +4,7 @@ import { NotFound } from 'components/layout/NotFound';
 import { Reveal } from 'components/motion';
 import { ProductGrid } from 'components/product/ProductGrid';
 import { Rating } from 'components/product/Rating';
+import { ContactSupplierButton } from 'components/messaging/ContactSupplierButton';
 import { SupplierLogo } from 'components/supplier/SupplierLogo';
 import { VerifiedBadge } from 'components/supplier/VerifiedBadge';
 import { Breadcrumbs, Button, ArrowRightIcon, CalendarIcon, ClockIcon, MapPinIcon } from 'components/ui';
@@ -68,9 +69,12 @@ export default function SupplierPage() {
                 <p className="mt-3 max-w-2xl text-body text-content-secondary">{supplier.description}</p>
               </div>
             </div>
-            <Button as={Link} to={catalogueUrl} variant="outline" rightIcon={<ArrowRightIcon className="h-4 w-4 rtl:rotate-180" />}>
-              Filtrer le catalogue sur ce fournisseur
-            </Button>
+            <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+              <ContactSupplierButton supplier={supplier} variant="primary" />
+              <Button as={Link} to={catalogueUrl} variant="outline" rightIcon={<ArrowRightIcon className="h-4 w-4 rtl:rotate-180" />}>
+                Filtrer le catalogue sur ce fournisseur
+              </Button>
+            </div>
           </Reveal>
           <dl className="mt-8 grid gap-4 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-4">
             {facts.map(({ icon: Icon, label, value }) => (

@@ -27,8 +27,8 @@ export const merchantNavigation = [
   {
     title: 'Boutique',
     items: [
-      { label: 'Catalogue', to: ROUTES.catalogue, icon: Store, external: true },
-      { label: 'Mon panier', to: ROUTES.cart, icon: ShoppingCart, external: true, badge: 'cartLines', badgeLabel: 'produits' },
+      { label: 'Catalogue', to: ROUTES.catalogue, icon: Store },
+      { label: 'Mon panier', to: ROUTES.cart, icon: ShoppingCart, badge: 'cartLines', badgeLabel: 'produits' },
     ],
   },
   {

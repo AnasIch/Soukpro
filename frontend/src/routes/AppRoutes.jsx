@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { LoadingSpinner } from 'components/ui';
 import { adminArea } from 'data/adminNavigation';
+import { merchantArea } from 'data/merchantNavigation';
 import { supplierArea } from 'data/supplierNavigation';
 import { AuthLayout } from 'layouts/AuthLayout';
 import { MainLayout } from 'layouts/MainLayout';
@@ -35,6 +36,11 @@ const SupplierStatisticsPage = lazy(() => import('pages/supplier-space/SupplierS
 const SupplierCompanyPage = lazy(() => import('pages/supplier-space/SupplierCompanyPage'));
 const SupplierSettingsPage = lazy(() => import('pages/supplier-space/SupplierSettingsPage'));
 const SupplierLayout = lazy(() => import('layouts/SupplierLayout').then((module) => ({ default: module.SupplierLayout })));
+const MerchantLayout = lazy(() => import('layouts/MerchantLayout').then((module) => ({ default: module.MerchantLayout })));
+const MerchantDashboardPage = lazy(() => import('pages/merchant-space/MerchantDashboardPage'));
+const MerchantOrdersPage = lazy(() => import('pages/merchant-space/MerchantOrdersPage'));
+const MerchantMessagesPage = lazy(() => import('pages/merchant-space/MerchantMessagesPage'));
+const MerchantSettingsPage = lazy(() => import('pages/merchant-space/MerchantSettingsPage'));
 const AdminUsersPage = lazy(() => import('pages/admin/AdminUsersPage'));
 const AdminSuppliersPage = lazy(() => import('pages/admin/AdminSuppliersPage'));
 const AdminCategoriesPage = lazy(() => import('pages/admin/AdminCategoriesPage'));
@@ -117,6 +123,23 @@ export function AppRoutes() {
         <Route path="entreprise" element={<SupplierCompanyPage />} />
         <Route path="parametres" element={<SupplierSettingsPage />} />
         <Route path="*" element={<AreaComingSoonPage area={supplierArea} />} />
+      </Route>
+      {/* Merchant space: merchants only, same shell. */}
+      <Route
+        path={merchantArea.home}
+        element={
+          <RequireRole role="commercant">
+            <Suspense fallback={routeFallback}>
+              <MerchantLayout />
+            </Suspense>
+          </RequireRole>
+        }
+      >
+        <Route index element={<MerchantDashboardPage />} />
+        <Route path="commandes" element={<MerchantOrdersPage />} />
+        <Route path="messages" element={<MerchantMessagesPage />} />
+        <Route path="parametres" element={<MerchantSettingsPage />} />
+        <Route path="*" element={<AreaComingSoonPage area={merchantArea} />} />
       </Route>
       {/* Development-only UI kit preview */}
       <Route

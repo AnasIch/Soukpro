@@ -73,11 +73,11 @@ describe('login', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('incorrect');
   });
 
-  test('signs in with the demo account, then shows the user in the navbar', async () => {
+  test('signs in with the demo account, then lands on the merchant space', async () => {
     await renderAt('/connexion');
     fireEvent.click(screen.getByRole('button', { name: 'Remplir avec le compte de démo' }));
     fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
-    await waitFor(() => expect(location()).toBe('/'), SLOW);
+    await waitFor(() => expect(location()).toBe('/espace-commercant'), SLOW);
     expect(await screen.findByRole('button', { name: `Compte de ${DEMO_ACCOUNT.name}` }, SLOW)).toBeInTheDocument();
     expect(localStorage.getItem('soukpro.session')).toContain(DEMO_ACCOUNT.email);
   });
@@ -87,7 +87,7 @@ describe('login', () => {
     type(/Email ou identifiant/, 'demo');
     type(/^Mot de passe/, DEMO_ACCOUNT.password);
     fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
-    await waitFor(() => expect(location()).toBe('/'), SLOW);
+    await waitFor(() => expect(location()).toBe('/espace-commercant'), SLOW);
   });
 });
 
@@ -175,7 +175,7 @@ describe('registration', () => {
     expect(screen.getByLabelText(/Email ou identifiant/)).toHaveValue('karim@atlas.ma');
     type(/^Mot de passe/, 'Atlas2026');
     fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
-    await waitFor(() => expect(location()).toBe('/'), SLOW);
+    await waitFor(() => expect(location()).toBe('/espace-commercant'), SLOW);
   });
 
   test('supplier form requires its own fields and rejects a taken email', async () => {
