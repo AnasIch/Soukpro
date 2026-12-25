@@ -9,7 +9,7 @@ export const popularSearches = ["Huile d'olive", 'Thé vert', 'Farine', 'Cahiers
 export const steps = [
   { number: '01', icon: 'search', title: 'Découvrez', description: 'Parcourez des milliers de produits de gros et trouvez les fournisseurs adaptés à votre commerce.' },
   { number: '02', icon: 'compare', title: 'Comparez', description: 'Comparez prix, quantités minimales et délais de livraison entre plusieurs fournisseurs vérifiés.' },
-  { number: '03', icon: 'order', title: 'Commandez', description: 'Passez commande en quelques clics et suivez la livraison jusqu’à votre magasin.' },
+  { number: '03', icon: 'order', title: 'Commandez', description: 'Commandez en quelques clics, payez à la livraison ou par virement, et suivez chaque étape jusqu’à votre magasin.' },
 ];
 
 export const stats = [
@@ -22,7 +22,7 @@ export const stats = [
 export const merchantBenefits = [
   { icon: 'clock', title: 'Gagnez du temps', description: 'Fini les déplacements chez chaque grossiste : tout votre approvisionnement au même endroit.' },
   { icon: 'compare', title: 'Comparez les prix de gros', description: 'Des prix clairs et à jour pour choisir la meilleure offre selon vos quantités.' },
-  { icon: 'layers', title: 'Centralisez vos achats', description: 'Commandes, factures et historique regroupés dans un seul tableau de bord.' },
+  { icon: 'layers', title: 'Centralisez vos achats', description: 'Commandes, suivi de livraison, messages et historique regroupés dans votre espace commerçant.' },
 ];
 
 export const supplierBenefits = [

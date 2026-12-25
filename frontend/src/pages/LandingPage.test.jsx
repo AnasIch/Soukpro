@@ -6,6 +6,8 @@ import { AuthProvider } from 'context/AuthContext';
 import { CartProvider } from 'context/CartContext';
 import { ToastProvider } from 'context/ToastContext';
 import { getCatalogue } from 'services/catalogueService';
+import { getDb } from 'services/mock/db';
+import { clearSession, saveSession } from 'services/session';
 import LandingPage from './LandingPage';
 
 const { featuredProducts, popularCategories } = getCatalogue();
@@ -139,4 +141,20 @@ test('mobile menu toggles', async () => {
   fireEvent.click(toggle);
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   expect(screen.getByRole('navigation', { name: 'Navigation mobile' })).toBeInTheDocument();
+});
+
+describe('signed in', () => {
+  afterEach(clearSession);
+
+  test('a merchant is welcomed back with its orders, without the sign-up pitches', async () => {
+    const { password, ...merchant } = getDb().users.find((user) => user.id === 'u-m-01');
+    saveSession({ user: merchant }, true);
+    await renderLanding();
+    expect(await screen.findByRole('heading', { name: 'Bon retour, Yassine' })).toBeInTheDocument();
+    expect(await screen.findByText(/commandes? en cours/)).toBeInTheDocument();
+    const hero = screen.getByRole('region', { name: /Achetez en gros/ });
+    expect(within(hero).getByRole('link', { name: 'Espace commerçant' })).toHaveAttribute('href', '/espace-commercant');
+    expect(within(hero).queryByRole('link', { name: 'Créer un compte commerçant' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Rejoignez la marketplace/ })).not.toBeInTheDocument();
+  });
 });

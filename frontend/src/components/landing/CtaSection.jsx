@@ -1,9 +1,13 @@
 import { Link } from 'react-router-dom';
 import { Reveal } from 'components/motion';
 import { Button, ArrowRightIcon } from 'components/ui';
+import { useAuth } from 'context/AuthContext';
 import { ROUTES } from 'data/navigation';
 
+/** The closing sign-up band, for visitors only. */
 export function CtaSection() {
+  const { user } = useAuth();
+  if (user) return null;
   return (
     <section aria-labelledby="cta-title" className="pb-section">
       <div className="container-page">

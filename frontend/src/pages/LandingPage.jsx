@@ -8,12 +8,15 @@ import { HeroSection } from 'components/landing/HeroSection';
 import { HowItWorksSection } from 'components/landing/HowItWorksSection';
 import { StatsSection } from 'components/landing/StatsSection';
 import { SuppliersSection } from 'components/landing/SuppliersSection';
+import { WelcomeBackBanner } from 'components/landing/WelcomeBackBanner';
+import { useAuth } from 'context/AuthContext';
 import { PHOTOS } from 'data/images';
 import { merchantBenefits, supplierBenefits } from 'data/landing';
 import { ROUTES } from 'data/navigation';
 
 export default function LandingPage() {
   const { hash } = useLocation();
+  const { user } = useAuth();
 
   // Arriving from another page with /#section: scroll once it is rendered.
   useEffect(() => {
@@ -24,6 +27,7 @@ export default function LandingPage() {
     <>
       <title>SoukPro · Marketplace B2B de gros au Maroc</title>
       <HeroSection />
+      <WelcomeBackBanner />
       <HowItWorksSection />
       <CategoriesSection />
       <FeaturedProductsSection />
@@ -37,7 +41,7 @@ export default function LandingPage() {
         benefits={merchantBenefits}
         photo={PHOTOS.groceryAisle}
         photoAlt="Rayons bien approvisionnés d'une supérette"
-        cta={{ label: 'Créer un compte commerçant', to: ROUTES.registerMerchant }}
+        cta={user ? undefined : { label: 'Créer un compte commerçant', to: ROUTES.registerMerchant }}
       />
       <BenefitsSection
         id="fournisseurs-avantages"
@@ -47,7 +51,7 @@ export default function LandingPage() {
         benefits={supplierBenefits}
         photo={PHOTOS.warehouseStock}
         photoAlt="Entrepôt rempli de cartons prêts à être expédiés"
-        cta={{ label: 'Devenir fournisseur', to: ROUTES.registerSupplier }}
+        cta={user ? undefined : { label: 'Devenir fournisseur', to: ROUTES.registerSupplier }}
         layout="panel"
       />
       <CtaSection />

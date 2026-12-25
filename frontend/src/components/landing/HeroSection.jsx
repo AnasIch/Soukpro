@@ -4,6 +4,8 @@ import { StockStatus } from 'components/product/StockStatus';
 import { Button, SearchBar, BadgeCheckIcon, CheckIcon, ShieldCheckIcon } from 'components/ui';
 import { PHOTOS } from 'data/images';
 import { heroHighlights, popularSearches } from 'data/landing';
+import { useAuth } from 'context/AuthContext';
+import { ROLE_AREAS } from 'data/dashboardNavigation';
 import { ROUTES } from 'data/navigation';
 import { useCatalogue } from 'hooks/useCatalogue';
 import { useParallax } from 'hooks/useParallax';
@@ -53,6 +55,36 @@ function OfferCard() {
   );
 }
 
+/** Sign-up for visitors; for a signed-in user, the way to its space (and the catalogue for a merchant). */
+function HeroActions() {
+  const { user } = useAuth();
+  const area = user && ROLE_AREAS[user.role];
+  if (area) {
+    return (
+      <>
+        {user.role === 'commercant' && (
+          <Button as={Link} to={ROUTES.catalogue} size="lg">
+            Parcourir le catalogue
+          </Button>
+        )}
+        <Button as={Link} to={area.to} size="lg" variant={user.role === 'commercant' ? 'outline' : 'primary'}>
+          {area.label}
+        </Button>
+      </>
+    );
+  }
+  return (
+    <>
+      <Button as={Link} to={ROUTES.registerMerchant} size="lg">
+        Créer un compte commerçant
+      </Button>
+      <Button as={Link} to={ROUTES.registerSupplier} size="lg" variant="outline">
+        Devenir fournisseur
+      </Button>
+    </>
+  );
+}
+
 export function HeroSection() {
   const navigate = useNavigate();
   // Subtle parallax on the photo while scrolling past the hero.
@@ -96,12 +128,7 @@ export function HeroSection() {
           </StaggerItem>
 
           <StaggerItem className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button as={Link} to={ROUTES.registerMerchant} size="lg">
-              Créer un compte commerçant
-            </Button>
-            <Button as={Link} to={ROUTES.registerSupplier} size="lg" variant="outline">
-              Devenir fournisseur
-            </Button>
+            <HeroActions />
           </StaggerItem>
 
           <StaggerItem as="ul" className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
