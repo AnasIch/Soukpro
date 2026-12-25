@@ -1,4 +1,4 @@
-// Shared by the signed-in areas (administration, supplier space).
+// Shared by the signed-in areas (administration, supplier space, merchant space).
 
 /** The navigation entry for a path (longest match), for the breadcrumb. */
 export function findNavigationPage(navigation, pathname) {
@@ -12,4 +12,5 @@ export function findNavigationPage(navigation, pathname) {
 export const ROLE_AREAS = {
   admin: { label: 'Administration', to: '/admin', audience: 'aux administrateurs' },
   fournisseur: { label: 'Espace fournisseur', to: '/espace-fournisseur', audience: 'aux fournisseurs' },
+  commercant: { label: 'Espace commerçant', to: '/espace-commercant', audience: 'aux commerçants' },
 };

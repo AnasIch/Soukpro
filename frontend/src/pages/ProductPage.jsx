@@ -14,7 +14,7 @@ import { unsplash } from 'utils/images';
 
 const guarantees = [
   { icon: TruckIcon, text: 'Livraison en 48 à 72 h dans les grandes villes' },
-  { icon: CreditCardIcon, text: 'Paiement à la livraison ou à 30 jours (comptes pros)' },
+  { icon: CreditCardIcon, text: 'Paiement à la livraison ou par virement bancaire' },
   { icon: ShieldCheckIcon, text: 'Litige pris en charge par SoukPro sous 7 jours' },
 ];
 

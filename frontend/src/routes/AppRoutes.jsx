@@ -5,11 +5,14 @@ import { adminArea } from 'data/adminNavigation';
 import { supplierArea } from 'data/supplierNavigation';
 import { AuthLayout } from 'layouts/AuthLayout';
 import { MainLayout } from 'layouts/MainLayout';
+import CartPage from 'pages/CartPage';
 import CataloguePage from 'pages/CataloguePage';
+import CheckoutPage from 'pages/CheckoutPage';
 import CategoriesPage from 'pages/CategoriesPage';
 import CategoryPage from 'pages/CategoryPage';
 import ComingSoonPage from 'pages/ComingSoonPage';
 import LandingPage from 'pages/LandingPage';
+import OrderPlacedPage from 'pages/OrderPlacedPage';
 import ProductPage from 'pages/ProductPage';
 import SupplierPage from 'pages/SupplierPage';
 import SuppliersPage from 'pages/SuppliersPage';
@@ -57,7 +60,13 @@ export function AppRoutes() {
         <Route path="products/:id" element={<ProductPage />} />
         <Route path="fournisseurs" element={<SuppliersPage />} />
         <Route path="fournisseurs/:id" element={<SupplierPage />} />
-        {/* Every page not built yet (cart, orders…) */}
+        <Route path="panier" element={<CartPage />} />
+        {/* Ordering: merchants only (a visitor signs in, then comes back here). */}
+        <Route element={<RequireRole role="commercant" />}>
+          <Route path="panier/commande" element={<CheckoutPage />} />
+          <Route path="panier/commande-envoyee" element={<OrderPlacedPage />} />
+        </Route>
+        {/* Every page not built yet (help, legal…) */}
         <Route path="*" element={<ComingSoonPage />} />
       </Route>
       {/* Authentication: one shell for every auth URL, so screens animate

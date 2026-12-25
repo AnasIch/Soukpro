@@ -12,6 +12,8 @@ export const ROUTES = {
   registerMerchant: '/inscription?profil=commercant',
   registerSupplier: '/inscription?profil=fournisseur',
   cart: '/panier',
+  checkout: '/panier/commande',
+  orderPlaced: '/panier/commande-envoyee',
   notifications: '/notifications',
   help: '/aide',
   product: (id) => `/products/${id}`,
@@ -46,7 +48,7 @@ export const footerColumns = [
       { label: 'Se connecter', to: ROUTES.login },
       { label: 'Créer un compte commerçant', to: ROUTES.registerMerchant },
       { label: 'Devenir fournisseur', to: ROUTES.registerSupplier },
-      { label: 'Mes commandes', to: '/commandes' },
+      { label: 'Mes commandes', to: '/espace-commercant/commandes' },
     ],
   },
   {
