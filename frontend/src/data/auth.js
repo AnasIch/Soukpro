@@ -21,7 +21,7 @@ export const roleOptions = [
     icon: 'store',
     title: 'Je suis commerçant',
     description: 'Épicerie, supérette, café, papeterie : achetez en gros au meilleur prix.',
-    perks: ['Prix de gros transparents', 'Paiement à 30 jours'],
+    perks: ['Prix de gros transparents', 'Paiement à la livraison'],
   },
   {
     id: ROLES.supplier,
@@ -137,7 +137,7 @@ export const promoContent = {
     alt: "Rayons bien approvisionnés d'une supérette",
     eyebrow: 'Compte commerçant',
     title: 'Approvisionnez votre commerce en quelques clics.',
-    description: 'Tout votre réassort au même endroit : prix de gros, quantités minimales claires et paiement à 30 jours.',
+    description: 'Tout votre réassort au même endroit : prix de gros, quantités minimales claires et paiement à la livraison.',
     highlights: [
       { icon: 'package', label: '25 000+ produits' },
       { icon: 'truck', label: '45 villes livrées' },

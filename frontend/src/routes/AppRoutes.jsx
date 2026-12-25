@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { LoadingSpinner } from 'components/ui';
 import { adminArea } from 'data/adminNavigation';
+import { INFO_PAGES } from 'data/infoPages';
 import { merchantArea } from 'data/merchantNavigation';
 import { supplierArea } from 'data/supplierNavigation';
 import { AuthLayout } from 'layouts/AuthLayout';
@@ -9,10 +10,13 @@ import { MainLayout } from 'layouts/MainLayout';
 import CartPage from 'pages/CartPage';
 import CataloguePage from 'pages/CataloguePage';
 import CheckoutPage from 'pages/CheckoutPage';
+import ContactPage from 'pages/ContactPage';
 import CategoriesPage from 'pages/CategoriesPage';
 import CategoryPage from 'pages/CategoryPage';
-import ComingSoonPage from 'pages/ComingSoonPage';
+import HelpPage from 'pages/HelpPage';
+import InfoPage from 'pages/InfoPage';
 import LandingPage from 'pages/LandingPage';
+import NotFoundPage from 'pages/NotFoundPage';
 import OrderPlacedPage from 'pages/OrderPlacedPage';
 import ProductPage from 'pages/ProductPage';
 import SupplierPage from 'pages/SupplierPage';
@@ -72,8 +76,13 @@ export function AppRoutes() {
           <Route path="panier/commande" element={<CheckoutPage />} />
           <Route path="panier/commande-envoyee" element={<OrderPlacedPage />} />
         </Route>
-        {/* Every page not built yet (help, legal…) */}
-        <Route path="*" element={<ComingSoonPage />} />
+        <Route path="aide" element={<HelpPage />} />
+        <Route path="contact" element={<ContactPage />} />
+        {Object.entries(INFO_PAGES).map(([slug, page]) => (
+          <Route key={slug} path={page.path.slice(1)} element={<InfoPage key={slug} slug={slug} />} />
+        ))}
+        {/* Unknown addresses */}
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
       {/* Authentication: one shell for every auth URL, so screens animate
           into each other instead of remounting (see layouts/AuthLayout.jsx).

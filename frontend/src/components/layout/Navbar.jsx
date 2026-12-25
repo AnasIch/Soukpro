@@ -1,10 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Button, Dropdown, SearchBar, BellIcon, CartIcon, CheckIcon, ChevronDownIcon } from 'components/ui';
+import { Button, Dropdown, SearchBar, CartIcon, CheckIcon, ChevronDownIcon } from 'components/ui';
 import { useAuth } from 'context/AuthContext';
 import { useCart } from 'context/CartContext';
+import { NotificationsMenu } from 'components/dashboard/NotificationsMenu';
+import { adminArea } from 'data/adminNavigation';
 import { ROLE_AREAS } from 'data/dashboardNavigation';
+import { merchantArea } from 'data/merchantNavigation';
+import { supplierArea } from 'data/supplierNavigation';
 import { ROUTES, mainNav, utilityMessages } from 'data/navigation';
 import { useClickOutside } from 'hooks/useClickOutside';
 import { useMediaQuery } from 'hooks/useMediaQuery';
@@ -32,6 +36,9 @@ const initials = (name = '') =>
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const MENU_EXIT_MS = 600; // matches the .site-header__menu transition
+
+/** Each role's signed-in area: its notifications lead to its own pages. */
+const AREAS = { admin: adminArea, fournisseur: supplierArea, commercant: merchantArea };
 
 /** Signed-in user menu (mock session from AuthContext). */
 function AccountMenu({ user, onLogout }) {
@@ -114,6 +121,7 @@ export function Navbar() {
   const { mounted: menuMounted, shown: menuShown } = useMenuPresence(menuOpen);
   const { lineCount } = useCart();
   const { user, logout } = useAuth();
+  const userArea = user && AREAS[user.role];
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const menuId = useId();
@@ -260,17 +268,11 @@ export function Navbar() {
           />
 
           <div className="ms-auto flex items-center gap-1 md:ms-0">
-            <Button
-              as={Link}
-              to={ROUTES.notifications}
-              variant="ghost"
-              iconOnly
-              aria-label="Notifications, 2 nouvelles"
-              className="relative hidden sm:inline-flex"
-            >
-              <BellIcon className="h-5 w-5" />
-              <span className="absolute end-2.5 top-2.5 h-2 w-2 rounded-full bg-accent ring-2 ring-surface-raised" aria-hidden="true" />
-            </Button>
+            {userArea && (
+              <div className="hidden sm:block">
+                <NotificationsMenu linkFor={userArea.notificationLink} />
+              </div>
+            )}
             <Button as={Link} to={ROUTES.cart} variant="ghost" iconOnly aria-label={cartLabel} className="relative">
               <CartIcon className="h-5 w-5" />
               <AnimatePresence>
@@ -356,14 +358,16 @@ export function Navbar() {
                       </li>
                     );
                   })}
-                  <li className="site-header__menu-item border-b border-line sm:hidden" style={nextStep()}>
-                    <Link
-                      to={ROUTES.notifications}
-                      className="focus-ring flex min-h-16 items-center rounded-control text-h2 text-content hover:text-primary-700"
-                    >
-                      Notifications
-                    </Link>
-                  </li>
+                  {userArea && (
+                    <li className="site-header__menu-item border-b border-line sm:hidden" style={nextStep()}>
+                      <Link
+                        to={userArea.home}
+                        className="focus-ring flex min-h-16 items-center rounded-control text-h2 text-content hover:text-primary-700"
+                      >
+                        {userArea.label}
+                      </Link>
+                    </li>
+                  )}
                 </ul>
               </nav>
               <div className="site-header__menu-item mt-auto" style={nextStep()}>

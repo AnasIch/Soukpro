@@ -1,5 +1,5 @@
-// Navigation and footer links. Routes that do not exist yet show the
-// "coming soon" page (see src/routes/AppRoutes.jsx).
+// Navigation and footer links. Unknown addresses show the 404 page
+// (see src/routes/AppRoutes.jsx).
 
 export const ROUTES = {
   home: '/',
@@ -14,8 +14,8 @@ export const ROUTES = {
   cart: '/panier',
   checkout: '/panier/commande',
   orderPlaced: '/panier/commande-envoyee',
-  notifications: '/notifications',
   help: '/aide',
+  contact: '/contact',
   product: (id) => `/products/${id}`,
   category: (slug) => `/categories/${slug}`,
   supplier: (id) => `/fournisseurs/${id}`,
@@ -30,7 +30,7 @@ export const mainNav = [
 ];
 
 // Short reassurance messages: footer strip and mobile menu.
-export const utilityMessages = ['Livraison dans 45 villes', 'Paiement à la livraison ou à 30 jours'];
+export const utilityMessages = ['Livraison dans 45 villes', 'Paiement à la livraison ou par virement'];
 
 export const footerColumns = [
   {
@@ -39,7 +39,6 @@ export const footerColumns = [
       { label: 'Catalogue', to: ROUTES.catalogue },
       { label: 'Catégories', to: ROUTES.categories },
       { label: 'Fournisseurs', to: ROUTES.suppliers },
-      { label: 'Promotions', to: '/promotions' },
     ],
   },
   {
@@ -55,7 +54,7 @@ export const footerColumns = [
     title: 'Support',
     links: [
       { label: "Centre d'aide", to: ROUTES.help },
-      { label: 'Nous contacter', to: '/contact' },
+      { label: 'Nous contacter', to: ROUTES.contact },
       { label: 'Livraison', to: '/livraison' },
       { label: 'Retours & litiges', to: '/retours' },
     ],
