@@ -21,8 +21,8 @@ export function AccountMenu({ roleLabel, settingsTo }) {
   const navigate = useNavigate();
 
   const signOut = () => {
+    navigate(AUTH_ROUTES.login, { replace: true, state: null });
     logout();
-    navigate(AUTH_ROUTES.login, { replace: true });
   };
 
   return (

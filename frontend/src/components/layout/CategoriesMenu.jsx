@@ -33,7 +33,7 @@ export const CategoriesMenu = forwardRef(function CategoriesMenu({ id, onNavigat
             <div key={family.id}>
               <p className="flex items-center gap-2 text-meta font-semibold uppercase tracking-eyebrow text-content-secondary">
                 <span className={cn('flex h-6 w-6 items-center justify-center rounded-full', toneOf(family.tone).tint)} aria-hidden="true">
-                  <Icon className="h-4 w-4" />
+                  {Icon && <Icon className="h-4 w-4" />}
                 </span>
                 {family.label}
               </p>

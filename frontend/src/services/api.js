@@ -8,6 +8,10 @@ export const API_URL = process.env.REACT_APP_API_URL ?? '';
 export const USE_MOCK = !API_URL;
 
 const isTest = process.env.NODE_ENV === 'test';
+const apiListeners = new Set();
+const unauthorizedListeners = new Set();
+const notifyApiListeners = () => apiListeners.forEach((listener) => listener());
+const notifyUnauthorized = () => unauthorizedListeners.forEach((listener) => listener());
 
 // Simulated network: 200 to 500 ms, and an occasional failure on reads so
 // every screen's error state gets exercised. Off in tests.
@@ -39,6 +43,9 @@ async function httpRequest(method, path, body) {
   }
   const payload = response.status === 204 ? null : await response.json().catch(() => null);
   if (!response.ok) {
+    if (response.status === 401 && path !== '/auth/login') {
+      notifyUnauthorized();
+    }
     throw new ServiceError(payload?.code ?? `http_${response.status}`, payload?.message ?? 'Une erreur est survenue.');
   }
   return payload;
@@ -52,7 +59,11 @@ async function httpRequest(method, path, body) {
  * objects holding components (category icons).
  */
 export async function request({ method = 'GET', path, body, mock, copy = true }) {
-  if (!USE_MOCK) return httpRequest(method, path, body);
+  if (!USE_MOCK) {
+    const result = await httpRequest(method, path, body);
+    if (method !== 'GET') notifyApiListeners();
+    return result;
+  }
   const [min, max] = LATENCY;
   await wait(min + Math.round(Math.random() * (max - min)));
   if (method === 'GET' && failureRate > 0 && Math.random() < failureRate) {
@@ -64,7 +75,15 @@ export async function request({ method = 'GET', path, body, mock, copy = true })
 
 /** Runs `listener` whenever the data changes (mock store), so screens refresh. */
 export function subscribeToChanges(listener) {
-  return USE_MOCK ? subscribeDb(listener) : () => {};
+  if (USE_MOCK) return subscribeDb(listener);
+  apiListeners.add(listener);
+  return () => apiListeners.delete(listener);
+}
+
+/** Runs `listener` when the real API returns 401 (expired/lost session). */
+export function subscribeUnauthorized(listener) {
+  unauthorizedListeners.add(listener);
+  return () => unauthorizedListeners.delete(listener);
 }
 
 /** POST /admin/demo/reset: fresh demo data (mock only). */

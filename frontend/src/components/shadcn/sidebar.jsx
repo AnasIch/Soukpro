@@ -46,7 +46,7 @@ export function SidebarProvider({ storageKey = 'soukpro.sidebar', defaultOpen = 
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key.toLowerCase() === 'b' && (event.metaKey || event.ctrlKey)) {
+      if ((event.metaKey || event.ctrlKey) && event.key?.toLowerCase() === 'b') {
         event.preventDefault();
         toggleSidebar();
       }

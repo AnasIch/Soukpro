@@ -15,18 +15,33 @@ import { PhotoPicker } from './PhotoPicker';
 
 const DESCRIPTION_MAX = 1000;
 
+/** Accepts both French comma ("4,5") and dot ("4.5") decimals, ignoring spaces. */
+function parseNumberInput(value) {
+  if (value === '' || value === null || value === undefined) return undefined;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
+  const normalized = String(value).trim().replace(/[\s\u00a0\u202f]+/g, '').replace(',', '.');
+  if (!normalized) return undefined;
+  return Number(normalized);
+}
+
 /** Same limits as services/rules cleanProductValues, checked as the supplier types. */
 const schema = z.object({
   name: z.string().trim().min(3, 'Le nom doit faire au moins 3 caractères.').max(120, '120 caractères au maximum.'),
   category: z.string().min(1, 'Choisissez une catégorie.'),
   brand: z.string().trim().max(60, '60 caractères au maximum.'),
   unit: z.string().trim().min(1, 'Indiquez l’unité de vente.').max(30, '30 caractères au maximum.'),
-  price: z.coerce.number({ message: 'Indiquez un prix.' }).positive('Le prix doit être supérieur à 0 MAD.').max(1000000, 'Prix trop élevé.'),
-  minQuantity: z.coerce
-    .number({ message: 'Indiquez une quantité.' })
-    .int('Un nombre entier, sans virgule.')
-    .min(1, 'Au moins 1.')
-    .max(10000, '10 000 au maximum.'),
+  price: z.preprocess(
+    parseNumberInput,
+    z.number({ message: 'Indiquez un prix valide.' }).positive('Le prix doit être supérieur à 0 MAD.').max(1000000, 'Prix trop élevé.')
+  ),
+  minQuantity: z.preprocess(
+    parseNumberInput,
+    z
+      .number({ message: 'Indiquez une quantité valide.' })
+      .int('Un nombre entier, sans virgule.')
+      .min(1, 'Au moins 1.')
+      .max(10000, '10 000 au maximum.')
+  ),
   stock: z.string().min(1, 'Choisissez l’état du stock.'),
   description: z.string().trim().max(DESCRIPTION_MAX, `${DESCRIPTION_MAX} caractères au maximum.`),
   photo: z.string().min(1, 'Choisissez une photo.'),
@@ -105,9 +120,9 @@ export function ProductFormDialog({ open, onOpenChange, product, categories = []
   }, [open, product, reset]);
 
   const values = watch();
-  const price = Number(values.price);
-  const minQuantity = Number(values.minQuantity);
-  const tiers = price > 0 && minQuantity >= 1 ? getPriceTiers({ price, minQuantity }) : null;
+  const price = parseNumberInput(values.price);
+  const minQuantity = parseNumberInput(values.minQuantity);
+  const tiers = price > 0 && Number.isInteger(minQuantity) && minQuantity >= 1 ? getPriceTiers({ price, minQuantity }) : null;
 
   // A published product whose reviewed fields changed goes back to review.
   const willReview = useMemo(() => {
@@ -175,8 +190,8 @@ export function ProductFormDialog({ open, onOpenChange, product, categories = []
                 <option key={unit} value={unit} />
               ))}
             </datalist>
-            <Input label="Prix HT (MAD)" required type="number" inputMode="decimal" min="0" step="0.5" error={errors.price?.message} {...register('price')} />
-            <Input label="Quantité minimum" required type="number" inputMode="numeric" min="1" step="1" error={errors.minQuantity?.message} {...register('minQuantity')} />
+            <Input label="Prix HT (MAD)" required type="text" inputMode="decimal" autoComplete="off" placeholder="Ex. 45,50" error={errors.price?.message} {...register('price')} />
+            <Input label="Quantité minimum" required type="text" inputMode="numeric" autoComplete="off" placeholder="1" error={errors.minQuantity?.message} {...register('minQuantity')} />
             <Select label="Stock" required options={STOCK_OPTIONS} error={errors.stock?.message} {...register('stock')} />
             {tiers && (
               <p className="text-meta text-content-secondary sm:col-span-4" aria-live="polite">

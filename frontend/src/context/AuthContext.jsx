@@ -1,12 +1,15 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { request, subscribeUnauthorized, USE_MOCK } from 'services/api';
 import * as authService from 'services/authService';
 import { clearSession, getSession, saveSession, updateSessionUser } from 'services/session';
 
 const AuthContext = createContext(null);
 
 /**
- * Signed-in user (mock). "Se souvenir de moi" keeps the session in
- * localStorage; otherwise it lasts for the browser tab (sessionStorage).
+ * Signed-in user. "Se souvenir de moi" keeps the session in localStorage;
+ * otherwise it lasts for the browser tab (sessionStorage).
+ * In real API mode, the server validates the HttpOnly session cookie on
+ * every request; any 401 clears the stale frontend session automatically.
  * `user.role`: 'admin' | 'commercant' | 'fournisseur'.
  */
 export function AuthProvider({ children }) {
@@ -20,6 +23,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
+    authService.logout().catch(() => {});
     clearSession();
     setSession(null);
   }, []);
@@ -28,6 +32,33 @@ export function AuthProvider({ children }) {
   const updateUser = useCallback((user) => {
     const saved = updateSessionUser(user);
     setSession((current) => saved ?? (current && { ...current, user }));
+  }, []);
+
+  // Automatically clear stale local session if the backend returns 401.
+  useEffect(() => {
+    return subscribeUnauthorized(() => {
+      clearSession();
+      setSession(null);
+    });
+  }, []);
+
+  // When running against the real API, verify the saved session once on
+  // mount and refresh the user (picks up status changes like supplier approval).
+  useEffect(() => {
+    if (USE_MOCK || !getSession()) return;
+    let active = true;
+    request({ path: '/me' })
+      .then((user) => {
+        if (!active || !user) return;
+        const saved = updateSessionUser(user);
+        setSession((current) => saved ?? (current && { ...current, user }));
+      })
+      .catch(() => {
+        // 401 already cleared by subscribeUnauthorized; ignore network errors.
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const value = useMemo(

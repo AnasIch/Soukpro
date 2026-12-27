@@ -78,6 +78,24 @@ test('proposes a new product, which waits for validation', async () => {
   expect(created).toMatchObject({ status: 'PENDING', price: 210, minQuantity: 5, unit: 'sac', alt: 'Farine' });
 });
 
+test('accepts French decimal comma price and integer min quantity', async () => {
+  renderAt('/espace-fournisseur/produits?nouveau=1');
+  const dialog = await screen.findByRole('dialog', { name: 'Nouveau produit' }, SLOW);
+  type(within(dialog).getByLabelText(/Nom du produit/), 'Sachet épices – pack 10');
+  await waitFor(() => expect(within(dialog).getByLabelText(/Catégorie/).querySelectorAll('option').length).toBeGreaterThan(1));
+  type(within(dialog).getByLabelText(/Catégorie/), getDb().categories[0].id);
+  type(within(dialog).getByLabelText(/Unité de vente/), 'pack');
+  type(within(dialog).getByLabelText(/Prix HT/), '4,5');
+  type(within(dialog).getByLabelText(/Quantité minimum/), '10');
+  fireEvent.click(within(dialog).getByRole('button', { name: /Choisir une image d’exemple/ }));
+  fireEvent.click(within(dialog).getByRole('radio', { name: 'Farine' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Envoyer pour validation' }));
+
+  expect(await screen.findByText('Produit envoyé pour validation')).toBeInTheDocument();
+  const created = own().find((product) => product.name === 'Sachet épices – pack 10');
+  expect(created).toMatchObject({ status: 'PENDING', price: 4.5, minQuantity: 10, unit: 'pack' });
+});
+
 test('proposes a product with the supplier’s own photo', async () => {
   renderAt('/espace-fournisseur/produits?nouveau=1');
   const dialog = await screen.findByRole('dialog', { name: 'Nouveau produit' }, SLOW);

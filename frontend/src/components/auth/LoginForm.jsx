@@ -6,6 +6,7 @@ import { Button, Checkbox, Input, PasswordInput } from 'components/ui';
 import { useAuth } from 'context/AuthContext';
 import { useToast } from 'context/ToastContext';
 import { AUTH_ROUTES } from 'data/auth';
+import { ROLE_AREAS } from 'data/dashboardNavigation';
 import { useForm } from 'hooks/useForm';
 import { DEMO_ACCOUNT, DEMO_ADMIN, DEMO_SUPPLIER, homeForRole } from 'services/authService';
 import { rules } from 'utils/validation';
@@ -22,6 +23,16 @@ const schema = {
   password: [rules.required('Saisissez votre mot de passe.')],
 };
 
+// Avoid sending a newly signed-in user into another role's private area (403).
+function destinationFor(from, role) {
+  if (!from || typeof from !== 'string') return homeForRole(role);
+  const path = from.split('?')[0];
+  const belongsToOtherRole = Object.entries(ROLE_AREAS).some(
+    ([areaRole, area]) => areaRole !== role && (path === area.to || path.startsWith(`${area.to}/`))
+  );
+  return belongsToOtherRole ? homeForRole(role) : from;
+}
+
 export function LoginForm({ focusOnMount }) {
   const { login } = useAuth();
   const toast = useToast();
@@ -37,7 +48,7 @@ export function LoginForm({ focusOnMount }) {
       const user = await login(values);
       setStatus('success');
       toast.success(`Bienvenue, ${user.name.split(' ')[0]} !`, { description: 'Vous êtes connecté à SoukPro.' });
-      setTimeout(() => navigate(location.state?.from ?? homeForRole(user.role), { replace: true }), SUCCESS_PAUSE_MS);
+      setTimeout(() => navigate(destinationFor(location.state?.from, user.role), { replace: true }), SUCCESS_PAUSE_MS);
     } catch (error) {
       setErrorMessage(error.message);
       setStatus('error');

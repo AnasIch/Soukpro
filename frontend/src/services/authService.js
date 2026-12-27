@@ -37,7 +37,7 @@ export function login({ identifier, password }) {
   return request({
     method: 'POST',
     path: '/auth/login',
-    body: { identifier },
+    body: { identifier, password },
     mock: (db) => {
       const id = identifier.trim().toLowerCase();
       const account = db.users.find(
@@ -63,7 +63,7 @@ export function register({ role, values }) {
   return request({
     method: 'POST',
     path: '/auth/register',
-    body: { role },
+    body: { role, values },
     mock: () => {
       const email = values.email.trim().toLowerCase();
       if (getDb().users.some((account) => account.email.toLowerCase() === email)) {
@@ -111,7 +111,12 @@ export function register({ role, values }) {
   });
 }
 
+/** POST /auth/logout: invalidates the HttpOnly session cookie on the API. */
+export function logout() {
+  return request({ method: 'POST', path: '/auth/logout', mock: () => null });
+}
+
 /** POST /auth/password-reset: always succeeds, so it never reveals which emails exist. */
-export function requestPasswordReset() {
-  return request({ method: 'POST', path: '/auth/password-reset', mock: () => ({ sent: true }) });
+export function requestPasswordReset(email) {
+  return request({ method: 'POST', path: '/auth/password-reset', body: { email }, mock: () => ({ sent: true }) });
 }

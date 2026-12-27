@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { FlaskConical } from 'lucide-react';
 import { SidebarTrigger } from 'components/shadcn/sidebar';
 import { Badge, Breadcrumbs } from 'components/ui';
+import { USE_MOCK } from 'services/api';
 import { AccountMenu } from './AccountMenu';
 import { NotificationsMenu } from './NotificationsMenu';
 
@@ -23,10 +24,12 @@ export function DashboardTopbar({ area }) {
       <SidebarTrigger className="-ms-2" />
       <Breadcrumbs items={crumbs} className="hidden min-w-0 sm:block" />
       <div className="ms-auto flex items-center gap-1 sm:gap-2">
-        <Badge variant="accent" className="hidden md:inline-flex">
-          <FlaskConical aria-hidden="true" />
-          Données de démonstration
-        </Badge>
+        {USE_MOCK && (
+          <Badge variant="accent" className="hidden md:inline-flex">
+            <FlaskConical aria-hidden="true" />
+            Données de démonstration
+          </Badge>
+        )}
         <NotificationsMenu linkFor={area.notificationLink} />
         <AccountMenu roleLabel={area.roleLabel} settingsTo={area.settingsTo} />
       </div>

@@ -5,3 +5,6 @@
 
 # Stray tool caches at the root
 /node_modules
+
+# Microsoft Office temporary lock files
+~$*
