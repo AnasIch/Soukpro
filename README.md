@@ -17,7 +17,7 @@ npm install
 npm start
 ```
 
-Backend (http://localhost:8080/api/health) :
+Backend (http://localhost:8081/api/health) :
 
 ```bash
 cd backend
@@ -126,3 +126,6 @@ cd backend
 ./mvnw test
 ```
 
+## Documentation
+
+- [Guide technique complet du Backend](BACKEND_GUIDE.md)
