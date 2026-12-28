@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ChartNoAxesCombined } from 'lucide-react';
 import { Reveal } from 'components/motion';
 import { Button, ArrowRightIcon } from 'components/ui';
 import { useAuth } from 'context/AuthContext';
@@ -12,13 +13,14 @@ export function CtaSection() {
     <section aria-labelledby="cta-title" className="pb-section">
       <div className="container-page">
         <Reveal
-          className="grid gap-8 rounded-card bg-primary-700 px-6 py-10 sm:px-10 lg:grid-cols-[minmax(0,1.4fr)_auto] lg:items-center lg:gap-12 lg:px-14 lg:py-14"
+          className="grid gap-8 rounded-card bg-navy px-6 py-10 sm:px-10 lg:grid-cols-[auto_minmax(0,1.4fr)_auto] lg:items-center lg:gap-12 lg:px-14 lg:py-14"
         >
+          <ChartNoAxesCombined className="h-14 w-14 text-primary-500" strokeWidth={1.75} aria-hidden="true" />
           <div>
             <h2 id="cta-title" className="text-h2 text-content-inverse">
-              Rejoignez la marketplace B2B des professionnels marocains
+              Rejoignez les professionnels de la marketplace
             </h2>
-            <p className="mt-3 max-w-xl text-body text-primary-100">
+            <p className="mt-3 max-w-xl text-body text-navy-muted">
               Inscription gratuite, sans engagement. Commerçants : approvisionnez-vous au meilleur prix de gros.
               Fournisseurs : vendez à des milliers de commerces dans tout le Maroc.
             </p>
@@ -27,7 +29,6 @@ export function CtaSection() {
             <Button
               as={Link}
               to={ROUTES.registerMerchant}
-              variant="inverse"
               size="lg"
               rightIcon={<ArrowRightIcon className="h-4 w-4 rtl:rotate-180" />}
             >

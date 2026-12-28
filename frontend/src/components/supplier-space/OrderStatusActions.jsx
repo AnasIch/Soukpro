@@ -23,7 +23,7 @@ const REASON_COPY = {
   refuse: {
     title: (order) => `Refuser la commande ${order.id} ?`,
     description: 'Le commerçant sera prévenu avec votre motif. Une commande refusée ne peut plus être acceptée.',
-    placeholder: 'Ex. Rupture de stock sur le thé vert, livraison impossible avant la fin du mois.',
+    placeholder: 'Ex. Rupture de stock sur ce modèle, livraison impossible avant la fin du mois.',
   },
   cancel: {
     title: (order) => `Annuler la commande ${order.id} ?`,

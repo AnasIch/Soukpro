@@ -9,11 +9,10 @@ public final class ReferenceData {
     public record CategoryGroupInfo(String id, String label, String description, String tone, int order) {}
 
     public static final List<CategoryGroupInfo> CATEGORY_GROUPS = List.of(
-            new CategoryGroupInfo("alimentation", "Alimentation", "L'épicerie de base : huiles, épices, céréales et produits frais.", "accent", 1),
-            new CategoryGroupInfo("boissons", "Boissons", "Thé, café et boissons fraîches pour cafés et épiceries.", "primary", 2),
-            new CategoryGroupInfo("maison-entretien", "Maison et entretien", "Produits d'entretien et emballages pour le commerce au quotidien.", "info", 3),
-            new CategoryGroupInfo("hygiene-beaute", "Hygiène et beauté", "Soins et cosmétiques, dont des fabricants marocains.", "success", 4),
-            new CategoryGroupInfo("bureau-scolaire", "Bureau et scolaire", "Fournitures en lots pour papeteries et librairies.", "primary", 5)
+            new CategoryGroupInfo("mode-accessoires", "Mode et accessoires", "Prêt-à-porter, maroquinerie, montres et bijoux.", "primary", 1),
+            new CategoryGroupInfo("high-tech", "High-tech", "Informatique, téléphonie et accessoires.", "info", 2),
+            new CategoryGroupInfo("maison-beaute", "Maison et beauté", "Décoration, soins et cosmétiques.", "accent", 3),
+            new CategoryGroupInfo("professionnel", "Professionnel", "Bureau, emballage et entretien pour votre activité.", "success", 4)
     );
 
     public static final Map<String, String> CITY_REGIONS = Map.ofEntries(
@@ -49,12 +48,12 @@ public final class ReferenceData {
     public static final List<String> CONTACT_SUBJECTS = List.of("commande", "litige", "compte", "vendre", "autre");
 
     public static final List<String> POPULAR_CATEGORY_SLUGS = List.of(
-            "huiles-condiments",
-            "the-cafe-sucre",
-            "epices-conserves",
-            "entretien-hygiene",
-            "fournitures-scolaires",
-            "boissons"
+            "vetements-mode",
+            "electronique-informatique",
+            "telephonie-accessoires",
+            "maison-deco",
+            "beaute-soins",
+            "accessoires-divers"
     );
 
     private ReferenceData() {}

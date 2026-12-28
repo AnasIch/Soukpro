@@ -77,7 +77,7 @@ export default function CategoriesPage() {
         breadcrumbs={[{ label: 'Accueil', to: ROUTES.home }, { label: 'Catégories' }]}
         title="Toutes les catégories"
         animatedTitle
-        description="Tous les rayons de gros, regroupés par famille : de l'épicerie aux fournitures."
+        description="Tous les rayons de gros, regroupés par famille : de la mode aux fournitures professionnelles."
       >
         {status === 'success' && families.length > 0 && <Totals families={families} />}
       </PageHeader>

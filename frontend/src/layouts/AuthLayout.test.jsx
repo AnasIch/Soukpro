@@ -186,7 +186,7 @@ describe('registration', () => {
     type(/Téléphone/, '+212522123456');
     type(/Adresse professionnelle/, 'Zone industrielle, lot 12');
     type(/Ville/, 'Casablanca');
-    type(/Secteur d'activité/, 'the-cafe-sucre');
+    type(/Secteur d'activité/, 'electronique-informatique');
     type(/Description de l'activité/, 'Trop court');
     type(/^Mot de passe/, 'Atay2026x');
     type(/Confirmer le mot de passe/, 'Atay2026x');

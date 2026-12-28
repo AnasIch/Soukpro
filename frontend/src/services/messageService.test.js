@@ -72,7 +72,7 @@ test('writing on an order opens its conversation; the merchant reads and answers
 
 test('a conversation belongs to its two parties only', async () => {
   const conversation = (await listConversations())[0];
-  signInAs(supplierAccount('huilerie-zitoun'));
+  signInAs(supplierAccount('modepro-maroc'));
   await expect(getConversation(conversation.id)).rejects.toMatchObject({ code: 'not_found' });
   await expect(sendMessage({ conversationId: conversation.id, body: 'Bonjour' })).rejects.toMatchObject({ code: 'not_found' });
   signInAs('u-admin');

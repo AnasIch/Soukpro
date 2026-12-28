@@ -172,7 +172,7 @@ export function ProductFormDialog({ open, onOpenChange, product, categories = []
               required
               autoComplete="off"
               maxLength={120}
-              placeholder="Ex. Huile de tournesol – bidon 5 L"
+              placeholder="Ex. T-shirts unis – lot de 20"
               hint="Indiquez le conditionnement : carton de 12, sac de 25 kg…"
               error={errors.name?.message}
               className="sm:col-span-2"

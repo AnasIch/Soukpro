@@ -34,7 +34,7 @@ const productValues = (overrides = {}) => ({
   minQuantity: 5,
   stock: 'in_stock',
   description: 'Semoule de blé dur, sac de 25 kg.',
-  photo: PHOTOS.oliveOil,
+  photo: PHOTOS.whiteTee,
   alt: 'Sac de semoule',
   ...overrides,
 });
@@ -155,7 +155,7 @@ describe('company and figures', () => {
     const updated = await updateMyCompany(values);
     expect(updated).toMatchObject({ id: SUPPLIER_ID, name: 'Derb Omar Grossiste' });
     expect(accountOf(SUPPLIER_ID).businessName).toBe('Derb Omar Grossiste');
-    await expect(updateMyCompany({ ...values, name: 'huilerie ZITOUN' })).rejects.toMatchObject({ code: 'duplicate_name' });
+    await expect(updateMyCompany({ ...values, name: 'modepro MAROC' })).rejects.toMatchObject({ code: 'duplicate_name' });
   });
 
   test('the figures only count the supplier’s own delivered orders', async () => {

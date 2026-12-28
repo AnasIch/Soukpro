@@ -3,8 +3,18 @@
 
 export const heroHighlights = ['Fournisseurs vérifiés', 'Prix de gros transparents', 'Livraison partout au Maroc'];
 
-// Suggested searches under the hero search field.
-export const popularSearches = ["Huile d'olive", 'Thé vert', 'Farine', 'Cahiers', 'Lessive'];
+// The seven sectors of the home page. One is a link only when the catalogue
+// (database) has this category (`slug`) with offers.
+// The others show "Bientôt" until such a category is created and filled.
+export const landingCategories = [
+  { name: 'Vêtements & Mode', icon: 'shirt', slug: 'vetements-mode' },
+  { name: 'Électronique & Informatique', icon: 'laptop', slug: 'electronique-informatique' },
+  { name: 'Téléphonie & Accessoires', icon: 'phone', slug: 'telephonie-accessoires' },
+  { name: 'Maison & Déco', icon: 'home', slug: 'maison-deco' },
+  { name: 'Beauté & Soins', icon: 'beauty', slug: 'beaute-soins' },
+  { name: 'Accessoires & Divers', icon: 'bag', slug: 'accessoires-divers' },
+  { name: 'Fournitures Professionnelles', icon: 'supplies', slug: 'fournitures-professionnelles' },
+];
 
 export const steps = [
   { number: '01', icon: 'search', title: 'Découvrez', description: 'Parcourez des milliers de produits de gros et trouvez les fournisseurs adaptés à votre commerce.' },

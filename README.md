@@ -24,7 +24,7 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-Tant que `REACT_APP_API_URL` n’est pas défini, le frontend fonctionne avec ses données de démonstration (dans le navigateur). Pour qu’il appelle l’API : créer `frontend/.env.local` avec `REACT_APP_API_URL=http://localhost:8080/api`.
+Tant que `REACT_APP_API_URL` n’est pas défini, le frontend fonctionne avec ses données de démonstration (dans le navigateur). Pour qu’il appelle l’API : créer `frontend/.env.local` avec `REACT_APP_API_URL=http://localhost:8081/api`.
 
 
  
@@ -94,18 +94,18 @@ Le frontend communique avec le backend à travers des requêtes HTTP vers les en
 URL de base :
 
 ```text
-http://localhost:8080/api
+http://localhost:8081/api
 ```
 
 Pour connecter le frontend au backend, créer le fichier `frontend/.env.local` :
 
 ```env
-REACT_APP_API_URL=http://localhost:8080/api
+REACT_APP_API_URL=http://localhost:8081/api
 ```
 
 ### Base de données
 
-Le backend utilise MySQL 8 pour stocker les données de l'application.
+Le backend utilise MySQL 8 pour stocker les données de l'application, dans la base `soukpro_b2b` (créée et remplie avec les données de démonstration au premier démarrage).
 
 La configuration de la connexion se trouve dans :
 

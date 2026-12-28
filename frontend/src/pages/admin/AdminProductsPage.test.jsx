@@ -37,7 +37,7 @@ test('the admin cannot edit a product', async () => {
 });
 
 test('a submitted product is hidden until the admin publishes it', async () => {
-  const id = 'huile-argan-alimentaire-carton-6';
+  const id = 'huile-argan-visage-carton-6';
   expect(getCatalogue().getCatalogueProduct(id)).toBeUndefined();
 
   renderPage('/admin/produits?statut=PENDING');
@@ -78,7 +78,7 @@ test('opens filtered by supplier from the address and explains hidden products',
 });
 
 test('shows the price tiers in the details panel', async () => {
-  renderPage('/admin/produits?produit=sacs-poubelle-100l-carton-200');
+  renderPage('/admin/produits?produit=gants-nitrile-boite-100');
   const sheet = await screen.findByRole('dialog', {}, SLOW);
   const tiers = within(sheet).getByRole('table', { name: 'Prix unitaire selon la quantité commandée' });
   expect(within(tiers).getAllByRole('row')).toHaveLength(4);
@@ -88,15 +88,15 @@ test('shows the price tiers in the details panel', async () => {
 test('the Refuser button on the row asks for the reason', async () => {
   renderPage('/admin/produits?statut=PENDING');
   const table = await screen.findByRole('table', { name: 'Produits : à valider' }, SLOW);
-  fireEvent.click(await within(table).findByRole('button', { name: /^Refuser Café moulu/ }));
+  fireEvent.click(await within(table).findByRole('button', { name: /^Refuser Clavier Bluetooth/ }));
   const confirm = await screen.findByRole('alertdialog');
   expect(within(confirm).getByRole('textbox', { name: /Motif du refus/ })).toBeRequired();
   expect(within(confirm).getByRole('button', { name: 'Refuser le produit' })).toBeDisabled();
 });
 
 test('deletes a product after confirmation', async () => {
-  const id = 'huile-olive-extra-vierge-5l';
-  renderPage('/admin/produits?fournisseur=huilerie-zitoun');
+  const id = 'veste-simili-cuir-femme';
+  renderPage('/admin/produits?fournisseur=modepro-maroc');
   const name = getCatalogue().getCatalogueProduct(id).name;
   fireEvent.click(await screen.findByRole('button', { name: `Supprimer ${name}` }, SLOW));
   const confirm = await screen.findByRole('alertdialog');

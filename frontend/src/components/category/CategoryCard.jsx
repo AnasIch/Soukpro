@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Skeleton } from 'components/ui';
+import { getCategoryPhoto } from 'data/categories';
 import { ROUTES } from 'data/navigation';
 import { cn } from 'utils/cn';
+import { unsplash } from 'utils/images';
 import { offersLabel, toneOf } from './categoryTones';
 
 const cardFocus =
@@ -13,7 +15,7 @@ const arrowMotion =
   'transition-[transform,color] duration-base ease-emphasized group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 motion-reduce:group-hover:translate-x-0';
 
 /**
- * Category card, no photo: a tinted icon (family color), the name, one short
+ * Category card: a photo when the category has one (default variant), a tinted icon (family color), the name, one short
  * line, the number of offers. The whole card is one link (the name's link
  * stretches over it: one tab stop, focus ring on the card). Hover: rises
  * 6px, the icon grows and takes the family color, the arrow moves 4px.
@@ -60,6 +62,9 @@ export function CategoryCard({ category, variant = 'default', headingAs: Heading
     );
   }
 
+  const photoId = getCategoryPhoto(category.slug);
+  const photo = photoId && unsplash(photoId, { width: 480, height: 240 });
+
   return (
     <article
       className={cn(
@@ -68,6 +73,9 @@ export function CategoryCard({ category, variant = 'default', headingAs: Heading
         className
       )}
     >
+      {photo && (
+        <img src={photo.src} srcSet={photo.srcSet} alt="" width="480" height="240" loading="lazy" className="mb-5 aspect-[2/1] w-full rounded-control object-cover" />
+      )}
       <span className={cn('flex h-14 w-14 items-center justify-center rounded-card', tone.tint, tone.active, iconMotion)} aria-hidden="true">
         {Icon && <Icon className="h-7 w-7" />}
       </span>

@@ -20,8 +20,8 @@ describe('URL parameters', () => {
     const filters = {
       ...EMPTY_FILTERS,
       q: 'thé',
-      categories: ['boissons', 'the-cafe-sucre'],
-      suppliers: ['oasis-boissons'],
+      categories: ['telephonie-accessoires', 'maison-deco'],
+      suppliers: ['oasis-mobile'],
       brands: ['Oasis'],
       stock: ['in_stock', 'low'],
       cities: ['Casablanca'],
@@ -46,16 +46,16 @@ describe('URL parameters', () => {
 
 describe('filterProducts', () => {
   test('search ignores accents and case, and needs every word', () => {
-    expect(ids(filter({ q: 'THE VERT' }))).toEqual(['the-vert-gunpowder-1kg', 'the-vert-sachets-boite-100']);
-    expect(filter({ q: 'huile olive' }).every((p) => /huile d'olive/i.test(p.name))).toBe(true);
+    expect(ids(filter({ q: 'CLAVIER SANS' }))).toEqual(['clavier-sans-fil-blanc']);
+    expect(filter({ q: 'veste' }).every((p) => /veste/i.test(p.name))).toBe(true);
     expect(filter({ q: 'casablanca' }).every((p) => p.supplier.city === 'Casablanca')).toBe(true);
     expect(filter({ q: 'introuvablexyz' })).toHaveLength(0);
   });
 
   test('each filter group', () => {
-    expect(filter({ categories: ['boissons'] }).every((p) => p.category === 'boissons')).toBe(true);
-    expect(filter({ suppliers: ['comptoir-atay'] }).every((p) => p.supplierId === 'comptoir-atay')).toBe(true);
-    expect(filter({ brands: ['Zitoun'] })).toHaveLength(2);
+    expect(filter({ categories: ['telephonie-accessoires'] }).every((p) => p.category === 'telephonie-accessoires')).toBe(true);
+    expect(filter({ suppliers: ['techworld'] }).every((p) => p.supplierId === 'techworld')).toBe(true);
+    expect(filter({ brands: ['ModePro'] })).toHaveLength(4);
     expect(filter({ stock: ['out'] }).every((p) => p.stock === 'out')).toBe(true);
     expect(filter({ minPrice: 100, maxPrice: 200 }).every((p) => p.price >= 100 && p.price <= 200)).toBe(true);
     expect(filter({ maxMoq: 5 }).every((p) => p.minQuantity <= 5)).toBe(true);
@@ -66,17 +66,17 @@ describe('filterProducts', () => {
   });
 
   test('values inside a group are OR, groups are AND', () => {
-    const either = filter({ categories: ['boissons', 'produits-laitiers'] });
-    expect(either.length).toBe(filter({ categories: ['boissons'] }).length + filter({ categories: ['produits-laitiers'] }).length);
+    const either = filter({ categories: ['telephonie-accessoires', 'maison-deco'] });
+    expect(either.length).toBe(filter({ categories: ['telephonie-accessoires'] }).length + filter({ categories: ['maison-deco'] }).length);
 
-    const combined = filter({ categories: ['boissons'], stock: ['in_stock'], maxPrice: 100, verified: true });
-    expect(ids(combined)).toEqual(['eau-minerale-1-5l-pack-6', 'boisson-gazeuse-canette-24']);
+    const combined = filter({ categories: ['telephonie-accessoires'], stock: ['in_stock'], maxPrice: 900, verified: true });
+    expect(ids(combined)).toEqual(['coque-carbone-lot-20', 'ecouteurs-sans-fil-lot-10']);
   });
 
   test('facet counts ignore their own group', () => {
-    const filters = { ...EMPTY_FILTERS, categories: ['boissons'], verified: true };
+    const filters = { ...EMPTY_FILTERS, categories: ['telephonie-accessoires'], verified: true };
     const counts = countFacet(catalogueProducts, filters, 'categories', (p) => p.category);
-    expect(counts['produits-laitiers']).toBe(filter({ categories: ['produits-laitiers'], verified: true }).length);
+    expect(counts['maison-deco']).toBe(filter({ categories: ['maison-deco'], verified: true }).length);
   });
 });
 
@@ -84,8 +84,8 @@ test('sorting', () => {
   const prices = sortProducts(catalogueProducts, 'price-asc').map((p) => p.price);
   expect(prices).toEqual([...prices].sort((a, b) => a - b));
   expect(sortProducts(catalogueProducts, 'price-desc')[0].price).toBe(Math.max(...prices));
-  expect(sortProducts(catalogueProducts, 'newest')[0].id).toBe('nettoyant-vitres-citron-carton-12');
-  expect(sortProducts(catalogueProducts, 'popularity')[0].id).toBe('eau-minerale-1-5l-pack-6');
+  expect(sortProducts(catalogueProducts, 'newest')[0].id).toBe('chargeur-secteur-lot-20');
+  expect(sortProducts(catalogueProducts, 'popularity')[0].id).toBe('ecouteurs-sans-fil-lot-10');
 });
 
 test('paginate clamps the page and reports the range', () => {

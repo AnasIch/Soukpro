@@ -13,3 +13,6 @@ target/
 # Local configuration
 application-local.properties
 .env
+
+# Local H2 database
+data/

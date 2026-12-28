@@ -65,9 +65,9 @@ class SoukProApplicationTests {
     void publicCatalogueHidesPendingProductsAndSuspendedSuppliers() throws Exception {
         mvc.perform(get("/api/products"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.id == 'huile-olive-extra-vierge-5l')]").exists())
+                .andExpect(jsonPath("$[?(@.id == 'veste-simili-cuir-femme')]").exists())
                 // Pending product must NOT be public
-                .andExpect(jsonPath("$[?(@.id == 'huile-argan-alimentaire-carton-6')]").isEmpty())
+                .andExpect(jsonPath("$[?(@.id == 'huile-argan-visage-carton-6')]").isEmpty())
                 // Suspended supplier's product must NOT be public
                 .andExpect(jsonPath("$[?(@.id == 'boites-kraft-lot-100')]").isEmpty());
     }
@@ -107,13 +107,13 @@ class SoukProApplicationTests {
     void multiSupplierCheckoutSplitsOrdersAndRecalculatesDegressivePrice() throws Exception {
         MockHttpSession merchantSession = loginAs("demo@soukpro.ma", "Demo2026!");
 
-        // Product 1: huilerie-zitoun, price 289, minQty 10 -> qty 30 (3x min) => -4% = 277.50 MAD
-        // Product 2: comptoir-atay, price 92, minQty 20 -> qty 20 (1x min) => 92.00 MAD
+        // Product 1: modepro-maroc, price 289, minQty 10 -> qty 30 (3x min) => -4% = 277.50 MAD
+        // Product 2: techworld, price 92, minQty 20 -> qty 20 (1x min) => 92.00 MAD
         String payload = """
                 {
                   "items": [
-                    { "productId": "huile-olive-extra-vierge-5l", "quantity": 30 },
-                    { "productId": "the-vert-gunpowder-1kg", "quantity": 20 }
+                    { "productId": "veste-simili-cuir-femme", "quantity": 30 },
+                    { "productId": "souris-sans-fil", "quantity": 20 }
                   ],
                   "delivery": {
                     "address": "42 boulevard d'Anfa",
@@ -141,16 +141,16 @@ class SoukProApplicationTests {
         String updateBody = """
                 {
                   "name": "Tentative modification",
-                  "category": "huiles-condiments",
+                  "category": "vetements-mode",
                   "brand": "Test",
                   "unit": "bidon",
                   "price": 10,
                   "minQuantity": 1,
                   "stock": "in_stock",
-                  "photo": "1474979266404-7eaacbcd87c5"
+                  "photo": "1551028719-00167b16eac5"
                 }
                 """;
-        mvc.perform(put("/api/supplier/products/huile-olive-extra-vierge-5l")
+        mvc.perform(put("/api/supplier/products/veste-simili-cuir-femme")
                         .session(supplierSession)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateBody))
@@ -170,7 +170,7 @@ class SoukProApplicationTests {
                     "phone": "05 22 99 88 77",
                     "address": "Zone industrielle 10",
                     "city": "Casablanca",
-                    "businessCategory": "boissons",
+                    "businessCategory": "telephonie-accessoires",
                     "description": "Grossiste test",
                     "password": "Password123!"
                   }
@@ -186,14 +186,14 @@ class SoukProApplicationTests {
         MockHttpSession newSupplierSession = loginAs("atlas.test@soukpro.ma", "Password123!");
         String productPayload = """
                 {
-                  "name": "Eau Test 1L",
-                  "category": "boissons",
+                  "name": "Coque Test",
+                  "category": "telephonie-accessoires",
                   "brand": "Atlas",
                   "unit": "pack",
                   "price": 25,
                   "minQuantity": 5,
                   "stock": "in_stock",
-                  "photo": "1523362628745-0c100150b504"
+                  "photo": "1601593346740-925612772716"
                 }
                 """;
         mvc.perform(post("/api/supplier/products")
@@ -218,14 +218,14 @@ class SoukProApplicationTests {
                 .andExpect(jsonPath("$.status").value("PENDING"));
 
         // Admin approves product -> now visible on public catalogue
-        mvc.perform(patch("/api/admin/products/eau-test-1l/approve").session(adminSession))
+        mvc.perform(patch("/api/admin/products/coque-test/approve").session(adminSession))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PUBLISHED"))
                 .andExpect(jsonPath("$.visible").value(true));
 
-        mvc.perform(get("/api/products/eau-test-1l"))
+        mvc.perform(get("/api/products/coque-test"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Eau Test 1L"));
+                .andExpect(jsonPath("$.name").value("Coque Test"));
     }
 
     @Test
@@ -234,11 +234,11 @@ class SoukProApplicationTests {
         mvc.perform(post("/api/admin/categories")
                         .session(adminSession)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"epices & conserves\",\"description\":\"Doublon\",\"groupe\":\"alimentation\"}"))
+                        .content("{\"name\":\"vetements & mode\",\"description\":\"Doublon\",\"groupe\":\"mode-accessoires\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("duplicate_name"));
 
-        mvc.perform(delete("/api/admin/categories/boissons").session(adminSession))
+        mvc.perform(delete("/api/admin/categories/telephonie-accessoires").session(adminSession))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("category_has_products"));
     }

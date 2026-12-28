@@ -57,7 +57,7 @@ test('refuses the name of another supplier', async () => {
   const form = await screen.findByRole('form', { name: 'Fiche entreprise' }, SLOW);
   const name = within(form).getByLabelText(/Nom de l’entreprise/);
   await waitFor(() => expect(name).toHaveValue('Derb Omar Distribution'));
-  type(name, 'Huilerie Zitoun');
+  type(name, 'ModePro Maroc');
   fireEvent.click(within(form).getByRole('button', { name: 'Enregistrer' }));
   expect(await within(form).findByText('Un autre fournisseur porte déjà ce nom.')).toBeInTheDocument();
   expect(supplier().name).toBe('Derb Omar Distribution');

@@ -28,19 +28,19 @@ export default function LandingPage() {
       <title>SoukPro · Marketplace B2B de gros au Maroc</title>
       <HeroSection />
       <WelcomeBackBanner />
-      <HowItWorksSection />
       <CategoriesSection />
-      <FeaturedProductsSection />
-      <StatsSection />
       <SuppliersSection />
+      <FeaturedProductsSection />
+      <HowItWorksSection />
+      <StatsSection />
       <BenefitsSection
         id="commercants"
         eyebrow="Pour les commerçants"
         title="Achetez plus malin, vendez plus"
-        description="Épiceries, supérettes, cafés, papeteries : SoukPro simplifie tout votre approvisionnement."
+        description="Boutiques de mode, téléphonie, déco, beauté : SoukPro simplifie tout votre approvisionnement."
         benefits={merchantBenefits}
-        photo={PHOTOS.groceryAisle}
-        photoAlt="Rayons bien approvisionnés d'une supérette"
+        photo={PHOTOS.clothingStore}
+        photoAlt="Boutique de vêtements bien approvisionnée"
         cta={user ? undefined : { label: 'Créer un compte commerçant', to: ROUTES.registerMerchant }}
       />
       <BenefitsSection

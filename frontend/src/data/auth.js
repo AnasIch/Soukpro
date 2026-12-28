@@ -20,7 +20,7 @@ export const roleOptions = [
     id: ROLES.merchant,
     icon: 'store',
     title: 'Je suis commerçant',
-    description: 'Épicerie, supérette, café, papeterie : achetez en gros au meilleur prix.',
+    description: 'Boutique, téléphonie, déco, parfumerie : achetez en gros au meilleur prix.',
     perks: ['Prix de gros transparents', 'Paiement à la livraison'],
   },
   {
@@ -60,6 +60,7 @@ export const cities = Object.keys(CITY_REGIONS)
   .map((city) => ({ value: city, label: city }));
 
 const merchantCategories = [
+  'Boutique de vêtements', 'Téléphonie / Informatique', 'Décoration / Maison', 'Parfumerie / Cosmétique',
   'Épicerie', 'Supérette / Mini-market', 'Café / Restaurant', 'Boulangerie / Pâtisserie',
   'Papeterie / Librairie', 'Droguerie / Quincaillerie', 'Parapharmacie', 'Autre commerce',
 ].map((label) => ({ value: label, label }));
@@ -122,8 +123,8 @@ export const promoContent = {
     ],
   },
   roles: {
-    photo: PHOTOS.spiceBowls,
-    alt: "Étal d'épices colorées dans un souk marocain",
+    photo: PHOTOS.vases,
+    alt: "Vases artisanaux en céramique",
     eyebrow: 'Inscription gratuite',
     title: 'Rejoignez le souk des professionnels.',
     description: 'Commerçants et fournisseurs se retrouvent sur SoukPro pour acheter et vendre en gros, sans intermédiaire.',
@@ -133,8 +134,8 @@ export const promoContent = {
     ],
   },
   [ROLES.merchant]: {
-    photo: PHOTOS.groceryAisle,
-    alt: "Rayons bien approvisionnés d'une supérette",
+    photo: PHOTOS.clothingStore,
+    alt: "Boutique de vêtements bien approvisionnée",
     eyebrow: 'Compte commerçant',
     title: 'Approvisionnez votre commerce en quelques clics.',
     description: 'Tout votre réassort au même endroit : prix de gros, quantités minimales claires et paiement à la livraison.',

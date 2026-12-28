@@ -3,11 +3,11 @@
 -- Conforme au Cahier des Charges §7 et à l'API REST Spring Boot.
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS soukpro
+CREATE DATABASE IF NOT EXISTS soukpro_b2b
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE soukpro;
+USE soukpro_b2b;
 
 CREATE TABLE IF NOT EXISTS categories (
     id                VARCHAR(80)  PRIMARY KEY,

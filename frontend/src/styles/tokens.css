@@ -221,3 +221,22 @@
     --space-section: 5rem;
   }
 }
+
+/* ── Public site theme (coral orange) ──────────────────
+   Applies while the public site or a sign-in screen is displayed
+   (MainLayout and AuthLayout render .theme-public), portals included.
+   The admin, supplier and merchant spaces keep the blue.
+   600 and darker carry white text (AA); 500 is decorative only. */
+:root:has(.theme-public) {
+  --color-primary-50: 255 244 238;  /* #FFF4EE */
+  --color-primary-100: 255 228 214; /* #FFE4D6 */
+  --color-primary-200: 253 203 179; /* #FDCBB3 */
+  --color-primary-300: 249 168 131; /* #F9A883 */
+  --color-primary-400: 245 133 88;  /* #F58558 */
+  --color-primary-500: 240 105 58;  /* #F0693A */
+  --color-primary-600: 201 74 18;   /* #C94A12 */
+  --color-primary-700: 169 60 13;   /* #A93C0D */
+  --color-primary-800: 138 49 12;   /* #8A310C */
+  --color-primary-900: 112 41 12;   /* #70290C */
+  --color-primary-950: 66 22 5;     /* #421605 */
+}

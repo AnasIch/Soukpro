@@ -14,7 +14,7 @@ export function MainLayout() {
   }, [pathname, hash]);
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip">
+    <div className="theme-public flex min-h-screen flex-col overflow-x-clip">
       <a
         href="#contenu"
         className="focus-ring sr-only z-toast rounded-control bg-primary px-4 py-2 text-label text-content-inverse focus:not-sr-only focus:fixed focus:start-4 focus:top-4"

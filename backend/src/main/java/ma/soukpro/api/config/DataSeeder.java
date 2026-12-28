@@ -114,36 +114,27 @@ public class DataSeeder implements ApplicationRunner {
     private void seedCategories(Instant now) {
         Instant created = daysAgo(now, 420);
         List<Category> cats = List.of(
-                new Category("huiles-condiments", "huiles-condiments", "Huiles & Condiments",
-                        "Huiles d'olive et d'argan, concentrés, jus de citron : l'essentiel de la cuisine marocaine.",
-                        "Huiles d'olive et d'argan, concentrés et jus de citron", "alimentation", created),
-                new Category("the-cafe-sucre", "the-cafe-sucre", "Thé, Café & Sucre",
-                        "Thé vert gunpowder, cafés en grains et moulus, sachets et capsules pour cafés et épiceries.",
-                        "Thé vert, cafés en grains et moulus, sachets et capsules", "boissons", created),
-                new Category("epices-conserves", "epices-conserves", "Épices & Conserves",
-                        "Épices en vrac et en sachets, légumineuses, conserves et miels de producteurs.",
-                        "Épices en vrac, légumineuses, conserves et miels", "alimentation", created),
-                new Category("entretien-hygiene", "entretien-hygiene", "Entretien & Hygiène",
-                        "Nettoyants, lessives, savons, papier et gants pour les commerces et collectivités.",
-                        "Nettoyants, lessives, savons, papier et gants", "maison-entretien", created),
-                new Category("fournitures-scolaires", "fournitures-scolaires", "Fournitures scolaires",
-                        "Cahiers, stylos, crayons et cartables en lots pour papeteries et librairies.",
-                        "Cahiers, stylos, crayons et cartables en lots", "bureau-scolaire", created),
-                new Category("boissons", "boissons", "Boissons",
-                        "Eaux, jus, boissons gazeuses et thés glacés en packs et cartons.",
-                        "Eaux, jus, sodas et thés glacés en packs et cartons", "boissons", created),
-                new Category("cereales-farines", "cereales-farines", "Céréales & Farines",
-                        "Farines, blé dur, riz et pâtes en sacs et cartons pour boulangeries et épiceries.",
-                        "Farines, blé dur, riz et pâtes en sacs et cartons", "alimentation", created),
-                new Category("produits-laitiers", "produits-laitiers", "Produits laitiers & Œufs",
-                        "Lait UHT, lben, yaourts, beurre, fromages et œufs frais, livrés sous froid.",
-                        "Lait UHT, lben, yaourts, beurre, fromages et œufs frais", "alimentation", created),
-                new Category("cosmetiques-soins", "cosmetiques-soins", "Cosmétiques & Soins",
-                        "Huile d'argan, savon noir, shampooings et crèmes de fabricants marocains.",
-                        "Huile d'argan, savon noir, shampooings et crèmes", "hygiene-beaute", created),
-                new Category("emballages-jetables", "emballages-jetables", "Emballages & Jetables",
-                        "Boîtes et sacs kraft, sacs poubelle : tout pour emballer et livrer.",
-                        "Boîtes et sacs kraft, sacs poubelle et jetables", "maison-entretien", created)
+                new Category("vetements-mode", "vetements-mode", "Vêtements & Mode",
+                        "Vestes, chemises, t-shirts et sweats en lots pour boutiques de prêt-à-porter.",
+                        "Vestes, chemises, t-shirts et sweats en lots", "mode-accessoires", created),
+                new Category("electronique-informatique", "electronique-informatique", "Électronique & Informatique",
+                        "Ordinateurs portables, claviers, souris et casques pour revendeurs et entreprises.",
+                        "Ordinateurs, claviers, souris et casques", "high-tech", created),
+                new Category("telephonie-accessoires", "telephonie-accessoires", "Téléphonie & Accessoires",
+                        "Smartphones, coques, chargeurs, écouteurs et montres connectées pour boutiques de téléphonie.",
+                        "Smartphones, coques, chargeurs et écouteurs", "high-tech", created),
+                new Category("maison-deco", "maison-deco", "Maison & Déco",
+                        "Tapis, luminaires, vases, bougies et petit mobilier pour magasins de décoration.",
+                        "Tapis, luminaires, vases, bougies et mobilier", "maison-beaute", created),
+                new Category("beaute-soins", "beaute-soins", "Beauté & Soins",
+                        "Huile d'argan, savons, shampooings, crèmes et maquillage, dont des fabricants marocains.",
+                        "Huile d'argan, savons, crèmes et maquillage", "maison-beaute", created),
+                new Category("accessoires-divers", "accessoires-divers", "Accessoires & Divers",
+                        "Maroquinerie, montres, bijoux, casquettes et sacs pour boutiques et bazars.",
+                        "Maroquinerie, montres, bijoux et sacs", "mode-accessoires", created),
+                new Category("fournitures-professionnelles", "fournitures-professionnelles", "Fournitures Professionnelles",
+                        "Mobilier et fournitures de bureau, emballages et entretien pour les professionnels.",
+                        "Bureau, emballages et entretien pour les pros", "professionnel", created)
         );
         categoryRepository.saveAll(cats);
     }
@@ -166,63 +157,63 @@ public class DataSeeder implements ApplicationRunner {
 
     private List<Supplier> seedSuppliers(Instant now) {
         List<Supplier> list = new ArrayList<>();
-        list.add(approved(now, "huilerie-zitoun", "Huilerie Zitoun", "Meknès", "Fès-Meknès", 2009, "< 2 h", "success", true, true, 4.8, 214,
-                "Moulin familial de la région de Meknès : huiles d'olive vierges et extra vierges, pressées à froid, en bidons et cartons.",
-                "Abdelali Zitouni", "05 35 51 20 10", "Route d’Agourai, km 4", "huiles-condiments", 410, 408, null));
-        list.add(approved(now, "comptoir-atay", "Comptoir Atay", "Casablanca", "Casablanca-Settat", 2004, "< 1 h", "primary", true, true, 4.7, 389,
-                "Importateur et torréfacteur : thés verts de Chine, cafés en grains et moulus pour épiceries et CHR.",
-                "Mounia Benkirane", "05 22 30 41 52", "12, rue de Dixmude, Derb Omar", "the-cafe-sucre", 400, 399, null));
-        list.add(approved(now, "epices-bab-ftouh", "Épices Bab Ftouh", "Fès", "Fès-Meknès", 1998, "< 4 h", "accent", true, true, 4.9, 172,
-                "Épicier grossiste de la médina de Fès : mélanges traditionnels, épices en vrac, miels et conserves.",
-                "Driss Fassi Fihri", "05 35 63 74 85", "Souk Bab Ftouh, local 27", "epices-conserves", 380, 377, null));
-        list.add(approved(now, "nadafa-distribution", "Nadafa Distribution", "Tanger", "Tanger-Tétouan-Al Hoceïma", 2018, "< 6 h", "info", false, true, 4.2, 58,
-                "Distributeur de produits d'entretien et d'hygiène pour commerces, hôtels et collectivités du Nord.",
-                "Samira Akhannouch", "05 39 94 05 16", "Zone franche Gzenaya, lot 8", "entretien-hygiene", 350, 348, null));
+        list.add(approved(now, "modepro-maroc", "ModePro Maroc", "Marrakech", "Marrakech-Safi", 2009, "< 2 h", "accent", true, true, 4.8, 120,
+                "Grossiste en prêt-à-porter homme et femme : vestes, chemises et sweats en lots pour boutiques.",
+                "Abdelali Zitouni", "05 24 51 20 10", "Quartier industriel Sidi Ghanem, lot 84", "vetements-mode", 410, 408, null));
+        list.add(approved(now, "techworld", "TechWorld", "Casablanca", "Casablanca-Settat", 2004, "< 1 h", "primary", true, true, 4.7, 98,
+                "Importateur de matériel informatique et audio pour revendeurs, écoles et entreprises.",
+                "Mounia Benkirane", "05 22 30 41 52", "12, rue de Dixmude, Derb Ghallef", "electronique-informatique", 400, 399, null));
+        list.add(approved(now, "decomaison", "DécoMaison", "Rabat", "Rabat-Salé-Kénitra", 1998, "< 4 h", "success", true, true, 4.9, 75,
+                "Tapis, vases, bougies et objets de décoration sélectionnés auprès d’artisans marocains.",
+                "Driss Fassi Fihri", "05 37 63 74 85", "27, avenue Al Atlas, Agdal", "maison-deco", 380, 377, null));
+        list.add(approved(now, "phonezone-distribution", "PhoneZone Distribution", "Tanger", "Tanger-Tétouan-Al Hoceïma", 2018, "< 6 h", "info", false, false, 4.2, 58,
+                "Distributeur d’accessoires de téléphonie et d’objets connectés pour les boutiques du Nord.",
+                "Samira Akhannouch", "05 39 94 05 16", "Zone franche Gzenaya, lot 8", "telephonie-accessoires", 350, 348, null));
         list.add(approved(now, "papeterie-al-qalam", "Papeterie Al Qalam", "Rabat", "Rabat-Salé-Kénitra", 2011, "< 2 h", "primary", true, false, 4.6, 241,
-                "Grossiste en fournitures scolaires et de bureau, spécialiste des commandes de rentrée.",
-                "Hassan Ouali", "05 37 72 83 94", "45, avenue Hassan II, Agdal", "fournitures-scolaires", 330, 327, null));
-        list.add(approved(now, "souss-agro-negoce", "Souss Agro Négoce", "Agadir", "Souss-Massa", 2015, "< 8 h", "success", false, false, 4.1, 37,
-                "Négociant en céréales, légumineuses et produits secs pour le Sud du Maroc.",
-                "Brahim Aït Lahcen", "05 28 82 93 04", "Parc industriel Tassila, lot 112", "cereales-farines", 300, 298, null));
-        list.add(approved(now, "minoterie-du-gharb", "Minoterie du Gharb", "Kénitra", "Rabat-Salé-Kénitra", 1986, "< 4 h", "accent", true, false, 4.5, 126,
-                "Minoterie industrielle : farines de blé tendre et blé dur pour boulangeries et grossistes.",
-                "Nabil Skalli", "05 37 37 48 59", "Zone industrielle Bir Rami, lot 3", "cereales-farines", 270, 266, null));
-        list.add(approved(now, "laiterie-atlas", "Laiterie Atlas", "Marrakech", "Marrakech-Safi", 2007, "< 3 h", "info", true, false, 4.4, 98,
-                "Coopérative laitière : lait, lben, yaourts et beurre livrés en camion frigorifique.",
-                "Aïcha Bennis", "05 24 43 54 65", "Route de Ouarzazate, km 7", "produits-laitiers", 230, 228, null));
-        list.add(approved(now, "oasis-boissons", "Oasis Boissons", "Casablanca", "Casablanca-Settat", 2013, "< 2 h", "primary", true, false, 4.3, 154,
-                "Distributeur de boissons : eaux, jus et sodas en packs, livraison sous 48 h dans le Grand Casablanca.",
-                "Reda Lamrani", "05 22 66 77 88", "Zone industrielle Sidi Bernoussi, lot 40", "boissons", 180, 177, null));
-        list.add(approved(now, "argania-cosmetiques", "Argania Cosmétiques", "Agadir", "Souss-Massa", 2016, "< 4 h", "accent", true, false, 4.7, 133,
-                "Fabricant de cosmétiques à l'argan certifiés, en lots pour boutiques et parapharmacies.",
-                "Latifa Oubaha", "05 28 21 32 43", "Coopérative Tamount, quartier industriel", "cosmetiques-soins", 140, 136, null));
+                "Grossiste en mobilier, fournitures de bureau et consommables pour les professionnels.",
+                "Hassan Ouali", "05 37 72 83 94", "45, avenue Hassan II, Agdal", "fournitures-professionnelles", 330, 327, null));
+        list.add(approved(now, "souss-textile", "Souss Textile", "Agadir", "Souss-Massa", 2015, "< 8 h", "success", false, false, 4.1, 37,
+                "Atelier textile : t-shirts, sweats et mailles unis, en lots, pour boutiques et marquage.",
+                "Brahim Aït Lahcen", "05 28 82 93 04", "Parc industriel Tassila, lot 112", "vetements-mode", 300, 298, null));
+        list.add(approved(now, "atelier-du-gharb", "Atelier du Gharb", "Kénitra", "Rabat-Salé-Kénitra", 1986, "< 4 h", "accent", true, false, 4.5, 126,
+                "Fabricant de petit mobilier, luminaires et linge de maison pour magasins et hôtels.",
+                "Nabil Skalli", "05 37 37 48 59", "Zone industrielle Bir Rami, lot 3", "maison-deco", 270, 266, null));
+        list.add(approved(now, "maroquinerie-bab-ftouh", "Maroquinerie Bab Ftouh", "Fès", "Fès-Meknès", 2007, "< 3 h", "info", true, false, 4.4, 172,
+                "Maroquinerie de la médina de Fès : ceintures, portefeuilles, montres et bijoux fantaisie.",
+                "Aïcha Bennis", "05 35 43 54 65", "Souk Bab Ftouh, local 27", "accessoires-divers", 230, 228, null));
+        list.add(approved(now, "oasis-mobile", "Oasis Mobile", "Casablanca", "Casablanca-Settat", 2013, "< 2 h", "primary", true, false, 4.3, 154,
+                "Smartphones, coques et écouteurs en gros, livraison sous 48 h dans le Grand Casablanca.",
+                "Reda Lamrani", "05 22 66 77 88", "Zone industrielle Sidi Bernoussi, lot 40", "telephonie-accessoires", 180, 177, null));
+        list.add(approved(now, "argania-cosmetiques", "Argania Cosmétiques", "Agadir", "Souss-Massa", 2016, "< 4 h", "accent", true, true, 4.7, 133,
+                "Fabricant de cosmétiques à l'argan, en lots pour boutiques et parapharmacies.",
+                "Latifa Oubaha", "05 28 21 32 43", "Coopérative Tamount, quartier industriel", "beaute-soins", 140, 136, null));
         list.add(approved(now, "karton-pro", "Karton Pro Emballage", "Oujda", "Oriental", 2019, "< 12 h", "info", false, false, 4.0, 22,
-                "Fabricant de cartons, sacs kraft et emballages jetables pour commerces et restauration.",
-                "Jamal Berrechid", "05 36 50 61 72", "Technopole de l’Oriental, lot 15", "emballages-jetables", 110, 105, 21L));
+                "Fabricant de cartons, sacs kraft et emballages pour commerces et vente en ligne.",
+                "Jamal Berrechid", "05 36 50 61 72", "Technopole de l’Oriental, lot 15", "fournitures-professionnelles", 110, 105, 21L));
         list.add(approved(now, SHOWCASE_SUPPLIER, "Derb Omar Distribution", "Casablanca", "Casablanca-Settat", 2001, "< 1 h", "success", true, false, 4.6, 302,
-                "Grossiste multi-produits : épicerie, conserves et entretien, livraison partout au Maroc.",
-                "Mustapha Kabbaj", "05 22 44 55 66", "87, rue Ibn Batouta, Derb Omar", "epices-conserves", 95, 93, null));
+                "Grossiste multi-produits : mode, téléphonie, déco et accessoires, livraison partout au Maroc.",
+                "Mustapha Kabbaj", "05 22 44 55 66", "87, rue Ibn Batouta, Derb Omar", "accessoires-divers", 95, 93, null));
 
         // Requests
-        Supplier pending1 = new Supplier("confiserie-dar-hilal", "Confiserie Dar Hilal", "Rim Tahiri",
-                "contact@confiserie-dar-hilal.demo.soukpro.ma", "05 39 71 82 93", "9, avenue Mohammed V",
+        Supplier pending1 = new Supplier("bijoux-dar-hilal", "Bijoux Dar Hilal", "Rim Tahiri",
+                "contact@bijoux-dar-hilal.demo.soukpro.ma", "05 39 71 82 93", "9, avenue Mohammed V",
                 "Tétouan", "Tanger-Tétouan-Al Hoceïma",
-                "Confiseries traditionnelles, fruits secs et pâtes de dattes en cartons pour épiceries et pâtisseries.",
-                "epices-conserves", 2016, "< 24 h", "accent", false, false, 0, 0, SupplierStatus.PENDING, null, daysAgo(now, 2));
+                "Bijoux fantaisie, bracelets et boucles d’oreilles en lots pour boutiques et bazars.",
+                "accessoires-divers", 2016, "< 24 h", "accent", false, false, 0, 0, SupplierStatus.PENDING, null, daysAgo(now, 2));
         pending1.addHistory(new StatusHistoryEntry("PENDING", daysAgo(now, 2), null, null));
 
-        Supplier pending2 = new Supplier("nour-hygiene-pro", "Nour Hygiène Pro", "Adil Chafik",
-                "contact@nour-hygiene-pro.demo.soukpro.ma", "05 37 84 95 06", "Zone industrielle Hay Rahma, lot 21",
+        Supplier pending2 = new Supplier("nour-bureau-pro", "Nour Bureau Pro", "Adil Chafik",
+                "contact@nour-bureau-pro.demo.soukpro.ma", "05 37 84 95 06", "Zone industrielle Hay Rahma, lot 21",
                 "Salé", "Rabat-Salé-Kénitra",
-                "Produits d’entretien professionnels, essuie-mains et distributeurs pour commerces et cafés.",
-                "entretien-hygiene", 2019, "< 24 h", "info", false, false, 0, 0, SupplierStatus.PENDING, null, now);
+                "Mobilier et fournitures de bureau pour commerces et petites entreprises.",
+                "fournitures-professionnelles", 2019, "< 24 h", "info", false, false, 0, 0, SupplierStatus.PENDING, null, now);
         pending2.addHistory(new StatusHistoryEntry("PENDING", now, null, null));
 
         String rejectReason = "Registre de commerce illisible : merci de renvoyer un justificatif valide.";
         Supplier rejected = new Supplier("bazar-express-import", "Bazar Express Import", "Said Ouchen",
                 "contact@bazar-express-import.demo.soukpro.ma", "05 36 33 44 55", "Boulevard des FAR, local 4",
-                "Nador", "Oriental", "Articles ménagers importés, vendus au carton.",
-                "emballages-jetables", 2022, "< 24 h", "danger", false, false, 0, 0, SupplierStatus.REJECTED, rejectReason, daysAgo(now, 34));
+                "Nador", "Oriental", "Objets de décoration importés, vendus au carton.",
+                "maison-deco", 2022, "< 24 h", "danger", false, false, 0, 0, SupplierStatus.REJECTED, rejectReason, daysAgo(now, 34));
         rejected.addHistory(new StatusHistoryEntry("PENDING", daysAgo(now, 34), null, null));
         rejected.addHistory(new StatusHistoryEntry("REJECTED", daysAgo(now, 31), rejectReason, null));
 
@@ -307,49 +298,66 @@ public class DataSeeder implements ApplicationRunner {
 
     private List<Product> seedProducts(Instant now) {
         List<Product> list = List.of(
-                prod(now, "huile-olive-extra-vierge-5l", "Huile d'olive extra vierge – bidon 5 L", "huiles-condiments", "Zitoun", "huilerie-zitoun", 289, "bidon", 10, StockLevel.IN_STOCK, 4.8, 126, 940, 100, "1474979266404-7eaacbcd87c5", "Bouteille d'huile d'olive", true, ProductStatus.PUBLISHED, null),
-                prod(now, "huile-olive-vierge-carton-12x1l", "Huile d'olive vierge – carton 12 × 1 L", "huiles-condiments", "Zitoun", "huilerie-zitoun", 648, "carton", 4, StockLevel.LOW, 4.6, 51, 310, 50, "1474979266404-7eaacbcd87c5", "Huile d'olive en bouteille", false, ProductStatus.PUBLISHED, null),
-                prod(now, "huile-argan-alimentaire-1l", "Huile d'argan alimentaire – 1 L", "huiles-condiments", "Argania", "argania-cosmetiques", 395, "bouteille", 6, StockLevel.IN_STOCK, 4.9, 44, 120, 65, "1608571423902-eed4a5ad8108", "Flacon d'huile ambrée", false, ProductStatus.PUBLISHED, null),
-                prod(now, "jus-citron-concentre-carton-12", "Jus de citron concentré – carton 12 × 1 L", "huiles-condiments", "Saqia", SHOWCASE_SUPPLIER, 156, "carton", 5, StockLevel.IN_STOCK, 4.3, 29, 205, 140, "1546548970-71785318a17b", "Tranches de citrons et oranges", false, ProductStatus.PUBLISHED, null),
-                prod(now, "concentre-tomate-carton-24", "Concentré de tomate – carton 24 boîtes", "huiles-condiments", "Al Mizan", SHOWCASE_SUPPLIER, 198, "carton", 10, StockLevel.IN_STOCK, 4.5, 87, 760, 160, "1592924357228-91a4daadcfea", "Tomates fraîches sur leur tige", false, ProductStatus.PUBLISHED, null),
-                prod(now, "the-vert-gunpowder-1kg", "Thé vert gunpowder – sac 1 kg", "the-cafe-sucre", "Atay Sahara", "comptoir-atay", 92, "kg", 20, StockLevel.LOW, 4.7, 203, 1480, 180, "1564890369478-c89ca6d9cde9", "Théière en céramique et tasse de thé", true, ProductStatus.PUBLISHED, null),
-                prod(now, "cafe-grains-torrefie-1kg", "Café en grains torréfié – 1 kg", "the-cafe-sucre", "Café Rif", "comptoir-atay", 145, "paquet", 10, StockLevel.IN_STOCK, 4.6, 118, 820, 88, "1559056199-641a0ac8b55e", "Sachet de café en grains", true, ProductStatus.PUBLISHED, null),
-                prod(now, "cafe-moulu-arabica-carton-20", "Café moulu arabica – carton 20 × 250 g", "the-cafe-sucre", "Café Rif", "comptoir-atay", 520, "carton", 3, StockLevel.IN_STOCK, 4.5, 64, 290, 38, "1447933601403-0c6688de566e", "Grains de café torréfiés", false, ProductStatus.PUBLISHED, null),
-                prod(now, "the-vert-sachets-boite-100", "Thé vert en sachets – boîte de 100", "the-cafe-sucre", "Atay Sahara", "comptoir-atay", 38, "boîte", 24, StockLevel.IN_STOCK, 4.4, 92, 1100, 210, "1576092768241-dec231879fc3", "Tasse de thé et sachets", false, ProductStatus.PUBLISHED, null),
-                prod(now, "the-noir-ceylan-500g", "Thé noir Ceylan – 500 g", "the-cafe-sucre", "Atay Sahara", SHOWCASE_SUPPLIER, 64, "paquet", 12, StockLevel.OUT, 4.2, 23, 140, 240, "1594631252845-29fc4cc8cde9", "Tasse de thé chaud et bougies", false, ProductStatus.PUBLISHED, null),
-                prod(now, "cafe-expresso-chr-1kg", "Café expresso CHR – 1 kg", "the-cafe-sucre", "Café Rif", "comptoir-atay", 168, "paquet", 6, StockLevel.IN_STOCK, 4.8, 76, 430, 25, "1495474472287-4d71bcdd2085", "Deux cappuccinos avec motif en mousse", false, ProductStatus.PUBLISHED, null),
-                prod(now, "ras-el-hanout-500g", "Ras el hanout traditionnel – 500 g", "epices-conserves", "Bab Ftouh", "epices-bab-ftouh", 68, "sachet", 25, StockLevel.IN_STOCK, 4.9, 156, 990, 120, "1596040033229-a9821ebd058d", "Épices variées disposées sur une table", true, ProductStatus.PUBLISHED, null),
-                prod(now, "cumin-moulu-1kg", "Cumin moulu – 1 kg", "epices-conserves", "Bab Ftouh", "epices-bab-ftouh", 84, "kg", 10, StockLevel.IN_STOCK, 4.7, 61, 540, 82, "1506368249639-73a05d6f6488", "Cuillères remplies d'épices moulues", false, ProductStatus.PUBLISHED, null),
-                prod(now, "pois-chiches-conserve-carton-24", "Pois chiches en conserve – carton 24 × 400 g", "epices-conserves", "Al Mizan", SHOWCASE_SUPPLIER, 172, "carton", 8, StockLevel.IN_STOCK, 4.3, 48, 380, 200, "1515543904379-3d757afe72e4", "Bol de pois chiches", false, ProductStatus.PUBLISHED, null),
-                prod(now, "conserves-legumes-carton-24", "Légumes en conserve assortis – carton 24", "epices-conserves", "Al Mizan", SHOWCASE_SUPPLIER, 214, "carton", 6, StockLevel.IN_STOCK, 4.1, 19, 160, 250, "1584263347416-85a696b4eda7", "Rayon de conserves en épicerie", false, ProductStatus.PUBLISHED, null),
-                prod(now, "miel-euphorbe-1kg", "Miel d'euphorbe – pot 1 kg", "epices-conserves", "Bab Ftouh", "epices-bab-ftouh", 240, "pot", 6, StockLevel.LOW, 4.9, 71, 210, 56, "1558642452-9d2a7deb7f62", "Cuillère à miel au-dessus d’un pot", false, ProductStatus.PUBLISHED, null),
-                prod(now, "riz-long-grain-25kg", "Riz long grain – sac 25 kg", "cereales-farines", "Souss Agro", "souss-agro-negoce", 340, "sac", 5, StockLevel.IN_STOCK, 4.2, 40, 610, 155, "1586201375761-83865001e31c", "Grains de riz long", true, ProductStatus.PUBLISHED, null),
-                prod(now, "farine-ble-tendre-25kg", "Farine de blé tendre – sac 25 kg", "cereales-farines", "Gharb", "minoterie-du-gharb", 210, "sac", 10, StockLevel.OUT, 4.6, 132, 1250, 215, "1610725664285-7c57e6eeac3f", "Sac de farine et tamis", true, ProductStatus.PUBLISHED, null),
-                prod(now, "ble-dur-50kg", "Blé dur – sac 50 kg", "cereales-farines", "Gharb", "minoterie-du-gharb", 290, "sac", 10, StockLevel.IN_STOCK, 4.4, 27, 300, 112, "1574323347407-f5e1ad6d020b", "Grains de blé", false, ProductStatus.PUBLISHED, null),
-                prod(now, "spaghetti-carton-20", "Spaghetti – carton 20 × 500 g", "cereales-farines", "Dalia", SHOWCASE_SUPPLIER, 118, "carton", 10, StockLevel.IN_STOCK, 4.3, 58, 870, 44, "1551462147-ff29053bfc14", "Spaghetti et pâtes sèches", false, ProductStatus.PUBLISHED, null),
-                prod(now, "eau-minerale-1-5l-pack-6", "Eau minérale naturelle – pack 6 × 1,5 L", "boissons", "Oasis", "oasis-boissons", 21, "pack", 50, StockLevel.IN_STOCK, 4.5, 210, 2400, 170, "1523362628745-0c100150b504", "Bouteille d'eau minérale", false, ProductStatus.PUBLISHED, null),
-                prod(now, "jus-orange-carton-12", "Jus d'orange 100 % – carton 12 × 1 L", "boissons", "Oasis", "oasis-boissons", 168, "carton", 5, StockLevel.IN_STOCK, 4.4, 67, 520, 74, "1600271886742-f049cd451bba", "Verre de jus d'orange", false, ProductStatus.PUBLISHED, null),
-                prod(now, "lait-uht-entier-pack-6", "Lait UHT entier – pack 6 × 1 L", "produits-laitiers", "Lben Dar", "laiterie-atlas", 45, "pack", 20, StockLevel.IN_STOCK, 4.5, 97, 1600, 115, "1550583724-b2692b85b150", "Lait versé dans un verre", false, ProductStatus.PUBLISHED, null),
-                prod(now, "oeufs-frais-plateau-30", "Œufs frais calibre M – plateau 30", "produits-laitiers", "Ferme Tadla", SHOWCASE_SUPPLIER, 42, "plateau", 20, StockLevel.IN_STOCK, 4.5, 74, 1900, 106, "1506976785307-8732e854ad03", "Plateau d'œufs frais", false, ProductStatus.PUBLISHED, null),
-                prod(now, "nettoyant-multi-surfaces-5l", "Nettoyant multi-surfaces – bidon 5 L", "entretien-hygiene", "Nadafa", "nadafa-distribution", 75, "bidon", 12, StockLevel.LOW, 4.1, 39, 410, 185, "1563453392212-326f5e854473", "Pulvérisateur de nettoyant jaune", true, ProductStatus.PUBLISHED, null),
-                prod(now, "savon-marseille-lot-48", "Savon de Marseille – lot de 48", "entretien-hygiene", "Nadafa", SHOWCASE_SUPPLIER, 216, "lot", 3, StockLevel.IN_STOCK, 4.6, 63, 280, 212, "1584305574647-0cc949a2bb9f", "Pains de savon artisanaux", false, ProductStatus.PUBLISHED, null),
-                prod(now, "gants-nitrile-boite-100", "Gants nitrile bleus – boîte de 100", "entretien-hygiene", "Nadafa", SHOWCASE_SUPPLIER, 54, "boîte", 20, StockLevel.LOW, 4.4, 47, 830, 48, "1585421514738-01798e348b17", "Mains en gants nitrile bleus", false, ProductStatus.PUBLISHED, null),
-                prod(now, "huile-argan-cosmetique-carton-24", "Huile d'argan cosmétique – carton 24 × 100 ml", "cosmetiques-soins", "Argania", "argania-cosmetiques", 1150, "carton", 1, StockLevel.IN_STOCK, 4.8, 58, 85, 96, "1612817288484-6f916006741a", "Flacons de soins et pierres", false, ProductStatus.PUBLISHED, null),
-                prod(now, "cahiers-96-pages-lot-50", "Cahiers 96 pages – lot de 50", "fournitures-scolaires", "Al Qalam", "papeterie-al-qalam", 180, "lot", 5, StockLevel.IN_STOCK, 4.6, 144, 1020, 122, "1531346878377-a5be20888e57", "Cahier à spirale ouvert et stylo", true, ProductStatus.PUBLISHED, null),
-                prod(now, "stylos-bille-bleus-boite-50", "Stylos bille bleus – boîte de 50", "fournitures-scolaires", "Al Qalam", "papeterie-al-qalam", 62, "boîte", 10, StockLevel.IN_STOCK, 4.4, 96, 1500, 148, "1585336261022-680e295ce3fe", "Stylo bille sur fond bleu", false, ProductStatus.PUBLISHED, null),
-                prod(now, "boites-kraft-lot-100", "Boîtes kraft pliables – lot de 100", "emballages-jetables", "Karton Pro", "karton-pro", 240, "lot", 3, StockLevel.IN_STOCK, 4.1, 17, 140, 58, "1607166452427-7e4477079cb9", "Boîte en carton kraft", false, ProductStatus.PUBLISHED, null),
-                prod(now, "sacs-poubelle-100l-carton-200", "Sacs poubelle 100 L – carton de 200", "emballages-jetables", "Nadafa", "nadafa-distribution", 145, "carton", 5, StockLevel.LOW, 4.0, 34, 520, 195, "1605600659908-0ef719419d41", "Poubelle noire en extérieur", false, ProductStatus.PUBLISHED, null)
+                prod(now, "veste-simili-cuir-femme", "Veste simili cuir femme – tailles S à XL", "vetements-mode", "ModePro", "modepro-maroc", 289, "pièce", 10, StockLevel.IN_STOCK, 4.8, 126, 940, 105, "1551028719-00167b16eac5", "Veste noire en simili cuir", true, ProductStatus.PUBLISHED, null),
+                prod(now, "veste-bomber-terracotta", "Veste bomber légère – coloris terracotta", "vetements-mode", "ModePro", "modepro-maroc", 195, "pièce", 12, StockLevel.LOW, 4.6, 51, 310, 56, "1591047139829-d91aecb6caea", "Veste bomber terracotta sur cintre", false, ProductStatus.PUBLISHED, null),
+                prod(now, "chemises-homme-lot-6", "Chemises homme – lot de 6", "vetements-mode", "ModePro", "modepro-maroc", 540, "lot", 4, StockLevel.IN_STOCK, 4.7, 64, 290, 68, "1602810318383-e386cc2a3ccf", "Trois chemises pliées sur un plateau en bois", false, ProductStatus.PUBLISHED, null),
+                prod(now, "sweat-capuche-gris-lot-10", "Sweat à capuche gris – lot de 10", "vetements-mode", "ModePro", "modepro-maroc", 980, "lot", 2, StockLevel.IN_STOCK, 4.5, 39, 170, 40, "1556821840-3a63f95609a7", "Sweat à capuche gris porté de dos", false, ProductStatus.PUBLISHED, null),
+                prod(now, "tshirts-unis-lot-20", "T-shirts unis coton – lot de 20", "vetements-mode", "Souss Textile", "souss-textile", 620, "lot", 3, StockLevel.IN_STOCK, 4.2, 58, 610, 147, "1562157873-818bc0726f68", "T-shirts unis pliés de plusieurs couleurs", false, ProductStatus.PUBLISHED, null),
+                prod(now, "sweat-blanc-lot-10", "Sweat col rond blanc – lot de 10", "vetements-mode", "Souss Textile", "souss-textile", 750, "lot", 2, StockLevel.LOW, 4.0, 14, 240, 24, "1620799140408-edc6dcb6d633", "Sweat blanc à col rond posé à plat", false, ProductStatus.PUBLISHED, null),
+                prod(now, "poncho-maille-ecru", "Poncho en maille écru – taille unique", "vetements-mode", "Souss Textile", "souss-textile", 110, "pièce", 10, StockLevel.IN_STOCK, 4.3, 22, 190, 84, "1434389677669-e08b4cac3105", "Poncho en maille écru sur cintre", false, ProductStatus.PUBLISHED, null),
+                prod(now, "chemise-jean-pois", "Chemise en jean à pois – tailles S à L", "vetements-mode", "Derb Omar", SHOWCASE_SUPPLIER, 128, "pièce", 12, StockLevel.IN_STOCK, 4.3, 29, 205, 128, "1596755094514-f87e34085b2c", "Chemise en jean à petits pois", false, ProductStatus.PUBLISHED, null),
+                prod(now, "tshirts-blancs-lot-50", "T-shirts blancs – lot de 50", "vetements-mode", "Derb Omar", SHOWCASE_SUPPLIER, 1250, "lot", 1, StockLevel.IN_STOCK, 4.5, 87, 760, 170, "1521572163474-6864f9cf17ab", "T-shirt blanc porté", false, ProductStatus.PUBLISHED, null),
+                prod(now, "souris-sans-fil", "Souris sans fil – 2,4 GHz", "electronique-informatique", "TechWorld", "techworld", 92, "pièce", 20, StockLevel.LOW, 4.7, 203, 1480, 209, "1527864550417-7fd91fc51a46", "Souris sans fil grise", true, ProductStatus.PUBLISHED, null),
+                prod(now, "casque-bluetooth-noir", "Casque Bluetooth pliable – noir", "electronique-informatique", "TechWorld", "techworld", 245, "pièce", 10, StockLevel.IN_STOCK, 4.6, 118, 820, 91, "1505740420928-5e560c06d30e", "Casque audio noir sur fond jaune", true, ProductStatus.PUBLISHED, null),
+                prod(now, "ordinateur-portable-14", "Ordinateur portable 14 pouces – 8 Go / 256 Go", "electronique-informatique", "TechWorld", "techworld", 3890, "pièce", 3, StockLevel.IN_STOCK, 4.5, 64, 85, 33, "1496181133206-80ce9b88a853", "Ordinateur portable ouvert sur un bureau", false, ProductStatus.PUBLISHED, null),
+                prod(now, "clavier-sans-fil-blanc", "Clavier sans fil compact – blanc", "electronique-informatique", "TechWorld", "techworld", 138, "pièce", 10, StockLevel.IN_STOCK, 4.4, 92, 540, 227, "1587829741301-dc798b83add3", "Clavier blanc sur un bureau en bois", false, ProductStatus.PUBLISHED, null),
+                prod(now, "clavier-mecanique-retro", "Clavier mécanique rétro – format compact", "electronique-informatique", "TechWorld", "techworld", 420, "pièce", 5, StockLevel.IN_STOCK, 4.8, 33, 95, 27, "1625948515291-69613efd103f", "Clavier mécanique beige", false, ProductStatus.PUBLISHED, null),
+                prod(now, "smartphone-6-5-pouces", "Smartphone 6,5 pouces – 128 Go double SIM", "telephonie-accessoires", "Oasis Mobile", "oasis-mobile", 1490, "pièce", 5, StockLevel.IN_STOCK, 4.4, 67, 520, 77, "1585060544812-6b45742d762f", "Smartphone à écran clair sur une table", false, ProductStatus.PUBLISHED, null),
+                prod(now, "coque-carbone-lot-20", "Coque effet carbone – lot de 20", "telephonie-accessoires", "Oasis Mobile", "oasis-mobile", 360, "lot", 5, StockLevel.IN_STOCK, 4.1, 88, 1340, 245, "1601593346740-925612772716", "Téléphone dans une coque effet carbone", false, ProductStatus.PUBLISHED, null),
+                prod(now, "coque-simili-cuir-lot-20", "Coque simili cuir – lot de 20", "telephonie-accessoires", "Oasis Mobile", "oasis-mobile", 440, "lot", 4, StockLevel.LOW, 4.3, 31, 260, 29, "1603313011101-320f26a4f6f6", "Coque noire en simili cuir texturé", false, ProductStatus.PUBLISHED, null),
+                prod(now, "ecouteurs-sans-fil-lot-10", "Écouteurs sans fil avec boîtier – lot de 10", "telephonie-accessoires", "Oasis Mobile", "oasis-mobile", 890, "lot", 2, StockLevel.IN_STOCK, 4.5, 210, 2400, 187, "1590658268037-6bf12165a8df", "Trois paires d’écouteurs sans fil dans leur boîtier", true, ProductStatus.PUBLISHED, null),
+                prod(now, "montre-connectee-blanche", "Montre connectée – bracelet blanc", "telephonie-accessoires", "PhoneZone", "phonezone-distribution", 265, "pièce", 10, StockLevel.IN_STOCK, 4.2, 48, 380, 65, "1523275335684-37898b6baf30", "Montre connectée à bracelet blanc", false, ProductStatus.PUBLISHED, null),
+                prod(now, "chargeur-secteur-lot-20", "Chargeur secteur avec câble – lot de 20", "telephonie-accessoires", "PhoneZone", "phonezone-distribution", 780, "lot", 2, StockLevel.OUT, 3.9, 11, 70, 18, "1583863788434-e58a36330cf0", "Chargeur secteur blanc et son câble", false, ProductStatus.PUBLISHED, null),
+                prod(now, "chargeurs-universels-carton-50", "Chargeurs universels – carton de 50", "telephonie-accessoires", "Derb Omar", SHOWCASE_SUPPLIER, 1650, "carton", 1, StockLevel.IN_STOCK, 4.4, 47, 830, 52, "1583863788434-e58a36330cf0", "Chargeur blanc avec câble enroulé", false, ProductStatus.PUBLISHED, null),
+                prod(now, "tapis-traditionnel-160x230", "Tapis traditionnel – 160 × 230 cm", "maison-deco", "DécoMaison", "decomaison", 690, "pièce", 3, StockLevel.IN_STOCK, 4.9, 156, 390, 125, "1600166898405-da9535204843", "Tapis à motifs traditionnels roulé", true, ProductStatus.PUBLISHED, null),
+                prod(now, "bougie-parfumee-carton-12", "Bougie parfumée en verre – carton de 12", "maison-deco", "DécoMaison", "decomaison", 420, "carton", 3, StockLevel.IN_STOCK, 4.7, 61, 540, 72, "1602874801007-bd458bb1b8b6", "Bougie allumée dans un verre", false, ProductStatus.PUBLISHED, null),
+                prod(now, "vases-ceramique-lot-6", "Vases en céramique – lot de 6", "maison-deco", "DécoMaison", "decomaison", 510, "lot", 2, StockLevel.IN_STOCK, 4.8, 71, 210, 59, "1565193566173-7a0ee3dbe261", "Trois vases en céramique grise", false, ProductStatus.PUBLISHED, null),
+                prod(now, "cadres-photo-assortis-lot-12", "Cadres photo assortis – lot de 12", "maison-deco", "DécoMaison", "decomaison", 360, "lot", 4, StockLevel.LOW, 4.4, 36, 300, 38, "1513519245088-0e12902e5a38", "Mur couvert de cadres assortis", false, ProductStatus.PUBLISHED, null),
+                prod(now, "fauteuil-scandinave-jaune", "Fauteuil scandinave – tissu jaune", "maison-deco", "Atelier du Gharb", "atelier-du-gharb", 1290, "pièce", 2, StockLevel.OUT, 4.6, 132, 125, 234, "1586023492125-27b2c045efd7", "Fauteuil jaune dans un salon clair", true, ProductStatus.PUBLISHED, null),
+                prod(now, "lampe-metal-grise", "Lampe en métal orientable – gris", "maison-deco", "Atelier du Gharb", "atelier-du-gharb", 215, "pièce", 6, StockLevel.IN_STOCK, 4.4, 27, 300, 117, "1507473885765-e6ed057f782c", "Lampe grise orientable", false, ProductStatus.PUBLISHED, null),
+                prod(now, "oreiller-confort-lot-10", "Oreiller confort 50 × 70 cm – lot de 10", "maison-deco", "Atelier du Gharb", "atelier-du-gharb", 580, "lot", 2, StockLevel.IN_STOCK, 4.3, 40, 450, 162, "1584100936595-c0654b55a2e2", "Oreiller blanc sur fond jaune", false, ProductStatus.PUBLISHED, null),
+                prod(now, "plante-pot-lot-12", "Plante grasse en pot – lot de 12", "maison-deco", "Derb Omar", SHOWCASE_SUPPLIER, 336, "lot", 2, StockLevel.OUT, 4.2, 23, 140, 263, "1485955900006-10f4d324d411", "Plante grasse dans un pot vert d’eau", false, ProductStatus.PUBLISHED, null),
+                prod(now, "huile-argan-cosmetique-carton-24", "Huile d'argan cosmétique – carton 24 × 100 ml", "beaute-soins", "Argania", "argania-cosmetiques", 1150, "carton", 1, StockLevel.IN_STOCK, 4.8, 58, 85, 100, "1608571423902-eed4a5ad8108", "Flacon d'huile ambrée", true, ProductStatus.PUBLISHED, null),
+                prod(now, "coffret-soins-naturels-lot-6", "Coffret de soins naturels – lot de 6", "beaute-soins", "Argania", "argania-cosmetiques", 870, "lot", 2, StockLevel.IN_STOCK, 4.7, 44, 120, 154, "1612817288484-6f916006741a", "Flacons de soins et galets", false, ProductStatus.PUBLISHED, null),
+                prod(now, "shampooing-carton-12", "Shampooing doux – carton 12 × 1 L", "beaute-soins", "Argania", "argania-cosmetiques", 264, "carton", 3, StockLevel.LOW, 4.3, 18, 110, 44, "1631729371254-42c2892f0e6e", "Flacons blancs de shampooing", false, ProductStatus.PUBLISHED, null),
+                prod(now, "creme-hydratante-carton-24", "Crème hydratante – carton 24 × 250 ml", "beaute-soins", "Argania", "argania-cosmetiques", 456, "carton", 2, StockLevel.IN_STOCK, 4.5, 24, 75, 26, "1620916566398-39f1143ab7be", "Tube de crème sur un drap blanc", false, ProductStatus.PUBLISHED, null),
+                prod(now, "savons-artisanaux-lot-48", "Savons artisanaux à la lavande – lot de 48", "beaute-soins", "Derb Omar", SHOWCASE_SUPPLIER, 432, "lot", 2, StockLevel.IN_STOCK, 4.6, 63, 280, 221, "1600857544200-b2f666a9a2ec", "Savons artisanaux et lavande", false, ProductStatus.PUBLISHED, null),
+                prod(now, "kit-maquillage-lot-12", "Kit maquillage complet – lot de 12", "beaute-soins", "Derb Omar", SHOWCASE_SUPPLIER, 960, "lot", 1, StockLevel.LOW, 4.1, 19, 160, 314, "1596462502278-27bfdc403348", "Pinceaux, rouge à lèvres et poudres", false, ProductStatus.PUBLISHED, null),
+                prod(now, "ceinture-cuir-marron", "Ceinture en cuir – marron", "accessoires-divers", "Bab Ftouh", "maroquinerie-bab-ftouh", 85, "pièce", 10, StockLevel.IN_STOCK, 4.6, 97, 700, 120, "1624222247344-550fb60583dc", "Ceinture en cuir marron", false, ProductStatus.PUBLISHED, null),
+                prod(now, "portefeuille-cuir-homme", "Portefeuille en cuir homme – marron", "accessoires-divers", "Bab Ftouh", "maroquinerie-bab-ftouh", 120, "pièce", 10, StockLevel.IN_STOCK, 4.9, 74, 450, 110, "1627123424574-724758594e93", "Portefeuille en cuir marron", true, ProductStatus.PUBLISHED, null),
+                prod(now, "montre-bracelet-cuir", "Montre à bracelet cuir – cadran blanc", "accessoires-divers", "Bab Ftouh", "maroquinerie-bab-ftouh", 175, "pièce", 8, StockLevel.LOW, 4.5, 41, 260, 36, "1524592094714-0f0654e20314", "Montre à cadran blanc tenue en main", false, ProductStatus.PUBLISHED, null),
+                prod(now, "collier-perles-lot-10", "Collier de perles fantaisie – lot de 10", "accessoires-divers", "Bab Ftouh", "maroquinerie-bab-ftouh", 390, "lot", 2, StockLevel.IN_STOCK, 4.4, 28, 150, 179, "1515562141207-7a88fb7ce338", "Collier de perles dans son écrin", false, ProductStatus.PUBLISHED, null),
+                prod(now, "casquettes-grises-lot-24", "Casquettes en coton gris – lot de 24", "accessoires-divers", "Derb Omar", SHOWCASE_SUPPLIER, 600, "lot", 2, StockLevel.IN_STOCK, 4.3, 45, 680, 289, "1521369909029-2afed882baee", "Casquette grise en coton", false, ProductStatus.PUBLISHED, null),
+                prod(now, "sac-dos-bleu-marine", "Sac à dos bleu marine – 20 L", "accessoires-divers", "Derb Omar", SHOWCASE_SUPPLIER, 145, "pièce", 10, StockLevel.IN_STOCK, 4.2, 34, 480, 146, "1553062407-98eeb64c6a62", "Sac à dos bleu marine", false, ProductStatus.PUBLISHED, null),
+                prod(now, "chaise-bureau-pivotante", "Chaise de bureau pivotante – tissu beige", "fournitures-professionnelles", "Al Qalam", "papeterie-al-qalam", 740, "pièce", 2, StockLevel.IN_STOCK, 4.5, 57, 130, 113, "1580480055273-228ff5388ef8", "Chaise de bureau beige", false, ProductStatus.PUBLISHED, null),
+                prod(now, "cahiers-96-pages-lot-50", "Cahiers 96 pages – lot de 50", "fournitures-professionnelles", "Al Qalam", "papeterie-al-qalam", 180, "lot", 5, StockLevel.IN_STOCK, 4.6, 144, 1020, 132, "1531346878377-a5be20888e57", "Cahier à spirale ouvert et stylo", false, ProductStatus.PUBLISHED, null),
+                prod(now, "stylos-bille-bleus-boite-50", "Stylos bille bleus – boîte de 50", "fournitures-professionnelles", "Al Qalam", "papeterie-al-qalam", 62, "boîte", 10, StockLevel.IN_STOCK, 4.4, 96, 1500, 151, "1585336261022-680e295ce3fe", "Stylo bille sur fond bleu", false, ProductStatus.PUBLISHED, null),
+                prod(now, "crayons-couleur-boite-12-lot-24", "Crayons de couleur – 24 boîtes de 12", "fournitures-professionnelles", "Al Qalam", "papeterie-al-qalam", 210, "lot", 4, StockLevel.IN_STOCK, 4.5, 21, 220, 195, "1513542789411-b6a5d4f31634", "Crayons de couleur alignés", false, ProductStatus.PUBLISHED, null),
+                prod(now, "boites-kraft-lot-100", "Boîtes kraft pliables – lot de 100", "fournitures-professionnelles", "Karton Pro", "karton-pro", 240, "lot", 3, StockLevel.IN_STOCK, 4.1, 17, 140, 62, "1607166452427-7e4477079cb9", "Boîte en carton kraft", false, ProductStatus.PUBLISHED, null),
+                prod(now, "sacs-kraft-anses-lot-250", "Sacs kraft avec anses – lot de 250", "fournitures-professionnelles", "Karton Pro", "karton-pro", 315, "lot", 2, StockLevel.IN_STOCK, 4.2, 23, 190, 36, "1544816155-12df9643f363", "Sac en papier kraft avec anses", false, ProductStatus.PUBLISHED, null),
+                prod(now, "gants-nitrile-boite-100", "Gants nitrile bleus – boîte de 100", "fournitures-professionnelles", "Derb Omar", SHOWCASE_SUPPLIER, 54, "boîte", 20, StockLevel.LOW, 4.4, 80, 830, 138, "1585421514738-01798e348b17", "Mains en gants nitrile bleus", false, ProductStatus.PUBLISHED, null),
+                prod(now, "nettoyant-multi-surfaces-5l", "Nettoyant multi-surfaces – bidon 5 L", "fournitures-professionnelles", "Al Qalam", "papeterie-al-qalam", 75, "bidon", 12, StockLevel.LOW, 4.1, 39, 410, 81, "1563453392212-326f5e854473", "Pulvérisateur de nettoyant jaune", false, ProductStatus.PUBLISHED, null)
         );
         return productRepository.saveAll(list);
     }
 
     private void seedSubmittedProducts(Instant now) {
         List<Product> subs = List.of(
-                prod(now, "huile-argan-alimentaire-carton-6", "Huile d’argan alimentaire – carton 6 × 250 ml", "huiles-condiments", "Argania", "argania-cosmetiques", 540, "carton", 2, StockLevel.IN_STOCK, 0, 0, 0, 1, "1608571423902-eed4a5ad8108", "Flacon d’huile ambrée", false, ProductStatus.PENDING, null),
-                prod(now, "cafe-moulu-espresso-carton-20", "Café moulu espresso – carton 20 × 250 g", "the-cafe-sucre", "Café Rif", "comptoir-atay", 620, "carton", 2, StockLevel.IN_STOCK, 0, 0, 0, 2, "1559056199-641a0ac8b55e", "Sachet de café moulu", false, ProductStatus.PENDING, null),
-                prod(now, "cahier-96-pages-lot-50", "Cahier 96 pages grands carreaux – lot de 50", "fournitures-scolaires", "Al Qalam", "papeterie-al-qalam", 210, "lot", 3, StockLevel.LOW, 0, 0, 0, 4, "1531346878377-a5be20888e57", "Cahier ouvert sur un bureau", false, ProductStatus.PENDING, null),
-                prod(now, "jus-orange-frais-pack-12", "Jus d’orange « 100 % pur » – pack 12 × 1 L", "boissons", "Oasis", "oasis-boissons", 156, "pack", 5, StockLevel.IN_STOCK, 0, 0, 0, 9, "1600271886742-f049cd451bba", "Verre de jus d’orange", false, ProductStatus.REJECTED,
-                        "La mention « 100 % pur » doit être justifiée : ajoutez la fiche technique du produit.")
+                prod(now, "huile-argan-visage-carton-6", "Huile d’argan visage – carton 6 × 250 ml", "beaute-soins", "Argania", "argania-cosmetiques", 540, "carton", 2, StockLevel.IN_STOCK, 0, 0, 0, 1, "1608571423902-eed4a5ad8108", "Flacon d’huile ambrée", false, ProductStatus.PENDING, null),
+                prod(now, "clavier-bluetooth-compact", "Clavier Bluetooth compact – multi-appareils", "electronique-informatique", "TechWorld", "techworld", 165, "pièce", 10, StockLevel.IN_STOCK, 0, 0, 0, 2, "1587829741301-dc798b83add3", "Clavier blanc sur un bureau", false, ProductStatus.PENDING, null),
+                prod(now, "cahier-96-pages-lot-50", "Cahier 96 pages grands carreaux – lot de 50", "fournitures-professionnelles", "Al Qalam", "papeterie-al-qalam", 210, "lot", 3, StockLevel.LOW, 0, 0, 0, 4, "1531346878377-a5be20888e57", "Cahier ouvert sur un bureau", false, ProductStatus.PENDING, null),
+                prod(now, "coque-antichoc-lot-20", "Coque « certifiée antichoc » – lot de 20", "telephonie-accessoires", "Oasis Mobile", "oasis-mobile", 480, "lot", 3, StockLevel.IN_STOCK, 0, 0, 0, 9, "1603313011101-320f26a4f6f6", "Coque noire texturée", false, ProductStatus.REJECTED, 
+                        "La mention « certifiée antichoc » doit être justifiée : ajoutez le certificat du produit.")
         );
         productRepository.saveAll(subs);
     }
@@ -471,8 +479,8 @@ public class DataSeeder implements ApplicationRunner {
         }
         notifs.add(new Notification("n-prod-argan", NotificationService.ADMIN_INBOX,
                 NotificationType.PRODUCT_REVIEW, "Nouveau produit à valider",
-                "Argania Cosmétiques propose « Huile d’argan alimentaire – carton 6 × 250 ml ».",
-                false, null, "huile-argan-alimentaire-carton-6", null, null, daysAgo(now, 1)));
+                "Argania Cosmétiques propose « Huile d’argan visage – carton 6 × 250 ml ».",
+                false, null, "huile-argan-visage-carton-6", null, null, daysAgo(now, 1)));
         notificationRepository.saveAll(notifs);
     }
 

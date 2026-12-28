@@ -9,76 +9,71 @@ export const PHOTOS = {
   groceryAisle: '1580913428735-bd3c269d6a82',
   supermarketAisle: '1604719312566-8912e9227c6a',
 
-  // Oils & condiments
-  oliveOil: '1474979266404-7eaacbcd87c5',
+  // Clothing
+  clothingRail: '1558769132-cb1aea458c5e',
+  clothingStore: '1567401893414-76b7b1e5a7a5',
+  colorTees: '1489987707025-afc232f7ea0f',
+  whiteTee: '1521572163474-6864f9cf17ab',
+  leatherJacket: '1551028719-00167b16eac5',
+  knitPoncho: '1434389677669-e08b4cac3105',
+  bomber: '1591047139829-d91aecb6caea',
+  hoodie: '1556821840-3a63f95609a7',
+  foldedShirts: '1602810318383-e386cc2a3ccf',
+  denimShirt: '1596755094514-f87e34085b2c',
+  foldedTees: '1562157873-818bc0726f68',
+  sweatshirt: '1620799140408-edc6dcb6d633',
+
+  // Electronics
+  laptop: '1496181133206-80ce9b88a853',
+  headphones: '1505740420928-5e560c06d30e',
+  mouse: '1527864550417-7fd91fc51a46',
+  keyboard: '1587829741301-dc798b83add3',
+  mechanicalKeyboard: '1625948515291-69613efd103f',
+
+  // Phones
+  smartphone: '1585060544812-6b45742d762f',
+  carbonCase: '1601593346740-925612772716',
+  leatherCase: '1603313011101-320f26a4f6f6',
+  charger: '1583863788434-e58a36330cf0',
+  earbuds: '1590658268037-6bf12165a8df',
+  smartwatch: '1523275335684-37898b6baf30',
+
+  // Home
+  pottedPlant: '1485955900006-10f4d324d411',
+  frames: '1513519245088-0e12902e5a38',
+  lamp: '1507473885765-e6ed057f782c',
+  pillow: '1584100936595-c0654b55a2e2',
+  candle: '1602874801007-bd458bb1b8b6',
+  rug: '1600166898405-da9535204843',
+  vases: '1565193566173-7a0ee3dbe261',
+  armchair: '1586023492125-27b2c045efd7',
+
+  // Beauty
+  makeup: '1596462502278-27bfdc403348',
   amberOil: '1608571423902-eed4a5ad8108',
-  citrus: '1546548970-71785318a17b',
-  tomatoes: '1592924357228-91a4daadcfea',
-  honey: '1558642452-9d2a7deb7f62',
-
-  // Tea & coffee
-  teaPot: '1564890369478-c89ca6d9cde9',
-  teaBags: '1576092768241-dec231879fc3',
-  teaCozy: '1594631252845-29fc4cc8cde9',
-  coffeeBag: '1559056199-641a0ac8b55e',
-  coffeeBeans: '1447933601403-0c6688de566e',
-  cappuccinos: '1495474472287-4d71bcdd2085',
-  coffeeCups: '1509042239860-f550ce710b93',
-
-  // Spices & canned food
-  spiceBowls: '1532336414038-cf19250c5757',
-  spicesFlat: '1596040033229-a9821ebd058d',
-  spiceSpoons: '1506368249639-73a05d6f6488',
-  chickpeas: '1515543904379-3d757afe72e4',
-  cannedShelf: '1584263347416-85a696b4eda7',
-
-  // Cereals
-  rice: '1586201375761-83865001e31c',
-  wheat: '1574323347407-f5e1ad6d020b',
-  flour: '1610725664285-7c57e6eeac3f',
-  spaghetti: '1551462147-ff29053bfc14',
-  penne: '1621996346565-e3dbc646d9a9',
-
-  // Drinks
-  waterBottle: '1523362628745-0c100150b504',
-  waterGlass: '1548839140-29a749e1cf4d',
-  orangeJuice: '1600271886742-f049cd451bba',
-  sodaGlass: '1581636625402-29b2a704ef13',
-  icedTea: '1556679343-c7306c1976bc',
-  smoothies: '1622597467836-f3285f2131b8',
-
-  // Dairy & eggs
-  milk: '1550583724-b2692b85b150',
-  milkGlass: '1517448931760-9bf4414148c5',
-  yogurt: '1488477181946-6428a0291777',
-  butter: '1589985270826-4b7bb135bc9d',
-  cheeseWheels: '1486297678162-eb2a19b0a32d',
-  eggs: '1506976785307-8732e854ad03',
-
-  // Cleaning & hygiene
-  cleaningSpray: '1563453392212-326f5e854473',
-  lemonCleaner: '1583907659441-addbe699e921',
-  laundry: '1610557892470-55d9e80c0bce',
-  soapBars: '1584305574647-0cc949a2bb9f',
-  toiletPaper: '1584556812952-905ffd0c611a',
-  gloves: '1585421514738-01798e348b17',
-
-  // Cosmetics
   cosmetics: '1612817288484-6f916006741a',
   artisanSoap: '1600857544200-b2f666a9a2ec',
   bottles: '1631729371254-42c2892f0e6e',
   cream: '1620916566398-39f1143ab7be',
 
-  // School supplies
-  schoolMarkers: '1456735190827-d1262f71b8a3',
+  // Accessories
+  belt: '1624222247344-550fb60583dc',
+  wallet: '1627123424574-724758594e93',
+  watch: '1524592094714-0f0654e20314',
+  necklace: '1515562141207-7a88fb7ce338',
+  greyCap: '1521369909029-2afed882baee',
+  whiteCap: '1588850561407-ed78c282e89b',
+  backpack: '1553062407-98eeb64c6a62',
+
+  // Professional supplies
+  officeChair: '1580480055273-228ff5388ef8',
   notebook: '1531346878377-a5be20888e57',
   coloredPencils: '1513542789411-b6a5d4f31634',
   pen: '1585336261022-680e295ce3fe',
   gelPen: '1583485088034-697b5bc54ccd',
-  backpack: '1553062407-98eeb64c6a62',
-  schoolDesk: '1503676260728-1c00da094a0b',
-
-  // Packaging
+  gloves: '1585421514738-01798e348b17',
+  cleaningSpray: '1563453392212-326f5e854473',
+  toiletPaper: '1584556812952-905ffd0c611a',
   kraftBox: '1607166452427-7e4477079cb9',
   kraftBag: '1544816155-12df9643f363',
   binBags: '1605600659908-0ef719419d41',

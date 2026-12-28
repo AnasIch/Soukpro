@@ -55,15 +55,15 @@ test('categories page groups every category by family, with its product count', 
   expect(chips.map((chip) => chip.getAttribute('href'))).toEqual(categoryFamilies.map((family) => `#famille-${family.id}`));
   expect(screen.getAllByRole('article')).toHaveLength(categoriesWithCounts.length);
 
-  const drinks = categoriesWithCounts.find((category) => category.slug === 'boissons');
-  const section = screen.getByRole('region', { name: 'Boissons' });
+  const drinks = categoriesWithCounts.find((category) => category.slug === 'telephonie-accessoires');
+  const section = screen.getByRole('region', { name: 'High-tech' });
   const card = within(section).getAllByRole('article').find((article) => within(article).queryByRole('link', { name: drinks.name }));
   expect(card).toHaveTextContent(`${drinks.productCount} offres`);
   expect(card).toHaveTextContent(drinks.shortDescription);
 
   fireEvent.click(within(card).getByRole('link', { name: drinks.name }));
   await act(() => Promise.resolve());
-  expect(screen.getByRole('heading', { level: 1, name: 'Boissons' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Téléphonie & Accessoires' })).toBeInTheDocument();
 });
 
 test('navbar categories menu lists every family and closes on Escape', async () => {
@@ -77,7 +77,7 @@ test('navbar categories menu lists every family and closes on Escape', async () 
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const panel = document.getElementById(toggle.getAttribute('aria-controls'));
     categoryFamilies.forEach((family) => expect(within(panel).getAllByText(family.label).length).toBeGreaterThan(0));
-    expect(within(panel).getByRole('link', { name: 'Boissons' })).toHaveAttribute('href', '/categories/boissons');
+    expect(within(panel).getByRole('link', { name: 'Téléphonie & Accessoires' })).toHaveAttribute('href', '/categories/telephonie-accessoires');
     expect(within(panel).getByRole('link', { name: 'Voir toutes les catégories' })).toHaveAttribute('href', '/categories');
 
     fireEvent.keyDown(document, { key: 'Escape' });
@@ -89,8 +89,8 @@ test('navbar categories menu lists every family and closes on Escape', async () 
 });
 
 test('category page shows only its products, without the category filter', async () => {
-  await renderAt('/categories/boissons');
-  const count = catalogueProducts.filter((product) => product.category === 'boissons').length;
+  await renderAt('/categories/telephonie-accessoires');
+  const count = catalogueProducts.filter((product) => product.category === 'telephonie-accessoires').length;
   expect(screen.getByRole('heading', { level: 2, name: `${count} produits` })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /^Catégories/ })).not.toBeInTheDocument();
   const breadcrumb = screen.getByRole('navigation', { name: "Fil d'Ariane" });
@@ -108,8 +108,8 @@ test('unknown supplier shows a not-found page', async () => {
 });
 
 test('product page: tiers, quantity from the minimum order, add to cart, supplier link', async () => {
-  await renderAt('/products/huile-olive-extra-vierge-5l');
-  expect(screen.getByRole('heading', { level: 1, name: /Huile d'olive extra vierge/ })).toBeInTheDocument();
+  await renderAt('/products/veste-simili-cuir-femme');
+  expect(screen.getByRole('heading', { level: 1, name: /Veste simili cuir femme/ })).toBeInTheDocument();
   expect(screen.getByRole('table', { name: 'Prix dégressifs' })).toBeInTheDocument();
 
   const quantity = screen.getByRole('spinbutton', { name: 'Quantité' });
@@ -120,14 +120,14 @@ test('product page: tiers, quantity from the minimum order, add to cart, supplie
 
   fireEvent.click(screen.getByRole('button', { name: 'Ajouter au panier' }));
   expect(screen.getByRole('link', { name: 'Panier, 1 produit' })).toBeInTheDocument();
-  expect(screen.getByRole('status')).toHaveTextContent('11 bidons');
+  expect(screen.getByRole('status')).toHaveTextContent('11 pièces');
 
-  expect(screen.getByRole('link', { name: 'Huilerie Zitoun' })).toHaveAttribute('href', '/fournisseurs/huilerie-zitoun');
+  expect(screen.getByRole('link', { name: 'ModePro Maroc' })).toHaveAttribute('href', '/fournisseurs/modepro-maroc');
   expect(screen.getByRole('heading', { level: 2, name: 'Produits similaires' })).toBeInTheDocument();
 });
 
 test('out-of-stock product cannot be ordered', async () => {
-  await renderAt('/products/farine-ble-tendre-25kg');
+  await renderAt('/products/fauteuil-scandinave-jaune');
   expect(screen.getByRole('button', { name: 'Produit en rupture de stock' })).toBeDisabled();
 });
 
@@ -155,12 +155,12 @@ test('suppliers directory filters by search, region and verification', async () 
 });
 
 test('supplier profile lists its products and links back to the catalogue', async () => {
-  await renderAt('/fournisseurs/comptoir-atay');
-  expect(screen.getByRole('heading', { level: 1, name: 'Comptoir Atay' })).toBeInTheDocument();
-  const count = catalogueProducts.filter((product) => product.supplierId === 'comptoir-atay').length;
+  await renderAt('/fournisseurs/techworld');
+  expect(screen.getByRole('heading', { level: 1, name: 'TechWorld' })).toBeInTheDocument();
+  const count = catalogueProducts.filter((product) => product.supplierId === 'techworld').length;
   expect(screen.getAllByRole('article')).toHaveLength(count);
   expect(screen.getByRole('link', { name: 'Filtrer le catalogue sur ce fournisseur' })).toHaveAttribute(
     'href',
-    '/catalogue?sup=comptoir-atay'
+    '/catalogue?sup=techworld'
   );
 });

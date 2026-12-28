@@ -30,14 +30,14 @@ const renderPage = (path = '/admin/fournisseurs') =>
 test('lists the pending requests from the status in the address', async () => {
   renderPage('/admin/fournisseurs?statut=PENDING');
   const table = await screen.findByRole('table', { name: 'Fournisseurs : en attente' }, SLOW);
-  expect(await within(table).findByText('Confiserie Dar Hilal')).toBeInTheDocument();
-  expect(within(table).getByText('Nour Hygiène Pro')).toBeInTheDocument();
-  expect(within(table).queryByText('Huilerie Zitoun')).not.toBeInTheDocument();
+  expect(await within(table).findByText('Bijoux Dar Hilal')).toBeInTheDocument();
+  expect(within(table).getByText('Nour Bureau Pro')).toBeInTheDocument();
+  expect(within(table).queryByText('ModePro Maroc')).not.toBeInTheDocument();
   expect(screen.getByRole('tab', { name: /En attente\s*2/ })).toHaveAttribute('aria-selected', 'true');
 });
 
 test('approves a request from the details panel', async () => {
-  renderPage('/admin/fournisseurs?fournisseur=confiserie-dar-hilal');
+  renderPage('/admin/fournisseurs?fournisseur=bijoux-dar-hilal');
   const sheet = await screen.findByRole('dialog', {}, SLOW);
   expect(within(sheet).getByText('Cette demande attend votre décision. Vérifiez les informations avant d’approuver.')).toBeInTheDocument();
   fireEvent.click(within(sheet).getByRole('button', { name: 'Approuver' }));
@@ -55,7 +55,7 @@ test('a rejected request shows its reason', async () => {
 });
 
 test('suspends an approved supplier, which hides its products', async () => {
-  renderPage('/admin/fournisseurs?fournisseur=huilerie-zitoun');
+  renderPage('/admin/fournisseurs?fournisseur=modepro-maroc');
   const sheet = await screen.findByRole('dialog', {}, SLOW);
   fireEvent.click(within(sheet).getByRole('button', { name: 'Suspendre' }));
   fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Suspendre le fournisseur' }));

@@ -9,7 +9,7 @@ function SupplierStatus() {
   const { data, loading, error } = useServiceQuery(listSuppliers);
   if (loading) return <p>Chargement</p>;
   if (error) return <p>{error.message}</p>;
-  return <p>{data.find((supplier) => supplier.id === 'huilerie-zitoun').status}</p>;
+  return <p>{data.find((supplier) => supplier.id === 'modepro-maroc').status}</p>;
 }
 
 beforeEach(() => {
@@ -23,6 +23,6 @@ test('loads, then refreshes when the data changes elsewhere', async () => {
   expect(screen.getByText('Chargement')).toBeInTheDocument();
   expect(await screen.findByText('APPROVED')).toBeInTheDocument();
 
-  await act(() => suspendSupplier('huilerie-zitoun'));
+  await act(() => suspendSupplier('modepro-maroc'));
   expect(await screen.findByText('SUSPENDED')).toBeInTheDocument();
 });

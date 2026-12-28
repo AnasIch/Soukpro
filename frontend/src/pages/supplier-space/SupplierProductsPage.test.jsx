@@ -69,13 +69,13 @@ test('proposes a new product, which waits for validation', async () => {
   type(within(dialog).getByLabelText(/Prix HT/), '210');
   type(within(dialog).getByLabelText(/Quantité minimum/), '5');
   fireEvent.click(within(dialog).getByRole('button', { name: /Choisir une image d’exemple/ }));
-  fireEvent.click(within(dialog).getByRole('radio', { name: 'Farine' }));
+  fireEvent.click(within(dialog).getByRole('radio', { name: 'T-shirt blanc porté' }));
   expect(within(dialog).getByText(/Prix dégressifs appliqués automatiquement/)).toBeInTheDocument();
   fireEvent.click(within(dialog).getByRole('button', { name: 'Envoyer pour validation' }));
 
   expect(await screen.findByText('Produit envoyé pour validation')).toBeInTheDocument();
   const created = own().find((product) => product.name === 'Semoule fine – sac 25 kg');
-  expect(created).toMatchObject({ status: 'PENDING', price: 210, minQuantity: 5, unit: 'sac', alt: 'Farine' });
+  expect(created).toMatchObject({ status: 'PENDING', price: 210, minQuantity: 5, unit: 'sac', alt: 'T-shirt blanc porté' });
 });
 
 test('accepts French decimal comma price and integer min quantity', async () => {
@@ -88,7 +88,7 @@ test('accepts French decimal comma price and integer min quantity', async () => 
   type(within(dialog).getByLabelText(/Prix HT/), '4,5');
   type(within(dialog).getByLabelText(/Quantité minimum/), '10');
   fireEvent.click(within(dialog).getByRole('button', { name: /Choisir une image d’exemple/ }));
-  fireEvent.click(within(dialog).getByRole('radio', { name: 'Farine' }));
+  fireEvent.click(within(dialog).getByRole('radio', { name: 'T-shirt blanc porté' }));
   fireEvent.click(within(dialog).getByRole('button', { name: 'Envoyer pour validation' }));
 
   expect(await screen.findByText('Produit envoyé pour validation')).toBeInTheDocument();

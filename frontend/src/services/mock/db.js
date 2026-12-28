@@ -8,7 +8,7 @@ import { createSeed } from './seed';
 // Bump the version when the shape of the seed changes: older saved data is
 // then replaced by a fresh seed.
 export const DB_KEY = 'soukpro.mockDb';
-export const DB_VERSION = 5; // 2: product moderation (status PENDING | PUBLISHED | REJECTED, history); 3: demo supplier's fresh orders; 4: conversations (messaging); 5: delivery address, payment and note on orders, merchants' delivery address
+export const DB_VERSION = 6; // 2: product moderation (status PENDING | PUBLISHED | REJECTED, history); 3: demo supplier's fresh orders; 4: conversations (messaging); 5: delivery address, payment and note on orders, merchants' delivery address; 6: general catalogue (fashion, electronics, home…)
 
 const listeners = new Set();
 let state = null;

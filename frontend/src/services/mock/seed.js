@@ -288,7 +288,7 @@ export function createSeed(now = new Date()) {
 
   const supplierList = buildSuppliers(at);
   const users = buildUsers(at, supplierList);
-  const categoryList = categories.map(({ icon, slug, ...category }) => ({ ...category, id: slug, slug, createdAt: at(420) }));
+  const categoryList = categories.map(({ icon, photo, slug, ...category }) => ({ ...category, id: slug, slug, createdAt: at(420) }));
   const published = products.map((product) => ({
     ...product,
     status: 'PUBLISHED',

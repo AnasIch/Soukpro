@@ -55,29 +55,29 @@ describe('public catalogue', () => {
   });
 
   test('suspending then reactivating a supplier removes then restores its products', async () => {
-    const owns = () => getCatalogue().catalogueProducts.filter((product) => product.supplierId === 'huilerie-zitoun').length;
+    const owns = () => getCatalogue().catalogueProducts.filter((product) => product.supplierId === 'modepro-maroc').length;
     const before = owns();
     expect(before).toBeGreaterThan(0);
-    await suspendSupplier('huilerie-zitoun');
+    await suspendSupplier('modepro-maroc');
     expect(owns()).toBe(0);
-    await reactivateSupplier('huilerie-zitoun');
+    await reactivateSupplier('modepro-maroc');
     expect(owns()).toBe(before);
   });
 });
 
 describe('supplier requests', () => {
   test('approving a request notifies the supplier', async () => {
-    const approved = await approveSupplier('confiserie-dar-hilal');
+    const approved = await approveSupplier('bijoux-dar-hilal');
     expect(approved.status).toBe('APPROVED');
-    const inbox = getDb().notifications.filter((n) => n.recipient === 'u-s-confiserie-dar-hilal');
+    const inbox = getDb().notifications.filter((n) => n.recipient === 'u-s-bijoux-dar-hilal');
     expect(inbox[0].title).toBe('Compte fournisseur approuvé');
   });
 
   test('a rejection needs a reason and keeps it', async () => {
-    await expect(rejectSupplier('nour-hygiene-pro', '')).rejects.toMatchObject({ code: 'validation' });
-    const rejected = await rejectSupplier('nour-hygiene-pro', 'Documents incomplets');
+    await expect(rejectSupplier('nour-bureau-pro', '')).rejects.toMatchObject({ code: 'validation' });
+    const rejected = await rejectSupplier('nour-bureau-pro', 'Documents incomplets');
     expect(rejected).toMatchObject({ status: 'REJECTED', rejectionReason: 'Documents incomplets' });
-    await expect(approveSupplier('nour-hygiene-pro')).rejects.toMatchObject({ code: 'invalid_transition' });
+    await expect(approveSupplier('nour-bureau-pro')).rejects.toMatchObject({ code: 'invalid_transition' });
   });
 
   test('a new registration is pending and notifies the admins', async () => {
@@ -91,7 +91,7 @@ describe('supplier requests', () => {
         phone: '0522000000',
         address: 'Lot 1',
         city: 'Rabat',
-        businessCategory: 'boissons',
+        businessCategory: 'telephonie-accessoires',
         description: 'Démo',
         password: 'Demo2026!',
       },
@@ -109,15 +109,15 @@ describe('supplier requests', () => {
 
 describe('categories', () => {
   test('names must be unique', async () => {
-    await expect(createCategory({ name: 'boissons', groupe: 'boissons' })).rejects.toMatchObject({ code: 'duplicate_name' });
-    const created = await createCategory({ name: 'Surgelés', description: 'Produits surgelés', groupe: 'alimentation' });
-    expect(created).toMatchObject({ id: 'surgeles', productCount: 0, groupeLabel: 'Alimentation' });
-    await expect(updateCategory('surgeles', { name: 'Boissons', groupe: 'boissons' })).rejects.toMatchObject({ code: 'duplicate_name' });
+    await expect(createCategory({ name: 'telephonie & accessoires', groupe: 'high-tech' })).rejects.toMatchObject({ code: 'duplicate_name' });
+    const created = await createCategory({ name: 'Surgelés', description: 'Produits surgelés', groupe: 'maison-beaute' });
+    expect(created).toMatchObject({ id: 'surgeles', productCount: 0, groupeLabel: 'Maison et beauté' });
+    await expect(updateCategory('surgeles', { name: 'Téléphonie & Accessoires', groupe: 'high-tech' })).rejects.toMatchObject({ code: 'duplicate_name' });
   });
 
   test('a category with products cannot be deleted; an empty one can', async () => {
-    await expect(deleteCategory('boissons')).rejects.toMatchObject({ code: 'category_has_products' });
-    await createCategory({ name: 'Surgelés', groupe: 'alimentation' });
+    await expect(deleteCategory('telephonie-accessoires')).rejects.toMatchObject({ code: 'category_has_products' });
+    await createCategory({ name: 'Surgelés', groupe: 'maison-beaute' });
     await deleteCategory('surgeles');
     expect((await listCategories()).some((category) => category.id === 'surgeles')).toBe(false);
   });

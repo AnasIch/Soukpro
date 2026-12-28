@@ -93,7 +93,7 @@ export function AuthLayout() {
   else content = <RegisterForm role={role} focusOnMount={focusOnMount} />;
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-surface-raised lg:h-screen lg:overflow-hidden">
+    <div className="theme-public relative min-h-screen overflow-x-clip bg-surface-raised lg:h-screen lg:overflow-hidden">
       <title>{`${TITLES[screen]} · SoukPro`}</title>
 
       <motion.aside

@@ -46,9 +46,9 @@ test('shows the catalogue layout: breadcrumb, title, count, 12 products and pagi
 });
 
 test('search from the URL and from the search field', async () => {
-  await renderAt('/catalogue?q=th%C3%A9%20vert');
-  expect(resultCount()).toBe('2 produits');
-  expect(screen.getByRole('button', { name: 'Retirer le filtre « thé vert »' })).toBeInTheDocument();
+  await renderAt('/catalogue?q=sans%20fil');
+  expect(resultCount()).toBe('3 produits');
+  expect(screen.getByRole('button', { name: 'Retirer le filtre « sans fil »' })).toBeInTheDocument();
 
   const search = screen.getByRole('searchbox', { name: 'Rechercher dans le catalogue' });
   fireEvent.change(search, { target: { value: 'cahiers' } });
@@ -60,14 +60,14 @@ test('search from the URL and from the search field', async () => {
 
 test('category, availability and verified filters combine', async () => {
   await renderAt('/catalogue');
-  fireEvent.click(checkbox(/^Boissons/));
+  fireEvent.click(checkbox(/^Téléphonie/));
   await settle();
-  expect(resultCount()).toBe(`${expected({ categories: ['boissons'] }).length} produits`);
+  expect(resultCount()).toBe(`${expected({ categories: ['telephonie-accessoires'] }).length} produits`);
 
   fireEvent.click(checkbox(/^En stock/));
   fireEvent.click(checkbox(/Vérifiés uniquement/));
   await settle();
-  const combined = expected({ categories: ['boissons'], stock: ['in_stock'], verified: true });
+  const combined = expected({ categories: ['telephonie-accessoires'], stock: ['in_stock'], verified: true });
   expect(resultCount()).toBe(`${combined.length} produits`);
   expect(cards()).toHaveLength(combined.length);
 
@@ -77,9 +77,9 @@ test('category, availability and verified filters combine', async () => {
 
 test('supplier, brand, MOQ, location and rating filters', async () => {
   await renderAt('/catalogue');
-  fireEvent.click(checkbox(/^Comptoir Atay/));
+  fireEvent.click(checkbox(/^Argania/));
   await settle();
-  expect(resultCount()).toBe(`${expected({ suppliers: ['comptoir-atay'] }).length} produits`);
+  expect(resultCount()).toBe(`${expected({ suppliers: ['argania-cosmetiques'] }).length} produits`);
 
   fireEvent.click(screen.getByRole('radio', { name: /Jusqu'à 10 unités/ }));
   // Secondary groups start collapsed.
@@ -87,7 +87,7 @@ test('supplier, brand, MOQ, location and rating filters', async () => {
   fireEvent.click(screen.getByRole('button', { name: /^Note des acheteurs/ }));
   fireEvent.click(screen.getByRole('radio', { name: /^4,5 et plus/ }));
   await settle();
-  const patch = { suppliers: ['comptoir-atay'], maxMoq: 10, minRating: 4.5 };
+  const patch = { suppliers: ['argania-cosmetiques'], maxMoq: 10, minRating: 4.5 };
   expect(resultCount()).toBe(`${expected(patch).length} produits`);
 
   fireEvent.click(screen.getByRole('button', { name: 'Tout effacer' }));
@@ -159,11 +159,11 @@ test('empty state and clearing filters', async () => {
 });
 
 test('removing a chip removes that filter only', async () => {
-  await renderAt('/catalogue?cat=boissons,produits-laitiers&verified=1');
-  fireEvent.click(screen.getByRole('button', { name: 'Retirer le filtre Boissons' }));
+  await renderAt('/catalogue?cat=telephonie-accessoires,maison-deco&verified=1');
+  fireEvent.click(screen.getByRole('button', { name: 'Retirer le filtre Téléphonie & Accessoires' }));
   await settle();
-  expect(resultCount()).toBe(`${expected({ categories: ['produits-laitiers'], verified: true }).length} produits`);
-  expect(checkbox(/^Boissons/)).not.toBeChecked();
+  expect(resultCount()).toBe(`${expected({ categories: ['maison-deco'], verified: true }).length} produits`);
+  expect(checkbox(/^Téléphonie/)).not.toBeChecked();
 });
 
 test('add to cart and open product details from the catalogue', async () => {
@@ -182,9 +182,9 @@ test('mobile filter sheet applies filters live and closes on "Voir N produits"',
   await renderAt('/catalogue');
   fireEvent.click(screen.getByRole('button', { name: 'Filtres' }));
   const dialog = await screen.findByRole('dialog', { name: 'Filtres' });
-  fireEvent.click(within(dialog).getByRole('checkbox', { name: /^Boissons/ }));
+  fireEvent.click(within(dialog).getByRole('checkbox', { name: /^Téléphonie/ }));
   await settle();
-  const count = expected({ categories: ['boissons'] }).length;
+  const count = expected({ categories: ['telephonie-accessoires'] }).length;
   expect(screen.getByRole('button', { name: 'Filtres (1)' })).toBeInTheDocument();
   fireEvent.click(within(dialog).getByRole('button', { name: `Voir ${count} produits` }));
   await waitForElementToBeRemoved(dialog); // after its exit animation
